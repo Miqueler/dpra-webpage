@@ -26,10 +26,10 @@
       "body": "Les notícies de la setmana, aprovades pel Comissariat. Llegir-lo és voluntari. No haver-lo llegit quedarà registrat.",
       "cta": "Llegeix el butlletí"
     },
-    "atzar": {
-      "title": "ATZAR",
-      "body": "La màquina d'atzar oficial de la República. L'atzar, com tota la resta, és sota vigilància constant.",
-      "cta": "Provar sort"
+    "games": {
+      "title": "Jocs",
+      "body": "Enigmes diaris del Ministeri del Lleure, i ATZAR, la màquina de l'atzar oficial de la República. El lleure és un deure.",
+      "cta": "Juga"
     }
   },
   "citizen": {
@@ -68,9 +68,9 @@
         "title": "Mapa d'enganxines",
         "body": "Informa d'una enganxina que hagis posat i mira el territori alliberat."
       },
-      "atzar": {
-        "title": "ATZAR",
-        "body": "La teva tirada diària, la classificació i els teus amics."
+      "games": {
+        "title": "Jocs",
+        "body": "Els enigmes d'avui, ATZAR i com quedes davant d'altres ciutadans."
       },
       "profile": {
         "title": "El meu perfil",

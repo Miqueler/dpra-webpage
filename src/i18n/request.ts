@@ -13,6 +13,7 @@ import caAdmin from "../messages/ca/admin.json";
 import caPrivacy from "../messages/ca/privacy.json";
 import caBulletin from "../messages/ca/bulletin.json";
 import caStickers from "../messages/ca/stickers.json";
+import caGames from "../messages/ca/games.json";
 
 import esCommon from "../messages/es/common.json";
 import esAuth from "../messages/es/auth.json";
@@ -25,6 +26,7 @@ import esAdmin from "../messages/es/admin.json";
 import esPrivacy from "../messages/es/privacy.json";
 import esBulletin from "../messages/es/bulletin.json";
 import esStickers from "../messages/es/stickers.json";
+import esGames from "../messages/es/games.json";
 
 import enCommon from "../messages/en/common.json";
 import enAuth from "../messages/en/auth.json";
@@ -37,6 +39,7 @@ import enAdmin from "../messages/en/admin.json";
 import enPrivacy from "../messages/en/privacy.json";
 import enBulletin from "../messages/en/bulletin.json";
 import enStickers from "../messages/en/stickers.json";
+import enGames from "../messages/en/games.json";
 
 const messagesByLocale = {
   ca: {
@@ -51,6 +54,7 @@ const messagesByLocale = {
     privacy: caPrivacy,
     bulletin: caBulletin,
     stickers: caStickers,
+    games: caGames,
   },
   es: {
     common: esCommon,
@@ -64,6 +68,7 @@ const messagesByLocale = {
     privacy: esPrivacy,
     bulletin: esBulletin,
     stickers: esStickers,
+    games: esGames,
   },
   en: {
     common: enCommon,
@@ -77,6 +82,7 @@ const messagesByLocale = {
     privacy: enPrivacy,
     bulletin: enBulletin,
     stickers: enStickers,
+    games: enGames,
   },
 } as const;
 

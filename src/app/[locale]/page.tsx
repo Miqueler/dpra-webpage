@@ -129,10 +129,10 @@ async function VisitorHome() {
               href="/bulletin"
             />
             <Teaser
-              title={t("teasers.atzar.title")}
-              body={t("teasers.atzar.body")}
-              cta={t("teasers.atzar.cta")}
-              href="/atzar"
+              title={t("teasers.games.title")}
+              body={t("teasers.games.body")}
+              cta={t("teasers.games.cta")}
+              href="/games"
             />
           </div>
         </div>
@@ -173,7 +173,7 @@ async function CitizenHome({ locale, profile }: { locale: string; profile: Profi
     { key: "party", href: "/projects" },
     { key: "bulletin", href: "/bulletin" },
     { key: "stickers", href: "/stickers" },
-    { key: "atzar", href: "/atzar" },
+    { key: "games", href: "/games" },
     { key: "profile", href: "/profile" },
     ...(profile.is_admin ? [{ key: "admin", href: "/admin" }] : []),
   ] as const;

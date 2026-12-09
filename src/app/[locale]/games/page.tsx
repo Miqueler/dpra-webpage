@@ -1,0 +1,98 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { computeStreak } from "@/lib/atzar/streak";
+import { gameDay, puzzleNumber } from "@/lib/games/day";
+import { GAME_SLUGS, type GameSlug } from "@/lib/games/registry";
+import { SectionHeading } from "@/components/ui/PosterCard";
+import { AtzarMark } from "@/components/atzar/AtzarMark";
+import { outcomeLabel } from "@/components/games/outcome";
+
+export default async function GamesPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations("games");
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const day = gameDay();
+
+  type Row = { game: GameSlug; day: string; status: "playing" | "won" | "lost"; score: number | null };
+  let rows: Row[] = [];
+  if (auth.user) {
+    const { data } = await supabase
+      .from("game_sessions")
+      .select("game, day, status, score")
+      .eq("user_id", auth.user.id)
+      .order("day", { ascending: false })
+      .limit(1200);
+    rows = (data ?? []) as Row[];
+  }
+
+  function status(slug: GameSlug) {
+    const today = rows.find((r) => r.game === slug && r.day === day);
+    if (!auth.user) return null;
+    if (!today) return t("hub.notPlayed");
+    if (today.status === "playing") return t("hub.inProgress");
+    return `${t(today.status === "won" ? "hub.won" : "hub.done")} · ${outcomeLabel(slug, today.status, today.score)}`;
+  }
+  const streak = (slug: GameSlug) =>
+    computeStreak(
+      rows.filter((r) => r.game === slug && r.status === "won").map((r) => r.day),
+      day,
+    );
+
+  const card =
+    "propaganda-grain group relative flex h-full flex-col gap-3 border bg-party-black-soft p-6 transition-colors";
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-8">
+      <SectionHeading eyebrow={t("hub.eyebrow")} title={t("hub.title")} />
+      <p className="mb-10 max-w-2xl text-party-cream/70">
+        {t("hub.intro", { number: puzzleNumber(day) })}
+      </p>
+
+      <ul className="grid gap-6 sm:grid-cols-2">
+        <li>
+          <Link href="/atzar" className={`${card} border-atzar-gold/40 hover:border-atzar-gold`}>
+            <AtzarMark className="h-8 w-8 text-atzar-gold-bright" />
+            <span className="font-display text-2xl uppercase tracking-[0.2em] text-atzar-gold-bright">
+              {t("atzar.name")}
+            </span>
+            <span className="text-xs uppercase tracking-widest text-atzar-gold/70">
+              {t("atzar.tagline")}
+            </span>
+            <span className="flex-1 text-sm text-party-cream/70">{t("atzar.summary")}</span>
+          </Link>
+        </li>
+        {GAME_SLUGS.map((slug) => {
+          const s = status(slug);
+          const days = auth.user ? streak(slug) : 0;
+          return (
+            <li key={slug}>
+              <Link href={`/games/${slug}`} className={`${card} border-party-cream/20 hover:border-party-red`}>
+                <span className="font-display text-2xl uppercase tracking-wide text-party-cream group-hover:text-party-red">
+                  {t(`${slug}.name`)}
+                </span>
+                <span className="text-xs uppercase tracking-widest text-party-red">
+                  {t(`${slug}.tagline`)}
+                </span>
+                <span className="flex-1 text-sm text-party-cream/70">{t(`${slug}.summary`)}</span>
+                {s && (
+                  <span className="flex flex-wrap justify-between gap-2 border-t border-party-cream/10 pt-3 text-xs uppercase tracking-widest text-party-cream/60">
+                    <span>{s}</span>
+                    {days > 0 && <span className="text-atzar-gold">{t("screen.streak", { count: days })}</span>}
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

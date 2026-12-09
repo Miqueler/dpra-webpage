@@ -26,10 +26,10 @@
       "body": "The news of the week, as approved by the Commissariat. Reading it is voluntary. Not having read it will be noted.",
       "cta": "Read the bulletin"
     },
-    "atzar": {
-      "title": "ATZAR",
-      "body": "The Republic's official chance machine. Chance, like everything else, remains under constant surveillance.",
-      "cta": "Try your luck"
+    "games": {
+      "title": "Games",
+      "body": "Daily puzzles from the Ministry of Recreation, and ATZAR, the Republic's official chance machine. Leisure is a duty.",
+      "cta": "Play"
     }
   },
   "citizen": {
@@ -68,9 +68,9 @@
         "title": "Sticker map",
         "body": "Report a sticker you have put up and see the liberated territory."
       },
-      "atzar": {
-        "title": "ATZAR",
-        "body": "Your daily roll, the leaderboard and your friends."
+      "games": {
+        "title": "Games",
+        "body": "Today's puzzles, ATZAR, and how you rank against other citizens."
       },
       "profile": {
         "title": "My profile",

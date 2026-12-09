@@ -1,0 +1,124 @@
+{
+  "hub": {
+    "eyebrow": "Ministeri del Lleure",
+    "title": "Jocs de la República",
+    "intro": "El lleure és un deure. Cada dia el Ministeri publica un enigma per joc, el mateix per a tots els ciutadans: el d'avui és el núm. {number}. A més, tots es poden practicar sense límit, cosa que el Ministeri fomenta i registra.",
+    "back": "Tots els jocs",
+    "notPlayed": "Sense jugar avui",
+    "inProgress": "En curs",
+    "won": "Resolt",
+    "done": "Acabat"
+  },
+  "screen": {
+    "daily": "Avui · núm. {number}",
+    "practice": "Pràctica",
+    "practiceHint": "Els enigmes de pràctica són il·limitats i no es registren. Probablement.",
+    "loginForDaily": "Només els ciutadans poden jugar l'enigma diari i aparèixer als resultats del dia. La pràctica és oberta a tothom.",
+    "login": "Inicia sessió",
+    "loading": "El Ministeri està preparant el teu enigma…",
+    "share": "Copia el resultat",
+    "copied": "Copiat",
+    "another": "Un altre enigma",
+    "keepPlaying": "Continua practicant",
+    "newPuzzle": "Rendeix-te i demana un altre enigma",
+    "rules": "Com es juga",
+    "results": "Resultats del núm. {number}",
+    "noResults": "Encara ningú no ha acabat l'enigma d'avui.",
+    "streak": "{count, plural, one {# dia seguit} other {# dies seguits}}"
+  },
+  "errors": {
+    "invalid": "El Ministeri no entén aquesta jugada.",
+    "letters_only": "Només lletres, ciutadà.",
+    "length": "Les paraules tenen entre 4 i 8 lletres.",
+    "not_a_word": "Aquesta paraula no és al diccionari. La neollengua té menys paraules cada any.",
+    "out_of_range": "El nombre ha de ser entre 1 i 1000.",
+    "finished": "Aquesta partida s'ha acabat.",
+    "nothing_to_undo": "No hi ha res per desfer.",
+    "not_positive": "El Pla només admet resultats positius.",
+    "not_whole": "El Pla només admet nombres enters.",
+    "too_many_moves": "Massa jugades per a un enigma.",
+    "conflict": "Aquesta partida s'ha jugat en una altra finestra. S'ha tornat a carregar.",
+    "unauthorized": "Inicia sessió per jugar l'enigma diari.",
+    "failed": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "unknown_game": "Aquest joc no existeix."
+  },
+  "atzar": {
+    "name": "ATZAR",
+    "tagline": "La màquina de l'atzar",
+    "summary": "La teva tirada diària gratuïta a la màquina de l'atzar oficial de la República, la classificació i els teus amics."
+  },
+  "newspeak": {
+    "name": "Neollengua",
+    "tagline": "La paraula, reduïda",
+    "summary": "Endevina la paraula del dia. El Ministeri l'ha retallada a una llargada que no pensa revelar.",
+    "rules": [
+      "Endevina la paraula en 8 intents. Té entre 4 i 8 lletres, però ningú no et dirà quantes.",
+      "Cada intent ha de ser una paraula real de 4 a 8 lletres. Els accents no compten.",
+      "Vermell: la lletra és a la paraula, en aquest lloc. Daurat: és a la paraula, en un altre lloc. Fosc: no és a la paraula.",
+      "Una lletra més enllà del final de la paraula mai no pot ser vermella. Així és com la llargada es delata."
+    ],
+    "board": "Els teus intents",
+    "current": "La paraula que escrius",
+    "remaining": "{count, plural, one {# intent restant} other {# intents restants}}",
+    "enter": "Envia",
+    "backspace": "Esborra la lletra",
+    "won": "Resolt en {count, plural, one {# intent} other {# intents}}. La paraula era",
+    "lost": "Sense intents. La paraula era",
+    "lockedLanguage": "La paraula d'avui és en {language}: és la llengua en què la vas començar."
+  },
+  "interrogation": {
+    "name": "L'Interrogatori",
+    "tagline": "Un nombre, un mentider",
+    "summary": "Troba el nombre del dissident entre 1 i 1000. L'informant menteix, però només una vegada.",
+    "rules": [
+      "El nombre del dissident és entre 1 i 1000. Tens 20 torns per trobar-lo.",
+      "Pregunta «és més gran que X?» i l'informant respon sí o no. Mentirà com a molt una vegada, i no et dirà quan.",
+      "Acusa un nombre per acabar: les acusacions sempre es responen amb la veritat. Una acusació equivocada costa un torn.",
+      "La barra mostra tots els nombres: clar si encaixa amb totes les respostes, vermell si encaixa amb totes menys una, fosc si no pot ser."
+    ],
+    "barLabel": "{clean} nombres encaixen amb totes les respostes; {oneLie} amb totes menys una.",
+    "clean": "{count, plural, one {# encaixa amb tot} other {# encaixen amb tot}}",
+    "oneLie": "{count, plural, one {# encaixa si una resposta era mentida} other {# encaixen si una resposta era mentida}}",
+    "numberLabel": "Nombre",
+    "askAbove": "Més gran que {n}?",
+    "accuse": "Acusa el {n}",
+    "remaining": "{count, plural, one {# torn restant} other {# torns restants}}",
+    "won": "Desemmascarat en {count, plural, one {# torn} other {# torns}}. El nombre era",
+    "lost": "Sense torns. El nombre era",
+    "question": "És més gran que {n}?",
+    "accusation": "És el {n}?",
+    "yes": "Sí",
+    "no": "No",
+    "guilty": "Culpable",
+    "innocent": "Innocent",
+    "theLie": "la mentida"
+  },
+  "quota": {
+    "name": "Pla Quinquennal",
+    "tagline": "Compleix la quota",
+    "summary": "Combina sis nombres amb + − × ÷ per arribar exactament a la quota de producció del dia.",
+    "rules": [
+      "Combina els nombres fins a arribar a la quota. Toca un nombre, una operació i un altre nombre: tots dos se substitueixen pel resultat.",
+      "Només s'admeten resultats enters i positius. No cal fer servir tots els nombres.",
+      "Desfés tantes vegades com vulguis. Arribar a la quota exacta acaba la partida amb èxit.",
+      "Si la quota se't resisteix, informa de la teva xifra més propera. La puntuació és quant t'has desviat."
+    ],
+    "quota": "Quota",
+    "numbers": "Els teus nombres",
+    "operations": "Operacions",
+    "ops": {
+      "add": "Suma",
+      "subtract": "Resta",
+      "multiply": "Multiplica",
+      "divide": "Divideix"
+    },
+    "pickNumber": "Toca un nombre.",
+    "pickOperation": "{n} … tria una operació.",
+    "pickSecond": "{n} {op} … toca un altre nombre.",
+    "undo": "Desfés",
+    "reset": "Torna a començar",
+    "submit": "Informa de la xifra més propera",
+    "won": "Quota complerta en {count, plural, one {# pas} other {# passos}}. El Pla s'ha complert.",
+    "lost": "Xifra informada: {best}, a {off} de la quota. El Pla s'ha complert igualment."
+  }
+}

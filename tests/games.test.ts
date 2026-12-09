@@ -1,0 +1,272 @@
+import { describe, expect, it } from "vitest";
+import { routing } from "@/i18n/routing";
+import { gameDay, puzzleNumber } from "@/lib/games/day";
+import {
+  HIGHEST,
+  INTERROGATION_TURNS,
+  interrogation,
+  suspicion,
+  type InterrogationMove,
+} from "@/lib/games/interrogation";
+import { ALPHABETS, normalizeWord } from "@/lib/games/letters";
+import { dictionary, markGuess, newspeak, NEWSPEAK_GUESSES } from "@/lib/games/newspeak";
+import { NEWSPEAK_ANSWERS } from "@/lib/games/newspeak-answers";
+import { apply, generateQuota, oneStep, quota, type QuotaMove } from "@/lib/games/quota";
+import { seededRandom } from "@/lib/games/random";
+import { MoveError, type PuzzleSource } from "@/lib/games/types";
+
+const seedFor = (key: string) => `test-secret:${key}`;
+const day = (d: string): PuzzleSource => ({ kind: "daily", day: d });
+const practice = (id: string): PuzzleSource => ({ kind: "practice", id });
+
+function moveError(fn: () => unknown) {
+  try {
+    fn();
+  } catch (error) {
+    if (error instanceof MoveError) return error.code;
+    throw error;
+  }
+  return null;
+}
+
+describe("the game day", () => {
+  it("turns over at midnight in Barcelona, not in UTC", () => {
+    // 23:30 UTC on 9 December is already 10 December in Barcelona.
+    expect(gameDay(new Date("2026-12-09T23:30:00Z"))).toBe("2026-12-10");
+    expect(gameDay(new Date("2026-12-09T22:30:00Z"))).toBe("2026-12-09");
+    // Summer time.
+    expect(gameDay(new Date("2027-07-01T22:30:00Z"))).toBe("2027-07-02");
+  });
+
+  it("numbers the puzzles from the first day", () => {
+    expect(puzzleNumber("2026-12-10")).toBe(1);
+    expect(puzzleNumber("2027-01-09")).toBe(31);
+  });
+});
+
+describe("seeded randomness", () => {
+  it("gives the same numbers for the same seed, and others for another", () => {
+    const a = seededRandom("x");
+    const b = seededRandom("x");
+    const c = seededRandom("y");
+    const first = [a.next(), a.next(), a.next()];
+    expect([b.next(), b.next(), b.next()]).toEqual(first);
+    expect([c.next(), c.next(), c.next()]).not.toEqual(first);
+  });
+});
+
+describe("Newspeak", () => {
+  it("normalizes words: no accents, but ç and ñ stay letters", () => {
+    expect(normalizeWord(" Cançó ")).toBe("canço");
+    expect(normalizeWord("Montaña")).toBe("montaña");
+    expect(normalizeWord("col·legi")).toBe("collegi");
+  });
+
+  it("marks letters as Wordle does, repeated letters included", () => {
+    expect(markGuess("cabra", "barca")).toEqual(["present", "correct", "present", "present", "correct"]);
+    // Only one L in the answer: the second L is not in it.
+    expect(markGuess("llop", "pala")).toEqual(["present", "absent", "absent", "present"]);
+  });
+
+  it("never marks a letter past the end of the word as in the right place", () => {
+    // Answer "pau" is 3 letters; the guess's 4th and 5th letters are past its end.
+    expect(markGuess("paupa", "pau")).toEqual(["correct", "correct", "correct", "absent", "absent"]);
+    expect(markGuess("xxxxp", "pala")).toEqual(["absent", "absent", "absent", "absent", "present"]);
+  });
+
+  it("has daily words that are all real words of 4 to 8 letters", async () => {
+    for (const locale of routing.locales) {
+      const words = await dictionary(locale);
+      const alphabet = new Set(ALPHABETS[locale]);
+      for (const answer of NEWSPEAK_ANSWERS[locale]) {
+        expect(answer.length).toBeGreaterThanOrEqual(4);
+        expect(answer.length).toBeLessThanOrEqual(8);
+        expect([...answer].every((letter) => alphabet.has(letter))).toBe(true);
+        expect(words.has(answer), `${locale}: ${answer}`).toBe(true);
+      }
+      expect(new Set(NEWSPEAK_ANSWERS[locale]).size).toBe(NEWSPEAK_ANSWERS[locale].length);
+    }
+  });
+
+  it("goes through every daily word before repeating one", () => {
+    const words = NEWSPEAK_ANSWERS.en;
+    const seen = new Set<string>();
+    const start = Date.UTC(2026, 11, 10);
+    for (let i = 0; i < words.length; i++) {
+      const d = new Date(start + i * 86_400_000).toISOString().slice(0, 10);
+      seen.add(newspeak.puzzle(day(d), "en", seedFor).answer);
+    }
+    expect(seen.size).toBe(words.length);
+  });
+
+  it("gives everyone the same daily word, and each language its own", () => {
+    const a = newspeak.puzzle(day("2026-12-10"), "ca", seedFor);
+    expect(newspeak.puzzle(day("2026-12-10"), "ca", seedFor)).toEqual(a);
+    expect(NEWSPEAK_ANSWERS.ca).toContain(a.answer);
+    expect(NEWSPEAK_ANSWERS.en).toContain(newspeak.puzzle(day("2026-12-10"), "en", seedFor).answer);
+  });
+
+  it("checks a guess's letters, length and dictionary", async () => {
+    expect(newspeak.parseMove("Pàrtit")).toBe("partit");
+    expect(moveError(() => newspeak.parseMove("abc"))).toBe("length");
+    expect(moveError(() => newspeak.parseMove("abcdefghi"))).toBe("length");
+    expect(moveError(() => newspeak.parseMove("ab1d"))).toBe("letters_only");
+    await expect(newspeak.checkMove!("zzzzq", "en")).rejects.toThrow("not_a_word");
+    await expect(newspeak.checkMove!("party", "en")).resolves.toBeUndefined();
+  });
+
+  it("is won with the word, lost after 8 guesses, and only then reveals it", () => {
+    const puzzle = { answer: "party" };
+    const playing = newspeak.play(puzzle, ["power"]);
+    expect(playing).toMatchObject({ status: "playing", score: null, view: { answer: null } });
+
+    expect(newspeak.play(puzzle, ["power", "party"])).toMatchObject({
+      status: "won",
+      score: 2,
+      view: { answer: "party" },
+    });
+    const lost = newspeak.play(puzzle, new Array(NEWSPEAK_GUESSES).fill("power"));
+    expect(lost).toMatchObject({ status: "lost", score: null, view: { answer: "party" } });
+    expect(moveError(() => newspeak.play(puzzle, ["party", "power"]))).toBe("finished");
+  });
+});
+
+describe("The Interrogation", () => {
+  const ask = (n: number): InterrogationMove => ({ kind: "above", n });
+  const accuse = (n: number): InterrogationMove => ({ kind: "accuse", n });
+
+  it("lies on exactly one question, and never about an accusation", () => {
+    const puzzle = { secret: 600, lieAt: 2 };
+    const { view } = interrogation.play(puzzle, [ask(500), ask(700), ask(550), accuse(601)]);
+    expect(view.turns.map((t) => t.answer)).toEqual([true, true, true, false]);
+    // The second answer was the lie: 600 is not above 700.
+  });
+
+  it("reveals the secret and the lie only once the game is over", () => {
+    const puzzle = { secret: 600, lieAt: 2 };
+    const playing = interrogation.play(puzzle, [ask(500), ask(700)]);
+    expect(playing.view.secret).toBeNull();
+    expect(playing.view.turns.some((t) => "lie" in t)).toBe(false);
+
+    const won = interrogation.play(puzzle, [ask(500), ask(700), accuse(600)]);
+    expect(won).toMatchObject({ status: "won", score: 3, view: { secret: 600 } });
+    expect(won.view.turns[1]).toMatchObject({ lie: true });
+  });
+
+  it("is lost after 20 turns without the right accusation", () => {
+    const puzzle = { secret: 600, lieAt: 1 };
+    const moves = new Array(INTERROGATION_TURNS).fill(accuse(1));
+    expect(interrogation.play(puzzle, moves)).toMatchObject({ status: "lost", view: { secret: 600 } });
+    expect(moveError(() => interrogation.play(puzzle, [...moves, accuse(600)]))).toBe("finished");
+  });
+
+  it("checks the numbers asked about", () => {
+    expect(interrogation.parseMove({ kind: "above", n: 999 })).toEqual(ask(999));
+    expect(moveError(() => interrogation.parseMove({ kind: "above", n: HIGHEST }))).toBe(
+      "out_of_range",
+    );
+    expect(moveError(() => interrogation.parseMove({ kind: "accuse", n: 0 }))).toBe("out_of_range");
+    expect(moveError(() => interrogation.parseMove({ kind: "above", n: 2.5 }))).toBe("invalid");
+  });
+
+  it("shades each number by how many answers it contradicts", () => {
+    const runs = suspicion([
+      { kind: "above", n: 500, answer: true },
+      { kind: "above", n: 700, answer: false },
+      { kind: "accuse", n: 600, answer: false },
+    ]);
+    expect(runs).toEqual([
+      { from: 1, to: 500, count: 1 },
+      { from: 501, to: 599, count: 0 },
+      { from: 600, to: 600, count: 2 },
+      { from: 601, to: 700, count: 0 },
+      { from: 701, to: 1000, count: 1 },
+    ]);
+  });
+
+  it("picks a secret and a lie within range", () => {
+    for (let i = 0; i < 50; i++) {
+      const puzzle = interrogation.puzzle(practice(`p${i}`), "en", seedFor);
+      expect(puzzle.secret).toBeGreaterThanOrEqual(1);
+      expect(puzzle.secret).toBeLessThanOrEqual(HIGHEST);
+      expect(puzzle.lieAt).toBeGreaterThanOrEqual(1);
+    }
+  });
+});
+
+describe("The Five-Year Plan", () => {
+  /** Finds a way to meet the quota, to show it can be met. */
+  function solve(numbers: number[], target: number): boolean {
+    if (numbers.includes(target)) return true;
+    for (let i = 0; i < numbers.length; i++) {
+      for (let j = 0; j < numbers.length; j++) {
+        if (i === j) continue;
+        for (const op of ["+", "-", "*", "/"] as const) {
+          const r = apply(numbers[i], op, numbers[j]);
+          if (r === null) continue;
+          const rest = numbers.filter((_, k) => k !== i && k !== j);
+          if (solve([...rest, r], target)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  it("always deals six numbers and a quota between 101 and 999 that can be met", () => {
+    for (let i = 0; i < 25; i++) {
+      const { numbers, target } = quota.puzzle(practice(`q${i}`), "en", seedFor);
+      expect(numbers).toHaveLength(6);
+      expect(target).toBeGreaterThanOrEqual(101);
+      expect(target).toBeLessThanOrEqual(999);
+      expect(numbers).not.toContain(target);
+      expect(oneStep(numbers).has(target)).toBe(false);
+      expect(solve(numbers, target)).toBe(true);
+    }
+  });
+
+  it("is the same puzzle for everyone on a day", () => {
+    expect(generateQuota(seededRandom("a"))).toEqual(generateQuota(seededRandom("a")));
+  });
+
+  const puzzle = { numbers: [100, 7, 3, 2, 5, 1], target: 703 };
+  const combine = (a: number, op: "+" | "-" | "*" | "/", b: number): QuotaMove => ({
+    kind: "combine",
+    a,
+    op,
+    b,
+  });
+
+  it("replaces two numbers with their result, and wins on the quota", () => {
+    const step = quota.play(puzzle, [combine(0, "*", 1)]);
+    expect(step.view.tiles.map((t) => t.value)).toEqual([3, 2, 5, 1, 700]);
+    expect(step.status).toBe("playing");
+
+    const won = quota.play(puzzle, [combine(0, "*", 1), combine(6, "+", 2)]);
+    expect(won).toMatchObject({ status: "won", score: 0, view: { best: 703 } });
+  });
+
+  it("allows only whole, positive results", () => {
+    expect(moveError(() => quota.play(puzzle, [combine(1, "/", 2)]))).toBe("not_whole");
+    expect(moveError(() => quota.play(puzzle, [combine(2, "-", 1)]))).toBe("not_positive");
+    expect(moveError(() => quota.play(puzzle, [combine(0, "+", 0)]))).toBe("invalid");
+    expect(moveError(() => quota.play(puzzle, [combine(0, "+", 42)]))).toBe("invalid");
+  });
+
+  it("undoes and resets steps", () => {
+    const undone = quota.play(puzzle, [combine(0, "*", 1), { kind: "undo" }]);
+    expect(undone.view.tiles.map((t) => t.value)).toEqual(puzzle.numbers);
+    expect(undone.view.steps).toEqual([]);
+
+    const reset = quota.play(puzzle, [combine(0, "*", 1), combine(2, "+", 3), { kind: "reset" }]);
+    expect(reset.view.tiles.map((t) => t.value)).toEqual(puzzle.numbers);
+    expect(moveError(() => quota.play(puzzle, [{ kind: "undo" }]))).toBe("nothing_to_undo");
+  });
+
+  it("scores a report by how far its closest figure is from the quota", () => {
+    const reported = quota.play(puzzle, [combine(0, "*", 1), { kind: "submit" }]);
+    expect(reported).toMatchObject({ status: "lost", score: 3, view: { best: 700 } });
+    expect(moveError(() => quota.play(puzzle, [{ kind: "submit" }, { kind: "undo" }]))).toBe(
+      "finished",
+    );
+  });
+});

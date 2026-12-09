@@ -157,7 +157,7 @@ describe("the home page for citizens", () => {
 
   it("leads to every section, and to the Commissariat only for admins", async () => {
     render(await HomePage({ params }));
-    for (const href of ["/projects", "/bulletin", "/stickers", "/atzar", "/profile"]) {
+    for (const href of ["/projects", "/bulletin", "/stickers", "/games", "/profile"]) {
       expect(links()).toContain(href);
     }
     expect(links()).not.toContain("/admin");
@@ -186,7 +186,7 @@ describe("the top bar", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
 
-    expect(hrefs).toEqual(["/projects", "/bulletin", "/stickers", "/atzar"]);
+    expect(hrefs).toEqual(["/projects", "/bulletin", "/stickers", "/games"]);
     // The logo still leads home.
     expect(screen.getByRole("link", { name: /DPRA/ })).toHaveAttribute("href", "/");
   });

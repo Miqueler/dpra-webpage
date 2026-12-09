@@ -26,10 +26,10 @@
       "body": "Las noticias de la semana, aprobadas por el Comisariado. Leerlo es voluntario. No haberlo leído quedará registrado.",
       "cta": "Leer el boletín"
     },
-    "atzar": {
-      "title": "ATZAR",
-      "body": "La máquina de azar oficial de la República. El azar, como todo lo demás, está bajo vigilancia constante.",
-      "cta": "Probar suerte"
+    "games": {
+      "title": "Juegos",
+      "body": "Acertijos diarios del Ministerio del Ocio, y ATZAR, la máquina del azar oficial de la República. El ocio es un deber.",
+      "cta": "Jugar"
     }
   },
   "citizen": {
@@ -68,9 +68,9 @@
         "title": "Mapa de pegatinas",
         "body": "Informa de una pegatina que hayas puesto y mira el territorio liberado."
       },
-      "atzar": {
-        "title": "ATZAR",
-        "body": "Tu tirada diaria, la clasificación y tus amigos."
+      "games": {
+        "title": "Juegos",
+        "body": "Los acertijos de hoy, ATZAR y cómo quedas frente a otros ciudadanos."
       },
       "profile": {
         "title": "Mi perfil",
