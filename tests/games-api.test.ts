@@ -1,0 +1,190 @@
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { POST } from "@/app/api/games/[game]/route";
+import { gameDay } from "@/lib/games/day";
+import { newspeak } from "@/lib/games/newspeak";
+import { puzzleFor } from "@/lib/games/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { fakeQuery, fakeSupabase, routeTables, type FakeQuery, type FakeSupabase } from "./helpers/supabase";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+
+let session: FakeSupabase;
+let admin: FakeSupabase;
+
+function call(game: string, body: unknown) {
+  const request = new NextRequest(`https://dpra.example.com/api/games/${game}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: { "content-type": "application/json" },
+  });
+  return POST(request, { params: Promise.resolve({ game }) });
+}
+
+function signIn(id: string | null) {
+  session.auth.getUser.mockResolvedValue({ data: { user: id ? { id } : null }, error: null } as never);
+}
+
+beforeEach(() => {
+  vi.stubEnv("GAMES_SECRET", "test-secret");
+  session = fakeSupabase();
+  admin = fakeSupabase();
+  vi.mocked(createClient).mockResolvedValue(session as never);
+  vi.mocked(createAdminClient).mockReturnValue(admin as never);
+  signIn(null);
+});
+
+describe("POST /api/games/<game>", () => {
+  it("knows only the three daily games", async () => {
+    expect((await call("atzar", { mode: "practice" })).status).toBe(404);
+  });
+
+  it("refuses a body it cannot read", async () => {
+    expect((await call("quota", { mode: "sideways" })).status).toBe(400);
+  });
+});
+
+describe("practice", () => {
+  const id = "practice-123";
+
+  it("deals a puzzle to anyone, logged in or not, and stores nothing", async () => {
+    const response = await call("quota", { mode: "practice", locale: "en", practice: { id, moves: [] } });
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.status).toBe("playing");
+    expect(body.view.numbers).toHaveLength(6);
+    expect(body.moves).toEqual([]);
+    expect(admin.from).not.toHaveBeenCalled();
+  });
+
+  it("plays a move on top of the ones the browser sends back", async () => {
+    const first = await (
+      await call("interrogation", { mode: "practice", practice: { id, moves: [] }, move: { kind: "above", n: 500 } })
+    ).json();
+    const second = await (
+      await call("interrogation", {
+        mode: "practice",
+        practice: { id, moves: first.moves },
+        move: { kind: "above", n: 250 },
+      })
+    ).json();
+    expect(second.moves).toEqual([
+      { kind: "above", n: 500 },
+      { kind: "above", n: 250 },
+    ]);
+    expect(second.view.turns).toHaveLength(2);
+    expect(second.view.secret).toBeNull();
+  });
+
+  it("explains a refused move without playing it", async () => {
+    const response = await call("newspeak", {
+      mode: "practice",
+      locale: "en",
+      practice: { id, moves: [] },
+      move: "qzxvb",
+    });
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.error).toBe("not_a_word");
+    expect(body.view.guesses).toEqual([]);
+  });
+
+  it("refuses a made-up id or too many moves", async () => {
+    expect((await call("quota", { mode: "practice", practice: { id: "x", moves: [] } })).status).toBe(400);
+    const moves = new Array(30).fill({ kind: "accuse", n: 1 });
+    expect((await call("interrogation", { mode: "practice", practice: { id, moves } })).status).toBe(400);
+  });
+});
+
+describe("the daily game", () => {
+  const user = "11111111-1111-1111-1111-111111111111";
+  const day = () => gameDay();
+  let read: FakeQuery;
+  let write: FakeQuery;
+
+  function stored(row: Record<string, unknown> | null) {
+    read = fakeQuery({ data: row });
+    write = fakeQuery({ data: [{ move_count: 1 }] });
+    routeTables(admin, { game_sessions: [read, write] });
+  }
+
+  beforeEach(() => signIn(user));
+
+  it("needs a citizen", async () => {
+    signIn(null);
+    expect((await call("quota", { mode: "daily", move: { kind: "submit" } })).status).toBe(401);
+  });
+
+  it("shows today's game without playing when no move is sent", async () => {
+    stored(null);
+    const body = await (await call("newspeak", { mode: "daily", locale: "ca" })).json();
+    expect(body).toMatchObject({ status: "playing", locale: "ca", view: { guesses: [], answer: null } });
+    expect(write.insert).not.toHaveBeenCalled();
+  });
+
+  it("stores the first move of the day", async () => {
+    stored(null);
+    const response = await call("interrogation", { mode: "daily", locale: "es", move: { kind: "above", n: 500 } });
+    expect(response.status).toBe(200);
+    expect(write.insert).toHaveBeenCalledWith({
+      user_id: user,
+      game: "interrogation",
+      day: day(),
+      locale: "es",
+      moves: [{ kind: "above", n: 500 }],
+      move_count: 1,
+      status: "playing",
+      score: null,
+      finished_at: null,
+    });
+  });
+
+  it("adds a move only if no other move got there first", async () => {
+    stored({ locale: "en", moves: [{ kind: "above", n: 500 }], move_count: 1, status: "playing" });
+    await call("interrogation", { mode: "daily", move: { kind: "above", n: 250 } });
+    expect(write.update).toHaveBeenCalledWith(
+      expect.objectContaining({ move_count: 2, moves: [{ kind: "above", n: 500 }, { kind: "above", n: 250 }] }),
+    );
+    expect(write.eq).toHaveBeenCalledWith("move_count", 1);
+
+    stored({ locale: "en", moves: [], move_count: 0, status: "playing" });
+    write = fakeQuery({ data: [] });
+    routeTables(admin, { game_sessions: [read, write] });
+    const conflict = await call("interrogation", { mode: "daily", move: { kind: "above", n: 250 } });
+    expect(conflict.status).toBe(409);
+    expect((await conflict.json()).error).toBe("conflict");
+  });
+
+  it("keeps Newspeak in the language the day was started in, and wins with its word", async () => {
+    const answer = puzzleFor("newspeak", { kind: "daily", day: day() }, "ca").answer;
+    stored({ locale: "ca", moves: [], move_count: 0, status: "playing" });
+    const body = await (await call("newspeak", { mode: "daily", locale: "en", move: answer })).json();
+
+    expect(body).toMatchObject({ status: "won", score: 1, locale: "ca", view: { answer } });
+    expect(write.update).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "won", score: 1, finished_at: expect.any(String) }),
+    );
+  });
+
+  it("never sends the word while the game is on", async () => {
+    stored(null);
+    const body = await (await call("newspeak", { mode: "daily", locale: "en", move: "power" })).json();
+    const answer = puzzleFor("newspeak", { kind: "daily", day: day() }, "en").answer;
+    if (answer !== "power") {
+      expect(body.view.answer).toBeNull();
+      expect(JSON.stringify(body)).not.toContain(`"${answer}"`);
+    }
+    expect(newspeak.maxMoves).toBe(8);
+  });
+
+  it("refuses moves once the game is over", async () => {
+    stored({ locale: "en", moves: [{ kind: "submit" }], move_count: 1, status: "lost" });
+    const response = await call("quota", { mode: "daily", move: { kind: "undo" } });
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toBe("finished");
+    expect(write.update).not.toHaveBeenCalled();
+  });
+});

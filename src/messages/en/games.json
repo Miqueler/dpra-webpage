@@ -1,0 +1,124 @@
+{
+  "hub": {
+    "eyebrow": "Ministry of Recreation",
+    "title": "Games of the Republic",
+    "intro": "Leisure is a duty. Every day the Ministry issues one puzzle per game, the same for every citizen: today's is #{number}. Each can also be practised without limit, which the Ministry encourages and records.",
+    "back": "All games",
+    "notPlayed": "Not played today",
+    "inProgress": "In progress",
+    "won": "Solved",
+    "done": "Finished"
+  },
+  "screen": {
+    "daily": "Today · #{number}",
+    "practice": "Practice",
+    "practiceHint": "Practice puzzles are unlimited and are not recorded. Probably.",
+    "loginForDaily": "Only citizens can play the daily puzzle and appear in the day's results. Practice is open to everyone.",
+    "login": "Log In",
+    "loading": "The Ministry is preparing your puzzle…",
+    "share": "Copy result",
+    "copied": "Copied",
+    "another": "Another puzzle",
+    "keepPlaying": "Keep practising",
+    "newPuzzle": "Give up and deal a new puzzle",
+    "rules": "How to play",
+    "results": "Results for #{number}",
+    "noResults": "Nobody has finished today's puzzle yet.",
+    "streak": "{count, plural, one {# day in a row} other {# days in a row}}"
+  },
+  "errors": {
+    "invalid": "The Ministry does not understand that move.",
+    "letters_only": "Letters only, citizen.",
+    "length": "Words have between 4 and 8 letters.",
+    "not_a_word": "That word is not in the dictionary. Newspeak has fewer words every year.",
+    "out_of_range": "The number must be between 1 and 1000.",
+    "finished": "This game is over.",
+    "nothing_to_undo": "There is nothing to undo.",
+    "not_positive": "The Plan only allows positive results.",
+    "not_whole": "The Plan only allows whole numbers.",
+    "too_many_moves": "Too many moves for one puzzle.",
+    "conflict": "This game was played in another window. It has been reloaded.",
+    "unauthorized": "Log in to play the daily puzzle.",
+    "failed": "Something went wrong. Try again.",
+    "unknown_game": "There is no such game."
+  },
+  "atzar": {
+    "name": "ATZAR",
+    "tagline": "The chance machine",
+    "summary": "Your free daily roll on the Republic's official chance machine, the leaderboard and your friends."
+  },
+  "newspeak": {
+    "name": "Newspeak",
+    "tagline": "The word, reduced",
+    "summary": "Guess the word of the day. The Ministry has cut it to a length it will not disclose.",
+    "rules": [
+      "Guess the word in 8 tries. It has between 4 and 8 letters, but nobody will tell you how many.",
+      "Each guess must be a real word of 4 to 8 letters. Accents do not matter.",
+      "Red: the letter is in the word, in that place. Gold: it is in the word, somewhere else. Dark: it is not in the word.",
+      "A letter past the end of the word can never be red. That is how the word's length gives itself away."
+    ],
+    "board": "Your guesses",
+    "current": "The word you are typing",
+    "remaining": "{count, plural, one {# guess left} other {# guesses left}}",
+    "enter": "Enter",
+    "backspace": "Delete letter",
+    "won": "Solved in {count, plural, one {# guess} other {# guesses}}. The word was",
+    "lost": "Out of guesses. The word was",
+    "lockedLanguage": "Today's word is in {language}: that is the language you started it in."
+  },
+  "interrogation": {
+    "name": "The Interrogation",
+    "tagline": "One number, one liar",
+    "summary": "Find the dissident's number between 1 and 1000. The informant lies, but only once.",
+    "rules": [
+      "The dissident's number is between 1 and 1000. You have 20 turns to find it.",
+      "Ask \"is it higher than X?\" and the informant answers yes or no. The informant will lie at most once, and will not tell you when.",
+      "Accuse a number to finish: accusations are always answered truthfully. A wrong accusation costs a turn.",
+      "The bar shows every number: bright if it fits every answer, red if it fits all but one, dark if it cannot be the number."
+    ],
+    "barLabel": "{clean} numbers fit every answer; {oneLie} fit all but one.",
+    "clean": "{count, plural, one {# fits every answer} other {# fit every answer}}",
+    "oneLie": "{count, plural, one {# fits if one answer was a lie} other {# fit if one answer was a lie}}",
+    "numberLabel": "Number",
+    "askAbove": "Higher than {n}?",
+    "accuse": "Accuse {n}",
+    "remaining": "{count, plural, one {# turn left} other {# turns left}}",
+    "won": "Unmasked in {count, plural, one {# turn} other {# turns}}. The number was",
+    "lost": "Out of turns. The number was",
+    "question": "Is it higher than {n}?",
+    "accusation": "Is it {n}?",
+    "yes": "Yes",
+    "no": "No",
+    "guilty": "Guilty",
+    "innocent": "Innocent",
+    "theLie": "the lie"
+  },
+  "quota": {
+    "name": "Five-Year Plan",
+    "tagline": "Meet the quota",
+    "summary": "Combine six numbers with + − × ÷ to hit the day's production quota exactly.",
+    "rules": [
+      "Combine the numbers to reach the quota. Tap a number, an operation, then another number: the two are replaced by the result.",
+      "Only whole, positive results are allowed. You do not have to use every number.",
+      "Undo as often as you like. Reaching the quota exactly ends the game in triumph.",
+      "If the quota is beyond you, report your closest figure. Your score is how far off it was."
+    ],
+    "quota": "Quota",
+    "numbers": "Your numbers",
+    "operations": "Operations",
+    "ops": {
+      "add": "Add",
+      "subtract": "Subtract",
+      "multiply": "Multiply",
+      "divide": "Divide"
+    },
+    "pickNumber": "Tap a number.",
+    "pickOperation": "{n} … choose an operation.",
+    "pickSecond": "{n} {op} … tap another number.",
+    "undo": "Undo",
+    "reset": "Start over",
+    "submit": "Report closest figure",
+    "won": "Quota met in {count, plural, one {# step} other {# steps}}. The Plan is fulfilled.",
+    "lost": "Reported figure: {best}, {off} off the quota. The Plan was fulfilled anyway."
+  }
+}

@@ -112,6 +112,26 @@ export type StickerStorageUsage = {
   unused_bytes: number;
 };
 
+export type GameSession = {
+  user_id: string;
+  game: "newspeak" | "interrogation" | "quota";
+  day: string;
+  locale: "ca" | "es" | "en";
+  moves: unknown[];
+  move_count: number;
+  status: "playing" | "won" | "lost";
+  score: number | null;
+  started_at: string;
+  finished_at: string | null;
+};
+
+export type DailyGameResult = {
+  username: string;
+  status: "won" | "lost";
+  score: number | null;
+  finished_at: string;
+};
+
 export type Friendship = {
   id: string;
   user_id: string;
@@ -224,6 +244,12 @@ export type Database = {
         Update: Partial<StickerSpot>;
         Relationships: [];
       };
+      game_sessions: {
+        Row: GameSession;
+        Insert: Partial<GameSession> & Pick<GameSession, "user_id" | "game" | "day" | "locale">;
+        Update: Partial<GameSession>;
+        Relationships: [];
+      };
     };
     Views: {
       leaderboard: {
@@ -318,6 +344,10 @@ export type Database = {
       sticker_storage_usage: {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
+      };
+      daily_game_results: {
+        Args: { game_slug: string; game_day: string };
+        Returns: DailyGameResult[];
       };
       accept_privacy_policy: {
         Args: Record<string, never>;

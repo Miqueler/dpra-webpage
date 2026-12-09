@@ -1,0 +1,154 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { routing, type Locale } from "@/i18n/routing";
+import { gameDay } from "@/lib/games/day";
+import { GAMES, isGameSlug, type GameSlug } from "@/lib/games/registry";
+import { replay, type GameState } from "@/lib/games/server";
+import { MoveError, type PuzzleSource } from "@/lib/games/types";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+type Body = {
+  mode?: unknown;
+  locale?: unknown;
+  move?: unknown;
+  /** Practice games are not stored: the browser sends its id and the moves so far. */
+  practice?: { id?: unknown; moves?: unknown };
+};
+
+const PRACTICE_ID = /^[A-Za-z0-9-]{8,64}$/;
+
+function fail(error: string, status: number, state?: GameState) {
+  return NextResponse.json({ error, ...state }, { status });
+}
+
+/**
+ * POST /api/games/<game>
+ * Body: { mode: "daily" | "practice", locale, move?, practice?: { id, moves } }
+ *
+ * Plays a move (or, without one, just returns the game as it stands) and
+ * answers with { status, score, view }. The answer is worked out here from
+ * the server's secret; the browser only ever sees what the view shows.
+ */
+export async function POST(request: NextRequest, { params }: { params: Promise<{ game: string }> }) {
+  const { game } = await params;
+  if (!isGameSlug(game)) return fail("unknown_game", 404);
+
+  const body = (await request.json().catch(() => null)) as Body | null;
+  if (!body) return fail("invalid", 400);
+  const locale: Locale = routing.locales.find((l) => l === body.locale) ?? routing.defaultLocale;
+
+  if (body.mode === "practice") return practice(game, locale, body);
+  if (body.mode === "daily") return daily(game, locale, body);
+  return fail("invalid", 400);
+}
+
+/** Parses, checks and plays `raw` after `moves`; a MoveError becomes a 400. */
+async function playMove(
+  slug: GameSlug,
+  source: PuzzleSource,
+  locale: Locale,
+  moves: unknown[],
+  raw: unknown,
+) {
+  const rules = GAMES[slug];
+  const current = replay(slug, source, locale, moves);
+  try {
+    if (current.status !== "playing") throw new MoveError("finished");
+    const move = rules.parseMove(raw);
+    await rules.checkMove?.(move, locale);
+    const next = [...moves, move];
+    return { ok: true as const, moves: next, state: replay(slug, source, locale, next) };
+  } catch (error) {
+    if (error instanceof MoveError) return { ok: false as const, error: error.code, state: current };
+    throw error;
+  }
+}
+
+async function practice(slug: GameSlug, locale: Locale, body: Body) {
+  const id = body.practice?.id;
+  const sent = body.practice?.moves ?? [];
+  if (typeof id !== "string" || !PRACTICE_ID.test(id) || !Array.isArray(sent)) {
+    return fail("invalid", 400);
+  }
+  if (sent.length > GAMES[slug].maxMoves) return fail("invalid", 400);
+
+  const source: PuzzleSource = { kind: "practice", id };
+  let moves: unknown[];
+  try {
+    moves = sent.map((move) => GAMES[slug].parseMove(move));
+    replay(slug, source, locale, moves);
+  } catch (error) {
+    if (error instanceof MoveError) return fail("invalid", 400);
+    throw error;
+  }
+
+  if (body.move === undefined) {
+    return NextResponse.json({ ...replay(slug, source, locale, moves), moves });
+  }
+  const result = await playMove(slug, source, locale, moves, body.move);
+  if (!result.ok) return fail(result.error, 400, result.state);
+  return NextResponse.json({ ...result.state, moves: result.moves });
+}
+
+async function daily(slug: GameSlug, requested: Locale, body: Body) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return fail("unauthorized", 401);
+
+  const day = gameDay();
+  const source: PuzzleSource = { kind: "daily", day };
+  const admin = createAdminClient();
+  const { data: row, error: readError } = await admin
+    .from("game_sessions")
+    .select("*")
+    .eq("user_id", auth.user.id)
+    .eq("game", slug)
+    .eq("day", day)
+    .maybeSingle();
+  if (readError) return fail("failed", 500);
+
+  // Newspeak's word depends on the language: the day's first move fixes it.
+  const locale = row?.locale ?? requested;
+  const moves = row?.moves ?? [];
+
+  if (body.move === undefined) {
+    return NextResponse.json({ ...replay(slug, source, locale, moves), locale });
+  }
+
+  const result = await playMove(slug, source, locale, moves, body.move);
+  if (!result.ok) {
+    return fail(result.error, result.error === "finished" ? 409 : 400, result.state);
+  }
+
+  const { status, score } = result.state;
+  const fields = {
+    moves: result.moves,
+    move_count: result.moves.length,
+    status,
+    score,
+    finished_at: status === "playing" ? null : new Date().toISOString(),
+  };
+
+  if (!row) {
+    const { error } = await admin
+      .from("game_sessions")
+      .insert({ user_id: auth.user.id, game: slug, day, locale, ...fields });
+    // Another move created the row first.
+    if (error) return fail(error.code === "23505" ? "conflict" : "failed", error.code === "23505" ? 409 : 500);
+  } else {
+    const { data: updated, error } = await admin
+      .from("game_sessions")
+      .update(fields)
+      .eq("user_id", auth.user.id)
+      .eq("game", slug)
+      .eq("day", day)
+      .eq("move_count", row.move_count)
+      .select("move_count");
+    if (error) return fail("failed", 500);
+    // Another move got there first: the page reloads the game.
+    if (!updated || updated.length === 0) return fail("conflict", 409);
+  }
+
+  return NextResponse.json({ ...result.state, locale });
+}

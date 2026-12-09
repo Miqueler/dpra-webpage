@@ -1,0 +1,124 @@
+{
+  "hub": {
+    "eyebrow": "Ministerio del Ocio",
+    "title": "Juegos de la República",
+    "intro": "El ocio es un deber. Cada día el Ministerio publica un acertijo por juego, el mismo para todos los ciudadanos: el de hoy es el n.º {number}. Además, todos se pueden practicar sin límite, cosa que el Ministerio fomenta y registra.",
+    "back": "Todos los juegos",
+    "notPlayed": "Sin jugar hoy",
+    "inProgress": "En curso",
+    "won": "Resuelto",
+    "done": "Terminado"
+  },
+  "screen": {
+    "daily": "Hoy · n.º {number}",
+    "practice": "Práctica",
+    "practiceHint": "Los acertijos de práctica son ilimitados y no se registran. Probablemente.",
+    "loginForDaily": "Solo los ciudadanos pueden jugar el acertijo diario y aparecer en los resultados del día. La práctica está abierta a todo el mundo.",
+    "login": "Iniciar sesión",
+    "loading": "El Ministerio está preparando tu acertijo…",
+    "share": "Copiar resultado",
+    "copied": "Copiado",
+    "another": "Otro acertijo",
+    "keepPlaying": "Seguir practicando",
+    "newPuzzle": "Rendirse y pedir otro acertijo",
+    "rules": "Cómo se juega",
+    "results": "Resultados del n.º {number}",
+    "noResults": "Nadie ha terminado todavía el acertijo de hoy.",
+    "streak": "{count, plural, one {# día seguido} other {# días seguidos}}"
+  },
+  "errors": {
+    "invalid": "El Ministerio no entiende esa jugada.",
+    "letters_only": "Solo letras, ciudadano.",
+    "length": "Las palabras tienen entre 4 y 8 letras.",
+    "not_a_word": "Esa palabra no está en el diccionario. La neolengua tiene menos palabras cada año.",
+    "out_of_range": "El número debe estar entre 1 y 1000.",
+    "finished": "Esta partida ha terminado.",
+    "nothing_to_undo": "No hay nada que deshacer.",
+    "not_positive": "El Plan solo admite resultados positivos.",
+    "not_whole": "El Plan solo admite números enteros.",
+    "too_many_moves": "Demasiadas jugadas para un acertijo.",
+    "conflict": "Esta partida se ha jugado en otra ventana. Se ha recargado.",
+    "unauthorized": "Inicia sesión para jugar el acertijo diario.",
+    "failed": "Algo ha fallado. Vuelve a intentarlo.",
+    "unknown_game": "Ese juego no existe."
+  },
+  "atzar": {
+    "name": "ATZAR",
+    "tagline": "La máquina del azar",
+    "summary": "Tu tirada diaria gratuita en la máquina del azar oficial de la República, la clasificación y tus amigos."
+  },
+  "newspeak": {
+    "name": "Neolengua",
+    "tagline": "La palabra, reducida",
+    "summary": "Adivina la palabra del día. El Ministerio la ha recortado a una longitud que no piensa revelar.",
+    "rules": [
+      "Adivina la palabra en 8 intentos. Tiene entre 4 y 8 letras, pero nadie te dirá cuántas.",
+      "Cada intento debe ser una palabra real de 4 a 8 letras. Los acentos no cuentan.",
+      "Rojo: la letra está en la palabra, en ese lugar. Dorado: está en la palabra, en otro lugar. Oscuro: no está en la palabra.",
+      "Una letra más allá del final de la palabra nunca puede ser roja. Así es como la longitud se delata."
+    ],
+    "board": "Tus intentos",
+    "current": "La palabra que escribes",
+    "remaining": "{count, plural, one {# intento restante} other {# intentos restantes}}",
+    "enter": "Enviar",
+    "backspace": "Borrar letra",
+    "won": "Resuelto en {count, plural, one {# intento} other {# intentos}}. La palabra era",
+    "lost": "Sin intentos. La palabra era",
+    "lockedLanguage": "La palabra de hoy está en {language}: es el idioma en que la empezaste."
+  },
+  "interrogation": {
+    "name": "El Interrogatorio",
+    "tagline": "Un número, un mentiroso",
+    "summary": "Encuentra el número del disidente entre 1 y 1000. El informante miente, pero solo una vez.",
+    "rules": [
+      "El número del disidente está entre 1 y 1000. Tienes 20 turnos para encontrarlo.",
+      "Pregunta «¿es mayor que X?» y el informante responde sí o no. Mentirá como mucho una vez, y no te dirá cuándo.",
+      "Acusa a un número para terminar: las acusaciones siempre se responden con la verdad. Una acusación equivocada cuesta un turno.",
+      "La barra muestra todos los números: claro si encaja con todas las respuestas, rojo si encaja con todas menos una, oscuro si no puede ser."
+    ],
+    "barLabel": "{clean} números encajan con todas las respuestas; {oneLie} con todas menos una.",
+    "clean": "{count, plural, one {# encaja con todo} other {# encajan con todo}}",
+    "oneLie": "{count, plural, one {# encaja si una respuesta era mentira} other {# encajan si una respuesta era mentira}}",
+    "numberLabel": "Número",
+    "askAbove": "¿Mayor que {n}?",
+    "accuse": "Acusar al {n}",
+    "remaining": "{count, plural, one {# turno restante} other {# turnos restantes}}",
+    "won": "Desenmascarado en {count, plural, one {# turno} other {# turnos}}. El número era",
+    "lost": "Sin turnos. El número era",
+    "question": "¿Es mayor que {n}?",
+    "accusation": "¿Es el {n}?",
+    "yes": "Sí",
+    "no": "No",
+    "guilty": "Culpable",
+    "innocent": "Inocente",
+    "theLie": "la mentira"
+  },
+  "quota": {
+    "name": "Plan Quinquenal",
+    "tagline": "Cumple la cuota",
+    "summary": "Combina seis números con + − × ÷ para alcanzar exactamente la cuota de producción del día.",
+    "rules": [
+      "Combina los números hasta alcanzar la cuota. Toca un número, una operación y otro número: los dos se sustituyen por el resultado.",
+      "Solo se admiten resultados enteros y positivos. No hace falta usar todos los números.",
+      "Deshaz tantas veces como quieras. Alcanzar la cuota exacta termina la partida con éxito.",
+      "Si la cuota se te resiste, informa de tu cifra más cercana. Tu puntuación es lo que te has desviado."
+    ],
+    "quota": "Cuota",
+    "numbers": "Tus números",
+    "operations": "Operaciones",
+    "ops": {
+      "add": "Sumar",
+      "subtract": "Restar",
+      "multiply": "Multiplicar",
+      "divide": "Dividir"
+    },
+    "pickNumber": "Toca un número.",
+    "pickOperation": "{n} … elige una operación.",
+    "pickSecond": "{n} {op} … toca otro número.",
+    "undo": "Deshacer",
+    "reset": "Empezar de nuevo",
+    "submit": "Informar de la cifra más cercana",
+    "won": "Cuota cumplida en {count, plural, one {# paso} other {# pasos}}. El Plan se ha cumplido.",
+    "lost": "Cifra informada: {best}, a {off} de la cuota. El Plan se ha cumplido igualmente."
+  }
+}

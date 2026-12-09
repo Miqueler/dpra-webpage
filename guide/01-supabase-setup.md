@@ -65,7 +65,10 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0013_sticker_spots.sql` (Operation Sticker Takeover
    at `/stickers`: creates the public `sticker-photos` storage bucket, 1 MB
    per file, and the map of reported spots; admins see the storage used in
-   `/admin`).
+   `/admin`), then
+   `supabase/migrations/0014_daily_games.sql` (the daily games at `/games`:
+   stores each citizen's moves and results; the puzzles themselves are worked
+   out by the site and never stored).
    Run the files in number order.
 
 ### Alternative: Supabase CLI
