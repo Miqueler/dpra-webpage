@@ -1,0 +1,54 @@
+{
+  "eyebrow": "Operation Sticker Takeover",
+  "title": "Liberated Territory",
+  "intro": "Every wall that bears the symbol of the DPRA is a wall won for the Republic. Photograph each sticker you put up so the Commissariat can chart the advance of the Party.",
+  "loginPrompt": "Only citizens may view the map of liberated territory or report new conquests. Identify yourself.",
+  "login": "Log In",
+  "loadError": "The spots could not be loaded.",
+  "stickerCount": "{count, plural, one {# sticker} other {# stickers}}",
+  "byline": "By {author} · {date}",
+  "totals": "{stickers, plural, one {# sticker} other {# stickers}} in {spots, plural, one {# spot} other {# spots}}",
+  "report": {
+    "title": "Report a conquest",
+    "takePhoto": "Photograph a sticker",
+    "hint": "Take the photo where the sticker is: your phone's location is attached to it.",
+    "posted": "Spot added to the map. The Party thanks you.",
+    "previewAlt": "The photo you are about to post",
+    "photoError": "This photo could not be read. Try another one.",
+    "preparing": "Preparing the photo…",
+    "location": "Location",
+    "locating": "Finding where you are…",
+    "accuracy": "± {metres} m",
+    "locationError": {
+      "denied": "Your browser refused to share your location. Allow it for this site and try again.",
+      "unavailable": "Your location could not be found. Try again, ideally outdoors.",
+      "unsupported": "This browser cannot share your location."
+    },
+    "retryLocation": "Try again",
+    "count": "Stickers placed here",
+    "invalidCount": "Enter a whole number between 1 and {max}.",
+    "submit": "Post spot",
+    "pending": "Uploading…",
+    "cancel": "Cancel"
+  },
+  "map": {
+    "title": "Map of liberated territory",
+    "label": "Map of every reported sticker"
+  },
+  "recent": {
+    "title": "Recent conquests",
+    "empty": "No stickers reported yet. The walls remain neutral, for now.",
+    "alt": "A sticker spot reported by {author}",
+    "openMap": "Open in OpenStreetMap",
+    "newer": "← Newer",
+    "older": "Older →",
+    "page": "Page {page} of {pages}"
+  },
+  "delete": {
+    "button": "Delete",
+    "confirm": "Delete this spot and its photo?",
+    "confirmButton": "Delete for good",
+    "cancel": "Cancel",
+    "pending": "Processing…"
+  }
+}

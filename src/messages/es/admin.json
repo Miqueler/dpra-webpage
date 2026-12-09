@@ -28,6 +28,18 @@
     "switchOff": "Apagar",
     "pending": "Procesando…"
   },
+  "stickerStorage": {
+    "title": "Almacenamiento de fotos de pegatinas",
+    "photos": "en {count, plural, one {# foto} other {# fotos}}",
+    "quota": "{percent}% de los {quota} del plan gratuito de Supabase.",
+    "unused": "{count, plural, one {# foto no la usa} other {# fotos no las usa}} ningún punto ({size}).",
+    "clean": "Eliminar las fotos sin usar",
+    "cleaned": "{count, plural, one {# foto eliminada.} other {# fotos eliminadas.}}",
+    "nothingToClean": "Nada que eliminar todavía: se conservan las fotos de la última hora.",
+    "pending": "Procesando…",
+    "manage": "Ver las fotos",
+    "unavailable": "No se ha podido cargar el informe de almacenamiento."
+  },
   "register": {
     "title": "Registro",
     "hint": "Abre el expediente de un ciudadano para ver sus datos y tiradas, asignarle un rango, concederle monedas, permitirle publicar el boletín de la semana o eliminarlo.",

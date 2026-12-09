@@ -61,7 +61,11 @@ Easiest path (no CLI install needed):
    reset to `citizen`), then
    `supabase/migrations/0012_weekly_bulletin.sql` (the weekly bulletin at
    `/bulletin`: admins can always post, and can let other citizens post from
-   their file in `/admin`).
+   their file in `/admin`), then
+   `supabase/migrations/0013_sticker_spots.sql` (Operation Sticker Takeover
+   at `/stickers`: creates the public `sticker-photos` storage bucket, 1 MB
+   per file, and the map of reported spots; admins see the storage used in
+   `/admin`).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

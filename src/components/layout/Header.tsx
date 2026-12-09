@@ -25,6 +25,7 @@ export async function Header() {
   const navItems: { href: string; label: string }[] = [
     { href: "/", label: t("nav.home") },
     { href: "/projects", label: t("nav.projects") },
+    { href: "/stickers", label: t("nav.stickers") },
     { href: "/propaganda", label: t("nav.propaganda") },
     { href: "/bulletin", label: t("nav.bulletin") },
     { href: "/recruitment", label: t("nav.recruitment") },

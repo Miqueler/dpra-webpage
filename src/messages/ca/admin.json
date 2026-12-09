@@ -28,6 +28,18 @@
     "switchOff": "Apaga",
     "pending": "Processant…"
   },
+  "stickerStorage": {
+    "title": "Emmagatzematge de fotos d'enganxines",
+    "photos": "en {count, plural, one {# foto} other {# fotos}}",
+    "quota": "{percent}% dels {quota} del pla gratuït de Supabase.",
+    "unused": "{count, plural, one {# foto no la fa servir} other {# fotos no les fa servir}} cap punt ({size}).",
+    "clean": "Elimina les fotos sense ús",
+    "cleaned": "{count, plural, one {# foto eliminada.} other {# fotos eliminades.}}",
+    "nothingToClean": "Encara no hi ha res a eliminar: es conserven les fotos de l'última hora.",
+    "pending": "Processant…",
+    "manage": "Mostra les fotos",
+    "unavailable": "No s'ha pogut carregar l'informe d'emmagatzematge."
+  },
   "register": {
     "title": "Registre",
     "hint": "Obre l'expedient d'un ciutadà per veure'n les dades i les tirades, assignar-li un rang, concedir-li monedes, permetre-li publicar el butlletí de la setmana o eliminar-lo.",

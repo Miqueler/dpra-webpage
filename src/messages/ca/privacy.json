@@ -2,7 +2,7 @@
   "eyebrow": "Ministeri de la Transparència",
   "title": "Política de privacitat",
   "intro": "La República respecta la teva privacitat i per això l'ha posat sota la seva custòdia. Aquest document explica, amb total transparència, tot allò de què no cal que et preocupis.",
-  "updated": "Última esmena: octubre de 2026. Sempre ha dit això.",
+  "updated": "Última esmena: desembre de 2026. Sempre ha dit això.",
   "article": "Article {number}",
   "articles": [
     {
@@ -81,10 +81,10 @@
     "intro": "El reglament de CASA ens obliga a incloure una secció sense ironia. Tot l'anterior és una broma sobre una llista veritable; aquesta és la llista veritable.",
     "items": [
       "Això és un projecte estudiantil sense ànim de lucre. No hi ha anuncis, ni analítiques, ni seguiment, i les teves dades no es venen ni se cedeixen mai a ningú amb finalitats comercials.",
-      "Guardem: el teu correu; el teu nom i la teva foto de perfil de Google si entres amb Google; el teu nom d'usuari, el teu rang i el teu saldo de monedes; el teu historial de monedes; les teves partides d'ATZAR; la teva llista d'amics i qui et va convidar; i quan vas acceptar aquesta política.",
+      "Guardem: el teu correu; el teu nom i la teva foto de perfil de Google si entres amb Google; el teu nom d'usuari, el teu rang i el teu saldo de monedes; el teu historial de monedes; les teves partides d'ATZAR; la teva llista d'amics i qui et va convidar; quan vas acceptar aquesta política; i, per cada punt d'enganxines que publiquis, la foto, on es va fer, quantes enganxines i quan. Les fotos es redueixen al teu navegador abans de pujar-les, cosa que també n'elimina les metadades de la càmera.",
       "Les contrasenyes les gestiona el nostre proveïdor d'inici de sessió i només es guarden xifrades amb hash. No les podem llegir.",
-      "Les dades són a Supabase (base de dades i inici de sessió) i el lloc el serveix Vercel. Google només hi intervé si decideixes entrar amb Google.",
-      "Els altres usuaris identificats poden veure el teu nom d'usuari, la teva foto, el teu rang i les teves puntuacions. Els amics acceptats poden veure el teu historial de partides. Els administradors del projecte poden veure el teu correu i la resta del teu compte.",
+      "Les dades són a Supabase (base de dades i inici de sessió) i el lloc el serveix Vercel. Google només hi intervé si decideixes entrar amb Google. El mapa d'enganxines es dibuixa amb OpenStreetMap, que veu la teva adreça IP quan el navegador el carrega.",
+      "Els altres usuaris identificats poden veure el teu nom d'usuari, la teva foto, el teu rang i les teves puntuacions. Els amics acceptats poden veure el teu historial de partides. Els punts d'enganxines, amb la seva foto, la seva ubicació i el teu nom d'usuari, són visibles per a tots els usuaris identificats; els fitxers de les fotos són accessibles per a qualsevol que en tingui l'enllaç. Els administradors del projecte poden veure el teu correu i la resta del teu compte.",
       "Les úniques galetes són les que mantenen la teva sessió iniciada i recorden el teu idioma.",
       "Pots canviar el teu nom d'usuari des del teu perfil. Per veure, corregir o esborrar les teves dades, o per eliminar el teu compte, escriu-nos i ho farem."
     ],

@@ -42,7 +42,13 @@ export type FakeQuery = ReturnType<typeof fakeQuery>;
 /** Stand-in for a Supabase client. Configure the spies per test. */
 export function fakeSupabase() {
   const ok = { data: null, error: null };
+  // Every bucket answers through the same spies.
+  const bucket = {
+    upload: vi.fn(async (): Promise<QueryResult> => ok),
+    remove: vi.fn(async (): Promise<QueryResult> => ok),
+  };
   return {
+    storage: { bucket, from: vi.fn((_name: string) => bucket) },
     from: vi.fn((table: string): FakeQuery => {
       throw new Error(`Unexpected query on "${table}"`);
     }),

@@ -2,7 +2,7 @@
   "eyebrow": "Ministerio de la Transparencia",
   "title": "Política de privacidad",
   "intro": "La República respeta tu privacidad y por eso la ha puesto bajo su custodia. Este documento explica, con total transparencia, todo aquello de lo que no hace falta que te preocupes.",
-  "updated": "Última enmienda: octubre de 2026. Siempre ha dicho esto.",
+  "updated": "Última enmienda: diciembre de 2026. Siempre ha dicho esto.",
   "article": "Artículo {number}",
   "articles": [
     {
@@ -81,10 +81,10 @@
     "intro": "El reglamento de CASA nos obliga a incluir una sección sin ironía. Todo lo anterior es una broma sobre una lista verdadera; esta es la lista verdadera.",
     "items": [
       "Esto es un proyecto estudiantil sin ánimo de lucro. No hay anuncios, ni analíticas, ni seguimiento, y tus datos nunca se venden ni se ceden a nadie con fines comerciales.",
-      "Guardamos: tu correo; tu nombre y tu foto de perfil de Google si entras con Google; tu nombre de usuario, tu rango y tu saldo de monedas; tu historial de monedas; tus partidas de ATZAR; tu lista de amigos y quién te invitó; y cuándo aceptaste esta política.",
+      "Guardamos: tu correo; tu nombre y tu foto de perfil de Google si entras con Google; tu nombre de usuario, tu rango y tu saldo de monedas; tu historial de monedas; tus partidas de ATZAR; tu lista de amigos y quién te invitó; cuándo aceptaste esta política; y, por cada punto de pegatinas que publiques, la foto, dónde se hizo, cuántas pegatinas y cuándo. Las fotos se reducen en tu navegador antes de subirlas, lo que también elimina los metadatos de la cámara.",
       "Las contraseñas las gestiona nuestro proveedor de inicio de sesión y solo se guardan cifradas con hash. No podemos leerlas.",
-      "Los datos están en Supabase (base de datos e inicio de sesión) y el sitio lo sirve Vercel. Google solo interviene si decides entrar con Google.",
-      "Los demás usuarios identificados pueden ver tu nombre de usuario, tu foto, tu rango y tus puntuaciones. Los amigos aceptados pueden ver tu historial de partidas. Los administradores del proyecto pueden ver tu correo y el resto de tu cuenta.",
+      "Los datos están en Supabase (base de datos e inicio de sesión) y el sitio lo sirve Vercel. Google solo interviene si decides entrar con Google. El mapa de pegatinas se dibuja con OpenStreetMap, que ve tu dirección IP cuando tu navegador lo carga.",
+      "Los demás usuarios identificados pueden ver tu nombre de usuario, tu foto, tu rango y tus puntuaciones. Los amigos aceptados pueden ver tu historial de partidas. Los puntos de pegatinas, con su foto, su ubicación y tu nombre de usuario, son visibles para todos los usuarios identificados; los archivos de las fotos son accesibles para cualquiera que tenga su enlace. Los administradores del proyecto pueden ver tu correo y el resto de tu cuenta.",
       "Las únicas cookies son las que mantienen tu sesión iniciada y recuerdan tu idioma.",
       "Puedes cambiar tu nombre de usuario desde tu perfil. Para ver, corregir o borrar tus datos, o para eliminar tu cuenta, escríbenos y lo haremos."
     ],

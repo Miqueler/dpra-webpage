@@ -1333,3 +1333,204 @@ describe("the weekly bulletin", () => {
     ).toEqual([]);
   });
 });
+
+describe("sticker spots", () => {
+  const BUCKET = "sticker-photos";
+
+  /** Uploads a photo the way the Storage API does, as the citizen. */
+  async function upload(userId: string, name = `${userId}/${crypto.randomUUID()}.webp`, size = 200_000) {
+    await db.as(
+      userId,
+      `insert into storage.objects (bucket_id, name, owner_id, metadata)
+       values ($1, $2, $3, $4) returning id`,
+      [BUCKET, name, userId, JSON.stringify({ size, mimetype: "image/webp" })],
+    );
+    return name;
+  }
+
+  async function report(userId: string, photo: string, stickers: number | null = 1) {
+    const [{ id }] = await db.as<{ id: string }>(
+      userId,
+      "select post_sticker_spot($1, 41.3846, 2.1163, 12, $2) as id",
+      [photo, stickers],
+    );
+    return id;
+  }
+
+  async function objectExists(name: string) {
+    const rows = await db.admin("select 1 from storage.objects where name = $1", [name]);
+    return rows.length > 0;
+  }
+
+  it("has a public bucket that only takes small WebP and JPEG files", async () => {
+    expect(
+      await db.admin(
+        "select public, file_size_limit::int as file_size_limit, allowed_mime_types from storage.buckets where id = $1",
+        [BUCKET],
+      ),
+    ).toEqual([
+      { public: true, file_size_limit: 1048576, allowed_mime_types: ["image/webp", "image/jpeg"] },
+    ]);
+  });
+
+  it("lets a citizen upload a photo and report a spot, seen by other citizens only", async () => {
+    const me = await citizen("sticker");
+    const other = await citizen("sticker");
+    const photo = await upload(me.id);
+    const id = await report(me.id, photo, 3);
+
+    const [spot] = await db.as<Record<string, unknown>>(
+      other.id,
+      "select user_id, author_username, photo_path, latitude, sticker_count from sticker_spots where id = $1",
+      [id],
+    );
+    expect(spot).toEqual({
+      user_id: me.id,
+      author_username: me.username,
+      photo_path: photo,
+      latitude: 41.3846,
+      sticker_count: 3,
+    });
+    expect(await db.as(null, "select * from sticker_spots where id = $1", [id])).toEqual([]);
+  });
+
+  it("counts one sticker when no number is given", async () => {
+    const me = await citizen("sticker");
+    const id = await report(me.id, await upload(me.id), null);
+    expect(
+      await db.admin("select sticker_count from sticker_spots where id = $1", [id]),
+    ).toEqual([{ sticker_count: 1 }]);
+  });
+
+  it("only takes uploads into the citizen's own folder", async () => {
+    const me = await citizen("sticker");
+    const other = await citizen("sticker");
+    await expect(upload(me.id, `${other.id}/forged.webp`)).rejects.toThrow(/row-level security/);
+    await expect(upload(me.id, "loose.webp")).rejects.toThrow(/row-level security/);
+    await expect(
+      db.as(null, "insert into storage.objects (bucket_id, name) values ($1, 'x/y.webp') returning id", [
+        BUCKET,
+      ]),
+    ).rejects.toThrow();
+  });
+
+  it("refuses a spot without its own uploaded photo, a bad location or a bad count", async () => {
+    const me = await citizen("sticker");
+    const other = await citizen("sticker");
+    const theirs = await upload(other.id);
+
+    await expect(report(me.id, `${me.id}/never-uploaded.webp`)).rejects.toThrow(/Upload the photo/);
+    await expect(report(me.id, theirs)).rejects.toThrow(/Upload the photo/);
+    await expect(db.as(null, "select post_sticker_spot('a/b.webp', 0, 0)")).rejects.toThrow();
+
+    const photo = await upload(me.id);
+    await expect(report(me.id, photo, 0)).rejects.toThrow(/between 1 and 500/);
+    await expect(report(me.id, photo, 501)).rejects.toThrow(/between 1 and 500/);
+    await expect(
+      db.as(me.id, "select post_sticker_spot($1, 91, 0)", [photo]),
+    ).rejects.toThrow(/valid location/);
+
+    await report(me.id, photo);
+    await expect(report(me.id, photo)).rejects.toThrow(/already on the map/);
+    await expect(
+      db.as(
+        me.id,
+        `insert into sticker_spots (author_username, photo_path, latitude, longitude)
+         values ('x', 'y', 0, 0) returning id`,
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("lets a citizen take back an unused photo of their own, but not one on the map", async () => {
+    const me = await citizen("sticker");
+    const other = await citizen("sticker");
+    const unused = await upload(me.id);
+    const used = await upload(me.id);
+    await report(me.id, used);
+
+    await db.as(other.id, "delete from storage.objects where name = $1", [unused]);
+    expect(await objectExists(unused)).toBe(true);
+
+    await db.as(me.id, "delete from storage.objects where name = $1", [used]);
+    expect(await objectExists(used)).toBe(true);
+
+    await db.as(me.id, "delete from storage.objects where name = $1", [unused]);
+    expect(await objectExists(unused)).toBe(false);
+  });
+
+  it("is deleted only by admins, who then delete the photo", async () => {
+    const admin = await commissar();
+    const me = await citizen("sticker");
+    const photo = await upload(me.id);
+    const id = await report(me.id, photo);
+
+    await expect(db.as(me.id, "select delete_sticker_spot($1)", [id])).rejects.toThrow(
+      /Only the Commissariat/,
+    );
+    await expect(
+      db.as(me.id, "delete from sticker_spots where id = $1 returning id", [id]),
+    ).resolves.toEqual([]);
+
+    expect(await db.as(admin.id, "select delete_sticker_spot($1) as path", [id])).toEqual([
+      { path: photo },
+    ]);
+    expect(await db.admin("select * from sticker_spots where id = $1", [id])).toEqual([]);
+    await expect(db.as(admin.id, "select delete_sticker_spot($1)", [id])).rejects.toThrow(
+      /Unknown sticker spot/,
+    );
+
+    await db.as(admin.id, "delete from storage.objects where name = $1", [photo]);
+    expect(await objectExists(photo)).toBe(false);
+  });
+
+  it("tells admins how much storage the photos use, and which are unused", async () => {
+    const admin = await commissar();
+    const me = await citizen("sticker");
+    const [before] = await db.as<{ photos: number; bytes: string }>(
+      admin.id,
+      "select * from sticker_storage_usage()",
+    );
+
+    await report(me.id, await upload(me.id, undefined, 300_000));
+    const stale = await upload(me.id, undefined, 50_000);
+    const fresh = await upload(me.id, undefined, 20_000);
+    await db.admin(
+      "update storage.objects set created_at = now() - interval '2 hours' where name = $1",
+      [stale],
+    );
+
+    const [after] = await db.as<{ photos: number; bytes: string; unused_photos: number; unused_bytes: string }>(
+      admin.id,
+      "select * from sticker_storage_usage()",
+    );
+    expect(after.photos - before.photos).toBe(3);
+    expect(Number(after.bytes) - Number(before.bytes)).toBe(370_000);
+
+    const unused = await db.as<{ name: string }>(
+      admin.id,
+      "select unused_sticker_photos() as name",
+    );
+    const names = unused.map((row) => row.name);
+    expect(names).toContain(stale);
+    // Too recent: its spot may still be on its way.
+    expect(names).not.toContain(fresh);
+
+    await expect(db.as(me.id, "select * from sticker_storage_usage()")).rejects.toThrow(
+      /Only the Commissariat/,
+    );
+    await expect(db.as(me.id, "select unused_sticker_photos()")).rejects.toThrow(
+      /Only the Commissariat/,
+    );
+  });
+
+  it("stays on the map when its author is deleted", async () => {
+    const admin = await commissar();
+    const me = await citizen("sticker");
+    const id = await report(me.id, await upload(me.id));
+
+    await db.as(admin.id, "select delete_citizen($1)", [me.id]);
+    expect(
+      await db.admin("select user_id, author_username from sticker_spots where id = $1", [id]),
+    ).toEqual([{ user_id: null, author_username: me.username }]);
+  });
+});

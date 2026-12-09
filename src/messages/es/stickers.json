@@ -1,0 +1,54 @@
+{
+  "eyebrow": "Operación Pegatina",
+  "title": "Territorio liberado",
+  "intro": "Cada pared que lleva el símbolo de la DPRA es una pared ganada para la República. Fotografía cada pegatina que pongas para que el Comisariado pueda trazar el avance del Partido.",
+  "loginPrompt": "Solo los ciudadanos pueden ver el mapa del territorio liberado o informar de nuevas conquistas. Identifícate.",
+  "login": "Iniciar sesión",
+  "loadError": "No se han podido cargar los puntos.",
+  "stickerCount": "{count, plural, one {# pegatina} other {# pegatinas}}",
+  "byline": "Por {author} · {date}",
+  "totals": "{stickers, plural, one {# pegatina} other {# pegatinas}} en {spots, plural, one {# punto} other {# puntos}}",
+  "report": {
+    "title": "Informar de una conquista",
+    "takePhoto": "Fotografiar una pegatina",
+    "hint": "Haz la foto donde está la pegatina: se le adjunta la ubicación de tu móvil.",
+    "posted": "Punto añadido al mapa. El Partido te lo agradece.",
+    "previewAlt": "La foto que vas a publicar",
+    "photoError": "No se ha podido leer esta foto. Prueba con otra.",
+    "preparing": "Preparando la foto…",
+    "location": "Ubicación",
+    "locating": "Buscando dónde estás…",
+    "accuracy": "± {metres} m",
+    "locationError": {
+      "denied": "Tu navegador no ha querido compartir tu ubicación. Permítelo para este sitio y vuelve a intentarlo.",
+      "unavailable": "No se ha podido encontrar tu ubicación. Vuelve a intentarlo, mejor al aire libre.",
+      "unsupported": "Este navegador no puede compartir tu ubicación."
+    },
+    "retryLocation": "Reintentar",
+    "count": "Pegatinas puestas aquí",
+    "invalidCount": "Introduce un número entero entre 1 y {max}.",
+    "submit": "Publicar punto",
+    "pending": "Subiendo…",
+    "cancel": "Cancelar"
+  },
+  "map": {
+    "title": "Mapa del territorio liberado",
+    "label": "Mapa de todas las pegatinas registradas"
+  },
+  "recent": {
+    "title": "Conquistas recientes",
+    "empty": "Todavía no se ha registrado ninguna pegatina. Las paredes siguen siendo neutrales, por ahora.",
+    "alt": "Un punto con pegatinas registrado por {author}",
+    "openMap": "Abrir en OpenStreetMap",
+    "newer": "← Más recientes",
+    "older": "Más antiguas →",
+    "page": "Página {page} de {pages}"
+  },
+  "delete": {
+    "button": "Eliminar",
+    "confirm": "¿Eliminar este punto y su foto?",
+    "confirmButton": "Eliminar para siempre",
+    "cancel": "Cancelar",
+    "pending": "Procesando…"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "eyebrow": "Operació Enganxina",
+  "title": "Territori alliberat",
+  "intro": "Cada paret que porta el símbol de la DPRA és una paret guanyada per a la República. Fotografia cada enganxina que posis perquè el Comissariat pugui traçar l'avenç del Partit.",
+  "loginPrompt": "Només els ciutadans poden veure el mapa del territori alliberat o informar de noves conquestes. Identifica't.",
+  "login": "Inicia sessió",
+  "loadError": "No s'han pogut carregar els punts.",
+  "stickerCount": "{count, plural, one {# enganxina} other {# enganxines}}",
+  "byline": "Per {author} · {date}",
+  "totals": "{stickers, plural, one {# enganxina} other {# enganxines}} en {spots, plural, one {# punt} other {# punts}}",
+  "report": {
+    "title": "Informa d'una conquesta",
+    "takePhoto": "Fotografia una enganxina",
+    "hint": "Fes la foto on és l'enganxina: s'hi adjunta la ubicació del teu mòbil.",
+    "posted": "Punt afegit al mapa. El Partit t'ho agraeix.",
+    "previewAlt": "La foto que publicaràs",
+    "photoError": "No s'ha pogut llegir aquesta foto. Prova'n una altra.",
+    "preparing": "Preparant la foto…",
+    "location": "Ubicació",
+    "locating": "Buscant on ets…",
+    "accuracy": "± {metres} m",
+    "locationError": {
+      "denied": "El navegador no ha volgut compartir la teva ubicació. Permet-ho per a aquest lloc i torna-ho a provar.",
+      "unavailable": "No s'ha pogut trobar la teva ubicació. Torna-ho a provar, millor a l'aire lliure.",
+      "unsupported": "Aquest navegador no pot compartir la teva ubicació."
+    },
+    "retryLocation": "Torna-ho a provar",
+    "count": "Enganxines posades aquí",
+    "invalidCount": "Introdueix un nombre enter entre 1 i {max}.",
+    "submit": "Publica el punt",
+    "pending": "Pujant…",
+    "cancel": "Cancel·la"
+  },
+  "map": {
+    "title": "Mapa del territori alliberat",
+    "label": "Mapa de totes les enganxines registrades"
+  },
+  "recent": {
+    "title": "Conquestes recents",
+    "empty": "Encara no s'ha registrat cap enganxina. Les parets continuen sent neutrals, de moment.",
+    "alt": "Un punt amb enganxines registrat per {author}",
+    "openMap": "Obre a OpenStreetMap",
+    "newer": "← Més recents",
+    "older": "Més antigues →",
+    "page": "Pàgina {page} de {pages}"
+  },
+  "delete": {
+    "button": "Elimina",
+    "confirm": "Vols eliminar aquest punt i la seva foto?",
+    "confirmButton": "Elimina per sempre",
+    "cancel": "Cancel·la",
+    "pending": "Processant…"
+  }
+}

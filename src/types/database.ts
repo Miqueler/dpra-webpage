@@ -92,6 +92,26 @@ export type BulletinEditor = {
   granted_at: string;
 };
 
+export type StickerSpot = {
+  id: string;
+  user_id: string | null;
+  author_username: string;
+  /** Path of the photo inside the `sticker-photos` bucket. */
+  photo_path: string;
+  latitude: number;
+  longitude: number;
+  accuracy_m: number | null;
+  sticker_count: number;
+  created_at: string;
+};
+
+export type StickerStorageUsage = {
+  photos: number;
+  bytes: number;
+  unused_photos: number;
+  unused_bytes: number;
+};
+
 export type Friendship = {
   id: string;
   user_id: string;
@@ -193,6 +213,17 @@ export type Database = {
         Update: Partial<BulletinEditor>;
         Relationships: [];
       };
+      sticker_spots: {
+        Row: StickerSpot;
+        Insert: Partial<StickerSpot> & {
+          author_username: string;
+          photo_path: string;
+          latitude: number;
+          longitude: number;
+        };
+        Update: Partial<StickerSpot>;
+        Relationships: [];
+      };
     };
     Views: {
       leaderboard: {
@@ -265,6 +296,28 @@ export type Database = {
       delete_bulletin: {
         Args: { bulletin_id: string };
         Returns: undefined;
+      };
+      post_sticker_spot: {
+        Args: {
+          photo: string;
+          lat: number;
+          lng: number;
+          accuracy?: number | null;
+          stickers?: number;
+        };
+        Returns: string;
+      };
+      delete_sticker_spot: {
+        Args: { spot_id: string };
+        Returns: string;
+      };
+      unused_sticker_photos: {
+        Args: Record<string, never>;
+        Returns: string[];
+      };
+      sticker_storage_usage: {
+        Args: Record<string, never>;
+        Returns: StickerStorageUsage[];
       };
       accept_privacy_policy: {
         Args: Record<string, never>;

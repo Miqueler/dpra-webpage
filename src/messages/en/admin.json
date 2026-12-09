@@ -28,6 +28,18 @@
     "switchOff": "Switch off",
     "pending": "Processing…"
   },
+  "stickerStorage": {
+    "title": "Sticker photo storage",
+    "photos": "in {count, plural, one {# photo} other {# photos}}",
+    "quota": "{percent}% of the {quota} in Supabase's free plan.",
+    "unused": "{count, plural, one {# photo is} other {# photos are}} not used by any spot ({size}).",
+    "clean": "Delete unused photos",
+    "cleaned": "{count, plural, one {# photo deleted.} other {# photos deleted.}}",
+    "nothingToClean": "Nothing to delete yet: photos from the last hour are kept.",
+    "pending": "Processing…",
+    "manage": "View the photos",
+    "unavailable": "The storage report could not be loaded."
+  },
   "register": {
     "title": "Register",
     "hint": "Open a citizen's file to see their details and rolls, assign a rank, grant coins, let them publish the weekly bulletin or delete them.",

@@ -11,6 +11,9 @@ import { CitizenRolls } from "@/components/admin/CitizenRolls";
 import { DeleteCitizenButton } from "@/components/admin/DeleteCitizenButton";
 import { RollsTable } from "@/components/admin/RollsTable";
 import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
+import { CleanUnusedPhotosButton } from "@/components/admin/CleanUnusedPhotosButton";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { STORAGE_QUOTA_BYTES, formatBytes } from "@/lib/stickers";
 
 const LEDGER_LIMIT = 25;
 const ROLLS_LIMIT = 25;
@@ -68,6 +71,7 @@ export default async function AdminPage({
     { data: settings },
     { data: authSettings },
     { data: editorRows },
+    { data: storageRows },
   ] = await Promise.all([
       supabase.rpc("admin_citizens"),
       supabase
@@ -83,12 +87,14 @@ export default async function AdminPage({
       supabase.from("atzar_settings").select("online_enabled").maybeSingle(),
       supabase.from("auth_settings").select("email_login_enabled").maybeSingle(),
       supabase.from("bulletin_editors").select("user_id"),
+      supabase.rpc("sticker_storage_usage"),
     ]);
 
   const citizens = citizenRows ?? [];
   const ledger = ledgerRows ?? [];
   const rolls = rollRows ?? [];
   const usernames = new Map(citizens.map((c) => [c.id, c.username]));
+  const storage = storageRows?.[0] ?? null;
   const bulletinEditors = new Set((editorRows ?? []).map((row) => row.user_id));
 
   const t = await getTranslations("admin");
@@ -138,6 +144,63 @@ export default async function AdminPage({
           {t("emailLogin.title")}
         </h3>
         <EmailLoginToggle enabled={authSettings?.email_login_enabled ?? true} />
+      </PosterCard>
+
+      <PosterCard className="mb-8">
+        <h3 className="font-display mb-3 text-xl uppercase tracking-wide text-party-cream">
+          {t("stickerStorage.title")}
+        </h3>
+        {storage ? (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-party-cream">
+                <span className="font-display mr-2 text-2xl text-atzar-gold">
+                  {formatBytes(storage.bytes, locale)}
+                </span>
+                {t("stickerStorage.photos", { count: storage.photos })}
+              </p>
+              <div
+                className="mt-3 h-2 w-full max-w-md bg-party-cream/10"
+                role="meter"
+                aria-label={t("stickerStorage.title")}
+                aria-valuemin={0}
+                aria-valuemax={STORAGE_QUOTA_BYTES}
+                aria-valuenow={storage.bytes}
+              >
+                <div
+                  className="h-full bg-atzar-gold"
+                  style={{
+                    width: `${Math.min(100, (storage.bytes / STORAGE_QUOTA_BYTES) * 100)}%`,
+                  }}
+                />
+              </div>
+              <p className="mt-2 text-xs text-party-cream/50">
+                {t("stickerStorage.quota", {
+                  percent: ((storage.bytes / STORAGE_QUOTA_BYTES) * 100).toLocaleString(locale, {
+                    maximumFractionDigits: 1,
+                  }),
+                  quota: formatBytes(STORAGE_QUOTA_BYTES, locale),
+                })}
+              </p>
+              {storage.unused_photos > 0 && (
+                <div className="mt-3 flex flex-col items-start gap-2">
+                  <p className="text-xs text-party-red">
+                    {t("stickerStorage.unused", {
+                      count: storage.unused_photos,
+                      size: formatBytes(storage.unused_bytes, locale),
+                    })}
+                  </p>
+                  <CleanUnusedPhotosButton />
+                </div>
+              )}
+            </div>
+            <LinkButton href="/stickers" variant="secondary" className="self-start px-4 py-2 text-xs">
+              {t("stickerStorage.manage")}
+            </LinkButton>
+          </div>
+        ) : (
+          <p className="text-sm text-party-cream/50">{t("stickerStorage.unavailable")}</p>
+        )}
       </PosterCard>
 
       <PosterCard className="mb-8">

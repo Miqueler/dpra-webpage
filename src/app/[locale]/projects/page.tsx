@@ -12,7 +12,7 @@ export default async function ProjectsPage({
   const t = await getTranslations("projects");
 
   const projects = [
-    { key: "stickers" as const },
+    { key: "stickers" as const, href: "/stickers" },
     { key: "expansion" as const },
     { key: "atzar" as const, href: "/atzar" },
     { key: "ministry" as const, href: "/propaganda" },
