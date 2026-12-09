@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import "leaflet/dist/leaflet.css";
+import { MAP_HOME, MARKER_STYLE, TILE_OPTIONS, TILE_URL } from "@/lib/map";
 
 export type MapSpot = {
   id: string;
@@ -15,9 +16,6 @@ export type MapSpot = {
   /** "By comrade_x · 9/12/2026", already translated. */
   caption: string;
 };
-
-/** Around the UPC Mathematics faculty: where the map starts when it is empty. */
-const HOME: [number, number] = [41.3846, 2.1163];
 
 /**
  * Every reported spot on an OpenStreetMap map. Each spot is a red dot, bigger
@@ -36,22 +34,13 @@ export function StickerMap({ spots }: { spots: MapSpot[] }) {
     // Leaflet touches `window` when it loads, so it is only loaded here.
     import("leaflet").then((L) => {
       if (cancelled) return;
-      map = L.map(element, { scrollWheelZoom: false }).setView(HOME, 15);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-
-      const red = getComputedStyle(element).getPropertyValue("--color-party-red").trim() || "#a3201e";
+      map = L.map(element, { scrollWheelZoom: false }).setView(MAP_HOME, 15);
+      L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(map);
 
       for (const spot of spots) {
         L.circleMarker([spot.latitude, spot.longitude], {
+          ...MARKER_STYLE,
           radius: Math.min(6 + Math.sqrt(spot.stickers) * 2, 18),
-          color: "#f1e9d8",
-          weight: 1.5,
-          fillColor: red,
-          fillOpacity: 0.9,
         })
           .bindPopup(() => popup(spot), { minWidth: 180, maxWidth: 220 })
           .addTo(map);

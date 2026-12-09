@@ -15,6 +15,14 @@ import { fakeSupabase, type FakeSupabase } from "../helpers/supabase";
 vi.mock("@/i18n/navigation", () => ({ useRouter: vi.fn() }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
 // jsdom has no canvas: the shrinking itself is left to the browser.
+// Leaflet needs a real browser: a tap on the map is a button here.
+vi.mock("@/components/stickers/LocationPicker", () => ({
+  LocationPicker: ({ onPick }: { onPick: (place: { latitude: number; longitude: number }) => void }) => (
+    <button type="button" onClick={() => onPick({ latitude: 41.39012, longitude: 2.11345 })}>
+      tap the map
+    </button>
+  ),
+}));
 vi.mock("@/lib/stickers", async (original) => ({
   ...(await original<typeof import("@/lib/stickers")>()),
   compressPhoto: vi.fn(),
@@ -116,6 +124,44 @@ describe("ReportSpotForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: t("report.retryLocation") }));
     expect(await screen.findByText(/41\.38461/)).toBeVisible();
+    expect(screen.getByRole("button", { name: t("report.submit") })).toBeEnabled();
+  });
+
+  it("lets the citizen choose the place on a map when the phone cannot find it", async () => {
+    getCurrentPosition.mockImplementation(
+      (_success: PositionCallback, failure: PositionErrorCallback) =>
+        failure({ code: 2, PERMISSION_DENIED: 1 } as never),
+    );
+    renderWithIntl(<ReportSpotForm userId={USER} />);
+    await takePhoto();
+
+    expect(await screen.findByText(t("report.locationError.unavailable"))).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: t("report.pickOnMap") }));
+    expect(screen.getByText(t("report.pickHint"))).toBeVisible();
+    expect(screen.getByRole("button", { name: t("report.submit") })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole("button", { name: "tap the map" }));
+    expect(screen.getByText("41.39012, 2.11345")).toBeVisible();
+    expect(screen.getByText(t("report.pickedOnMap"))).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: t("report.submit") }));
+    expect(await screen.findByText(t("report.posted"))).toBeVisible();
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "post_sticker_spot",
+      expect.objectContaining({ lat: 41.39012, lng: 2.11345, accuracy: null }),
+    );
+  });
+
+  it("offers the map even when the browser cannot share a location at all", async () => {
+    // @ts-expect-error -- a browser without geolocation
+    delete navigator.geolocation;
+    renderWithIntl(<ReportSpotForm userId={USER} />);
+    await takePhoto();
+
+    expect(await screen.findByText(t("report.locationError.unsupported"))).toBeVisible();
+    expect(screen.queryByRole("button", { name: t("report.retryLocation") })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: t("report.pickOnMap") }));
+    await userEvent.click(screen.getByRole("button", { name: "tap the map" }));
     expect(screen.getByRole("button", { name: t("report.submit") })).toBeEnabled();
   });
 

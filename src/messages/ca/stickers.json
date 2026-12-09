@@ -25,6 +25,10 @@
       "unsupported": "Aquest navegador no pot compartir la teva ubicació."
     },
     "retryLocation": "Torna-ho a provar",
+    "pickOnMap": "Tria al mapa",
+    "pickHint": "Toca el mapa on vas posar les enganxines. Apropa el mapa per a més precisió.",
+    "pickedOnMap": "(triat al mapa)",
+    "pickLabel": "Mapa per triar on són les enganxines",
     "count": "Enganxines posades aquí",
     "invalidCount": "Introdueix un nombre enter entre 1 i {max}.",
     "submit": "Publica el punt",

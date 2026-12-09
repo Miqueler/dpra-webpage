@@ -25,6 +25,10 @@
       "unsupported": "This browser cannot share your location."
     },
     "retryLocation": "Try again",
+    "pickOnMap": "Choose on the map",
+    "pickHint": "Tap the map where you put the stickers. Zoom in to be precise.",
+    "pickedOnMap": "(chosen on the map)",
+    "pickLabel": "Map to choose where the stickers are",
     "count": "Stickers placed here",
     "invalidCount": "Enter a whole number between 1 and {max}.",
     "submit": "Post spot",

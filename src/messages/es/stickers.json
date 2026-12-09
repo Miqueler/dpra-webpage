@@ -25,6 +25,10 @@
       "unsupported": "Este navegador no puede compartir tu ubicación."
     },
     "retryLocation": "Reintentar",
+    "pickOnMap": "Elegir en el mapa",
+    "pickHint": "Toca el mapa donde pusiste las pegatinas. Acerca el mapa para más precisión.",
+    "pickedOnMap": "(elegido en el mapa)",
+    "pickLabel": "Mapa para elegir dónde están las pegatinas",
     "count": "Pegatinas puestas aquí",
     "invalidCount": "Introduce un número entero entre 1 y {max}.",
     "submit": "Publicar punto",

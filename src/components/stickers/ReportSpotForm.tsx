@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_STICKERS, STICKER_BUCKET, compressPhoto } from "@/lib/stickers";
+import { LocationPicker, type PickedPlace } from "./LocationPicker";
 
 type Position = { latitude: number; longitude: number; accuracy: number | null };
 type LocationState =
@@ -44,6 +45,9 @@ export function ReportSpotForm({ userId }: { userId: string }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState(false);
   const [location, setLocation] = useState<LocationState | null>(null);
+  // When the phone cannot say where it is, the citizen taps it on a map.
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<PickedPlace | null>(null);
   const [count, setCount] = useState("1");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -56,6 +60,8 @@ export function ReportSpotForm({ userId }: { userId: string }) {
   }, [preview]);
 
   function findLocation() {
+    setPicking(false);
+    setPicked(null);
     setLocation({ status: "locating" });
     locate().then(
       (position) => setLocation({ status: "found", position }),
@@ -72,6 +78,8 @@ export function ReportSpotForm({ userId }: { userId: string }) {
     setPreview(null);
     setPhotoError(false);
     setLocation(null);
+    setPicking(false);
+    setPicked(null);
     setCount("1");
     setError(null);
     if (input.current) input.current.value = "";
@@ -94,11 +102,17 @@ export function ReportSpotForm({ userId }: { userId: string }) {
 
   const stickers = Number(count);
   const validCount = Number.isInteger(stickers) && stickers >= 1 && stickers <= MAX_STICKERS;
-  const ready = photo && location?.status === "found" && validCount;
+  const position: Position | null =
+    location?.status === "found"
+      ? location.position
+      : picking && picked
+        ? { ...picked, accuracy: null }
+        : null;
+  const ready = photo && position && validCount;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!photo || location?.status !== "found") return;
+    if (!photo || !position) return;
     if (!validCount) {
       setError(t("invalidCount", { max: MAX_STICKERS }));
       return;
@@ -122,7 +136,6 @@ export function ReportSpotForm({ userId }: { userId: string }) {
         return;
       }
 
-      const { position } = location;
       const { error: postError } = await supabase.rpc("post_sticker_spot", {
         photo: path,
         lat: position.latitude,
@@ -207,18 +220,44 @@ export function ReportSpotForm({ userId }: { userId: string }) {
                   )}
                 </p>
               )}
-              {location?.status === "error" && (
+              {location?.status === "error" && !picking && (
                 <div className="flex flex-col items-start gap-2">
                   <p className="text-sm text-party-red">{t(`locationError.${location.reason}`)}</p>
-                  {location.reason !== "unsupported" && (
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={findLocation}
-                      className="font-display border border-party-cream/40 px-3 py-1.5 text-xs uppercase tracking-widest text-party-cream/80 hover:bg-party-cream hover:text-party-black"
+                      onClick={() => setPicking(true)}
+                      className="font-display border border-party-red px-3 py-1.5 text-xs uppercase tracking-widest text-party-red hover:bg-party-red hover:text-party-cream"
                     >
-                      {t("retryLocation")}
+                      {t("pickOnMap")}
                     </button>
-                  )}
+                    {location.reason !== "unsupported" && (
+                      <button
+                        type="button"
+                        onClick={findLocation}
+                        className="font-display border border-party-cream/40 px-3 py-1.5 text-xs uppercase tracking-widest text-party-cream/80 hover:bg-party-cream hover:text-party-black"
+                      >
+                        {t("retryLocation")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+              {location?.status === "error" && picking && (
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm text-party-cream/70">
+                    {picked ? (
+                      <>
+                        <span className="text-party-cream">
+                          {picked.latitude.toFixed(5)}, {picked.longitude.toFixed(5)}
+                        </span>
+                        <span className="ml-2 text-party-cream/50">{t("pickedOnMap")}</span>
+                      </>
+                    ) : (
+                      t("pickHint")
+                    )}
+                  </p>
+                  <LocationPicker value={picked} onPick={setPicked} />
                 </div>
               )}
             </div>
