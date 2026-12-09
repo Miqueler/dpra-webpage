@@ -16,20 +16,70 @@
   "teasers": {
     "eyebrow": "Services of the Party",
     "title": "Three Paths to Glory",
-    "projects": {
-      "title": "Current Projects",
-      "body": "Initiatives approved by the Central Committee for collective progress, militant well-being, and, occasionally, a poster.",
-      "cta": "View projects"
+    "party": {
+      "title": "The Party",
+      "body": "The projects approved by the Central Committee, the doctrine and the full political program, written with the clarity that only absolute certainty provides.",
+      "cta": "Enter the Party"
     },
-    "propaganda": {
-      "title": "Political Program",
-      "body": "The full doctrinal body of the DPRA, written with the clarity that only absolute certainty provides.",
-      "cta": "Read the program"
+    "bulletin": {
+      "title": "Weekly Bulletin",
+      "body": "The news of the week, as approved by the Commissariat. Reading it is voluntary. Not having read it will be noted.",
+      "cta": "Read the bulletin"
     },
     "atzar": {
       "title": "ATZAR",
       "body": "The Republic's official chance machine. Chance, like everything else, remains under constant surveillance.",
       "cta": "Try your luck"
+    }
+  },
+  "citizen": {
+    "eyebrow": "Citizen's dashboard",
+    "welcome": "Welcome back, {username}",
+    "subtitle": "The Party has been expecting you. It always is.",
+    "bulletin": {
+      "eyebrow": "Official organ of the Party",
+      "title": "This week's bulletin",
+      "weekOf": "Week of {date}",
+      "by": "By {author}",
+      "cta": "Read the full bulletin",
+      "archive": "Go to the bulletin",
+      "empty": "No bulletin has been published yet. The Party has nothing to report, which is itself good news."
+    },
+    "stickers": {
+      "eyebrow": "Operation Sticker Takeover",
+      "title": "Latest conquests",
+      "alt": "A sticker spot reported by {author}",
+      "count": "{count, plural, one {# sticker} other {# stickers}}",
+      "cta": "Open the map",
+      "empty": "No stickers reported yet. Liberate the first wall."
+    },
+    "sections": {
+      "eyebrow": "Services of the Party",
+      "title": "Where to, citizen?",
+      "party": {
+        "title": "The Party",
+        "body": "Current projects, the doctrine and the political program."
+      },
+      "bulletin": {
+        "title": "Weekly Bulletin",
+        "body": "This week's news and every previous issue."
+      },
+      "stickers": {
+        "title": "Sticker map",
+        "body": "Report a sticker you have put up and see the liberated territory."
+      },
+      "atzar": {
+        "title": "ATZAR",
+        "body": "Your daily roll, the leaderboard and your friends."
+      },
+      "profile": {
+        "title": "My profile",
+        "body": "Your file, your daily bonus and your invitations."
+      },
+      "admin": {
+        "title": "Commissariat",
+        "body": "The register of citizens, ranks, coins and settings."
+      }
     }
   },
   "closing": {

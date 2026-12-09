@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function RecruitmentPage({
   params,
@@ -10,6 +11,9 @@ export default async function RecruitmentPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("recruitment");
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const enlisted = Boolean(auth.user);
 
   const benefitItems = t.raw("benefits.items") as string[];
   const requirementItems = t.raw("requirements.items") as string[];
@@ -56,10 +60,18 @@ export default async function RecruitmentPage({
       </PosterCard>
 
       <div className="mb-12 flex flex-col items-center gap-3 text-center">
-        <LinkButton href="/login" variant="primary">
-          {t("cta.button")}
-        </LinkButton>
-        <p className="max-w-sm text-xs text-party-cream/50">{t("cta.note")}</p>
+        {enlisted ? (
+          <p className="font-display text-sm uppercase tracking-widest text-atzar-gold">
+            {t("cta.enlisted")}
+          </p>
+        ) : (
+          <>
+            <LinkButton href="/login" variant="primary">
+              {t("cta.button")}
+            </LinkButton>
+            <p className="max-w-sm text-xs text-party-cream/50">{t("cta.note")}</p>
+          </>
+        )}
       </div>
 
       <div className="border-t border-party-cream/10 pt-8 text-center">

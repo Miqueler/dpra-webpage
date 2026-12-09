@@ -16,20 +16,70 @@
   "teasers": {
     "eyebrow": "Servicios del Partido",
     "title": "Tres Caminos Hacia la Gloria",
-    "projects": {
-      "title": "Proyectos en Curso",
-      "body": "Iniciativas aprobadas por el Comité Central para el progreso colectivo, el bienestar de la militancia y, ocasionalmente, algún póster.",
-      "cta": "Ver proyectos"
+    "party": {
+      "title": "El Partido",
+      "body": "Los proyectos aprobados por el Comité Central, la doctrina y el programa político completo, escritos con la claridad que solo da la certeza absoluta.",
+      "cta": "Entrar en el Partido"
     },
-    "propaganda": {
-      "title": "Programa Político",
-      "body": "El cuerpo doctrinal completo de la DPRA, redactado con la claridad que solo da la certeza absoluta.",
-      "cta": "Leer el programa"
+    "bulletin": {
+      "title": "Boletín de la semana",
+      "body": "Las noticias de la semana, aprobadas por el Comisariado. Leerlo es voluntario. No haberlo leído quedará registrado.",
+      "cta": "Leer el boletín"
     },
     "atzar": {
       "title": "ATZAR",
       "body": "La máquina de azar oficial de la República. El azar, como todo lo demás, está bajo vigilancia constante.",
       "cta": "Probar suerte"
+    }
+  },
+  "citizen": {
+    "eyebrow": "Panel del ciudadano",
+    "welcome": "Te damos la bienvenida, {username}",
+    "subtitle": "El Partido te estaba esperando. Siempre lo está.",
+    "bulletin": {
+      "eyebrow": "Órgano oficial del Partido",
+      "title": "El boletín de esta semana",
+      "weekOf": "Semana del {date}",
+      "by": "Por {author}",
+      "cta": "Leer el boletín completo",
+      "archive": "Ir al boletín",
+      "empty": "Todavía no se ha publicado ningún boletín. El Partido no tiene nada que informar, lo cual ya es una buena noticia."
+    },
+    "stickers": {
+      "eyebrow": "Operación Pegatina",
+      "title": "Últimas conquistas",
+      "alt": "Un punto con pegatinas registrado por {author}",
+      "count": "{count, plural, one {# pegatina} other {# pegatinas}}",
+      "cta": "Abrir el mapa",
+      "empty": "Todavía no se ha registrado ninguna pegatina. Libera la primera pared."
+    },
+    "sections": {
+      "eyebrow": "Servicios del Partido",
+      "title": "¿Adónde, ciudadano?",
+      "party": {
+        "title": "El Partido",
+        "body": "Los proyectos en curso, la doctrina y el programa político."
+      },
+      "bulletin": {
+        "title": "Boletín de la semana",
+        "body": "Las noticias de esta semana y todos los boletines anteriores."
+      },
+      "stickers": {
+        "title": "Mapa de pegatinas",
+        "body": "Informa de una pegatina que hayas puesto y mira el territorio liberado."
+      },
+      "atzar": {
+        "title": "ATZAR",
+        "body": "Tu tirada diaria, la clasificación y tus amigos."
+      },
+      "profile": {
+        "title": "Mi perfil",
+        "body": "Tu expediente, tu bonificación diaria y tus invitaciones."
+      },
+      "admin": {
+        "title": "Comisariado",
+        "body": "El registro de ciudadanos, rangos, monedas y ajustes."
+      }
     }
   },
   "closing": {

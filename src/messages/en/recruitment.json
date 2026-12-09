@@ -26,7 +26,8 @@
   },
   "cta": {
     "button": "Enlist Now",
-    "note": "Enlistment is finalized through your Google account. One click and you're one of us."
+    "note": "Enlistment is finalized through your Google account. One click and you're one of us.",
+    "enlisted": "You are already one of us. There is no way out."
   },
   "contact": {
     "lead": "Having second thoughts before swearing loyalty?",

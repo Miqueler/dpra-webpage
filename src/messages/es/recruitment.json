@@ -26,7 +26,8 @@
   },
   "cta": {
     "button": "Alístate ahora",
-    "note": "El alistamiento se formaliza con tu cuenta de Google. Un solo clic y ya eres de los nuestros."
+    "note": "El alistamiento se formaliza con tu cuenta de Google. Un solo clic y ya eres de los nuestros.",
+    "enlisted": "Ya formas parte de nosotros. No hay salida."
   },
   "contact": {
     "lead": "¿Tienes dudas antes de jurar lealtad?",
