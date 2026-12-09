@@ -58,7 +58,10 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0011_admin_rolls_ranks_deletion.sql` (admins see
    everyone's rolls and can delete citizens, and ranks become a fixed list —
    a rank typed in by hand before this that matches none of the new ones is
-   reset to `citizen`).
+   reset to `citizen`), then
+   `supabase/migrations/0012_weekly_bulletin.sql` (the weekly bulletin at
+   `/bulletin`: admins can always post, and can let other citizens post from
+   their file in `/admin`).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

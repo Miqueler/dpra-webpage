@@ -1,0 +1,30 @@
+{
+  "eyebrow": "Órgano oficial del Partido",
+  "title": "Boletín de la semana",
+  "intro": "Las noticias de la semana, aprobadas por el Comisariado. Leerlo es voluntario. No haberlo leído quedará registrado.",
+  "newIssue": "Publicar un nuevo boletín",
+  "weekOf": "Semana del {date}",
+  "byline": "Por {author} · {date}",
+  "edited": "Editado",
+  "archive": "Boletines anteriores",
+  "empty": "Todavía no se ha publicado ningún boletín. El Partido no tiene nada que informar, lo cual ya es una buena noticia.",
+  "form": {
+    "title": "Titular",
+    "body": "Texto",
+    "bodyHint": "Deja una línea en blanco entre párrafos.",
+    "publish": "Publicar",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "pending": "Procesando…",
+    "posted": "Boletín publicado.",
+    "empty": "El boletín necesita un titular y algo de texto."
+  },
+  "actions": {
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "confirm": "¿Eliminar este boletín para siempre?",
+    "confirmButton": "Eliminar para siempre",
+    "cancel": "Cancelar",
+    "pending": "Procesando…"
+  }
+}

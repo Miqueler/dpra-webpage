@@ -30,7 +30,7 @@
   },
   "register": {
     "title": "Registre",
-    "hint": "Obre l'expedient d'un ciutadà per veure'n les dades i les tirades, assignar-li un rang, concedir-li monedes o eliminar-lo.",
+    "hint": "Obre l'expedient d'un ciutadà per veure'n les dades i les tirades, assignar-li un rang, concedir-li monedes, permetre-li publicar el butlletí de la setmana o eliminar-lo.",
     "loadError": "No s'ha pogut carregar el registre."
   },
   "adminBadge": "Comissari",
@@ -52,7 +52,8 @@
     "rank": "Assigna un rang",
     "coins": "Concedeix monedes",
     "rolls": "Tirades",
-    "delete": "Elimina el ciutadà"
+    "delete": "Elimina el ciutadà",
+    "bulletin": "Butlletí de la setmana"
   },
   "empty": "No s'ha trobat cap ciutadà al registre.",
   "rankForm": {
@@ -78,6 +79,15 @@
     "cancel": "Cancel·la",
     "pending": "Processant…",
     "protected": "Els comissaris no es poden eliminar des d'aquí."
+  },
+  "bulletinEditor": {
+    "badge": "Editor",
+    "onHint": "Pot publicar, editar i eliminar els seus propis butlletins.",
+    "offHint": "No pot publicar el butlletí de la setmana.",
+    "adminHint": "Els comissaris sempre poden publicar el butlletí de la setmana.",
+    "grant": "Permet publicar",
+    "revoke": "Retira el permís",
+    "pending": "Processant…"
   },
   "ledger": {
     "title": "Moviments recents de monedes",

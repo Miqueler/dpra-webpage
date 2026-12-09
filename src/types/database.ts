@@ -74,6 +74,24 @@ export type AuthSettings = {
   updated_by: string | null;
 };
 
+export type Bulletin = {
+  id: string;
+  /** The Monday of the week the issue was posted in (YYYY-MM-DD). */
+  week_of: string;
+  title: string;
+  body: string;
+  author_id: string | null;
+  author_username: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type BulletinEditor = {
+  user_id: string;
+  granted_by: string | null;
+  granted_at: string;
+};
+
 export type Friendship = {
   id: string;
   user_id: string;
@@ -163,6 +181,18 @@ export type Database = {
         Update: Partial<AuthSettings>;
         Relationships: [];
       };
+      bulletins: {
+        Row: Bulletin;
+        Insert: Partial<Bulletin> & { title: string; body: string; author_username: string };
+        Update: Partial<Bulletin>;
+        Relationships: [];
+      };
+      bulletin_editors: {
+        Row: BulletinEditor;
+        Insert: Partial<BulletinEditor> & { user_id: string };
+        Update: Partial<BulletinEditor>;
+        Relationships: [];
+      };
     };
     Views: {
       leaderboard: {
@@ -215,6 +245,26 @@ export type Database = {
           play_payload: Record<string, unknown>;
         };
         Returns: "free" | "paid" | "disabled" | "no_rolls";
+      };
+      can_post_bulletin: {
+        Args: { target_user: string };
+        Returns: boolean;
+      };
+      set_bulletin_editor: {
+        Args: { target_user: string; allowed: boolean };
+        Returns: undefined;
+      };
+      post_bulletin: {
+        Args: { bulletin_title: string; bulletin_body: string };
+        Returns: string;
+      };
+      update_bulletin: {
+        Args: { bulletin_id: string; bulletin_title: string; bulletin_body: string };
+        Returns: undefined;
+      };
+      delete_bulletin: {
+        Args: { bulletin_id: string };
+        Returns: undefined;
       };
       accept_privacy_policy: {
         Args: Record<string, never>;

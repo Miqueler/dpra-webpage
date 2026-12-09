@@ -26,6 +26,7 @@ export async function Header() {
     { href: "/", label: t("nav.home") },
     { href: "/projects", label: t("nav.projects") },
     { href: "/propaganda", label: t("nav.propaganda") },
+    { href: "/bulletin", label: t("nav.bulletin") },
     { href: "/recruitment", label: t("nav.recruitment") },
     { href: "/atzar", label: t("nav.atzar") },
   ];

@@ -30,7 +30,7 @@
   },
   "register": {
     "title": "Registro",
-    "hint": "Abre el expediente de un ciudadano para ver sus datos y tiradas, asignarle un rango, concederle monedas o eliminarlo.",
+    "hint": "Abre el expediente de un ciudadano para ver sus datos y tiradas, asignarle un rango, concederle monedas, permitirle publicar el boletín de la semana o eliminarlo.",
     "loadError": "No se ha podido cargar el registro."
   },
   "adminBadge": "Comisario",
@@ -52,7 +52,8 @@
     "rank": "Asignar rango",
     "coins": "Conceder monedas",
     "rolls": "Tiradas",
-    "delete": "Eliminar ciudadano"
+    "delete": "Eliminar ciudadano",
+    "bulletin": "Boletín de la semana"
   },
   "empty": "No se ha encontrado ningún ciudadano en el registro.",
   "rankForm": {
@@ -78,6 +79,15 @@
     "cancel": "Cancelar",
     "pending": "Procesando…",
     "protected": "Los comisarios no se pueden eliminar desde aquí."
+  },
+  "bulletinEditor": {
+    "badge": "Editor",
+    "onHint": "Puede publicar, editar y eliminar sus propios boletines.",
+    "offHint": "No puede publicar el boletín de la semana.",
+    "adminHint": "Los comisarios siempre pueden publicar el boletín de la semana.",
+    "grant": "Permitir publicar",
+    "revoke": "Retirar el permiso",
+    "pending": "Procesando…"
   },
   "ledger": {
     "title": "Movimientos recientes de monedas",

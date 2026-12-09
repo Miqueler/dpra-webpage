@@ -10,6 +10,7 @@ import { EmailLoginToggle } from "@/components/admin/EmailLoginToggle";
 import { CitizenRolls } from "@/components/admin/CitizenRolls";
 import { DeleteCitizenButton } from "@/components/admin/DeleteCitizenButton";
 import { RollsTable } from "@/components/admin/RollsTable";
+import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
 
 const LEDGER_LIMIT = 25;
 const ROLLS_LIMIT = 25;
@@ -66,6 +67,7 @@ export default async function AdminPage({
     { data: rollRows },
     { data: settings },
     { data: authSettings },
+    { data: editorRows },
   ] = await Promise.all([
       supabase.rpc("admin_citizens"),
       supabase
@@ -80,12 +82,14 @@ export default async function AdminPage({
         .limit(ROLLS_LIMIT),
       supabase.from("atzar_settings").select("online_enabled").maybeSingle(),
       supabase.from("auth_settings").select("email_login_enabled").maybeSingle(),
+      supabase.from("bulletin_editors").select("user_id"),
     ]);
 
   const citizens = citizenRows ?? [];
   const ledger = ledgerRows ?? [];
   const rolls = rollRows ?? [];
   const usernames = new Map(citizens.map((c) => [c.id, c.username]));
+  const bulletinEditors = new Set((editorRows ?? []).map((row) => row.user_id));
 
   const t = await getTranslations("admin");
   const tRanks = await getTranslations("common.ranks");
@@ -163,6 +167,11 @@ export default async function AdminPage({
                         {t("adminBadge")}
                       </span>
                     )}
+                    {!citizen.is_admin && bulletinEditors.has(citizen.id) && (
+                      <span className="ml-2 border border-atzar-gold px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-widest text-atzar-gold">
+                        {t("bulletinEditor.badge")}
+                      </span>
+                    )}
                   </span>
                   <span className="basis-32 text-xs uppercase tracking-widest text-party-red">
                     {tRanks(citizen.rank)}
@@ -223,6 +232,21 @@ export default async function AdminPage({
                         {t("actions.coins")}
                       </p>
                       <GrantCoinsForm userId={citizen.id} />
+                    </div>
+                    <div className="lg:col-span-2">
+                      <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">
+                        {t("actions.bulletin")}
+                      </p>
+                      {citizen.is_admin ? (
+                        <p className="text-sm text-party-cream/50">
+                          {t("bulletinEditor.adminHint")}
+                        </p>
+                      ) : (
+                        <BulletinEditorToggle
+                          userId={citizen.id}
+                          enabled={bulletinEditors.has(citizen.id)}
+                        />
+                      )}
                     </div>
                     <div className="min-w-0 lg:col-span-2">
                       <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">

@@ -30,7 +30,7 @@
   },
   "register": {
     "title": "Register",
-    "hint": "Open a citizen's file to see their details and rolls, assign a rank, grant coins or delete them.",
+    "hint": "Open a citizen's file to see their details and rolls, assign a rank, grant coins, let them publish the weekly bulletin or delete them.",
     "loadError": "The register could not be loaded."
   },
   "adminBadge": "Commissar",
@@ -52,7 +52,8 @@
     "rank": "Assign rank",
     "coins": "Grant coins",
     "rolls": "Rolls",
-    "delete": "Delete citizen"
+    "delete": "Delete citizen",
+    "bulletin": "Weekly bulletin"
   },
   "empty": "No citizens found in the register.",
   "rankForm": {
@@ -78,6 +79,15 @@
     "cancel": "Cancel",
     "pending": "Processing…",
     "protected": "Commissars cannot be deleted from here."
+  },
+  "bulletinEditor": {
+    "badge": "Editor",
+    "onHint": "Can publish, edit and delete their own issues of the weekly bulletin.",
+    "offHint": "Cannot publish the weekly bulletin.",
+    "adminHint": "Commissars can always publish the weekly bulletin.",
+    "grant": "Allow to publish",
+    "revoke": "Stop publishing",
+    "pending": "Processing…"
   },
   "ledger": {
     "title": "Recent coin movements",
