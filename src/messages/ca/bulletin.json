@@ -1,0 +1,30 @@
+{
+  "eyebrow": "Òrgan oficial del Partit",
+  "title": "Butlletí de la setmana",
+  "intro": "Les notícies de la setmana, aprovades pel Comissariat. Llegir-lo és voluntari. No haver-lo llegit quedarà registrat.",
+  "newIssue": "Publica un nou butlletí",
+  "weekOf": "Setmana del {date}",
+  "byline": "Per {author} · {date}",
+  "edited": "Editat",
+  "archive": "Butlletins anteriors",
+  "empty": "Encara no s'ha publicat cap butlletí. El Partit no té res a informar, cosa que ja és una bona notícia.",
+  "form": {
+    "title": "Titular",
+    "body": "Text",
+    "bodyHint": "Deixa una línia en blanc entre paràgrafs.",
+    "publish": "Publica",
+    "save": "Desa els canvis",
+    "cancel": "Cancel·la",
+    "pending": "Processant…",
+    "posted": "Butlletí publicat.",
+    "empty": "El butlletí necessita un titular i una mica de text."
+  },
+  "actions": {
+    "edit": "Edita",
+    "delete": "Elimina",
+    "confirm": "Vols eliminar aquest butlletí per sempre?",
+    "confirmButton": "Elimina per sempre",
+    "cancel": "Cancel·la",
+    "pending": "Processant…"
+  }
+}

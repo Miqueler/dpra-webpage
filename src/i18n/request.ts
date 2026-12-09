@@ -11,6 +11,7 @@ import caPropaganda from "../messages/ca/propaganda.json";
 import caAtzar from "../messages/ca/atzar.json";
 import caAdmin from "../messages/ca/admin.json";
 import caPrivacy from "../messages/ca/privacy.json";
+import caBulletin from "../messages/ca/bulletin.json";
 
 import esCommon from "../messages/es/common.json";
 import esAuth from "../messages/es/auth.json";
@@ -21,6 +22,7 @@ import esPropaganda from "../messages/es/propaganda.json";
 import esAtzar from "../messages/es/atzar.json";
 import esAdmin from "../messages/es/admin.json";
 import esPrivacy from "../messages/es/privacy.json";
+import esBulletin from "../messages/es/bulletin.json";
 
 import enCommon from "../messages/en/common.json";
 import enAuth from "../messages/en/auth.json";
@@ -31,6 +33,7 @@ import enPropaganda from "../messages/en/propaganda.json";
 import enAtzar from "../messages/en/atzar.json";
 import enAdmin from "../messages/en/admin.json";
 import enPrivacy from "../messages/en/privacy.json";
+import enBulletin from "../messages/en/bulletin.json";
 
 const messagesByLocale = {
   ca: {
@@ -43,6 +46,7 @@ const messagesByLocale = {
     atzar: caAtzar,
     admin: caAdmin,
     privacy: caPrivacy,
+    bulletin: caBulletin,
   },
   es: {
     common: esCommon,
@@ -54,6 +58,7 @@ const messagesByLocale = {
     atzar: esAtzar,
     admin: esAdmin,
     privacy: esPrivacy,
+    bulletin: esBulletin,
   },
   en: {
     common: enCommon,
@@ -65,6 +70,7 @@ const messagesByLocale = {
     atzar: enAtzar,
     admin: enAdmin,
     privacy: enPrivacy,
+    bulletin: enBulletin,
   },
 } as const;
 

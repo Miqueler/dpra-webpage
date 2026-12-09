@@ -1208,3 +1208,128 @@ describe("the rolls an admin sees", () => {
     );
   });
 });
+
+describe("the weekly bulletin", () => {
+  async function post(userId: string, title = "Harvest exceeds plan", body = "Again.") {
+    const [{ id }] = await db.as<{ id: string }>(userId, "select post_bulletin($1, $2) as id", [
+      title,
+      body,
+    ]);
+    return id;
+  }
+
+  async function issue(id: string) {
+    const [row] = await db.admin<{ title: string; body: string; author_username: string }>(
+      "select title, body, author_username from bulletins where id = $1",
+      [id],
+    );
+    return row;
+  }
+
+  it("can be posted by an admin and read by anyone, visitors included", async () => {
+    const admin = await commissar();
+    const id = await post(admin.id, "  Week 1  ", "  News.  ");
+
+    expect(await issue(id)).toEqual({
+      title: "Week 1",
+      body: "News.",
+      author_username: admin.username,
+    });
+    const [visible] = await db.as<{ title: string; week_of: string }>(
+      null,
+      "select title, week_of::text from bulletins where id = $1",
+      [id],
+    );
+    expect(visible.title).toBe("Week 1");
+    // Filed under the Monday of the week it was posted in.
+    expect(new Date(`${visible.week_of}T00:00:00Z`).getUTCDay()).toBe(1);
+  });
+
+  it("cannot be posted by a citizen until an admin makes them an editor", async () => {
+    const admin = await commissar();
+    const me = await citizen("reporter");
+
+    await expect(post(me.id)).rejects.toThrow(/Only bulletin editors/);
+    await expect(db.as(null, "select post_bulletin('a', 'b')")).rejects.toThrow();
+    await expect(
+      db.as(
+        me.id,
+        "insert into bulletins (title, body, author_username) values ('a', 'b', 'c') returning id",
+      ),
+    ).rejects.toThrow();
+
+    await db.as(admin.id, "select set_bulletin_editor($1, true)", [me.id]);
+    expect(await db.as(me.id, "select can_post_bulletin($1) as ok", [me.id])).toEqual([
+      { ok: true },
+    ]);
+    const id = await post(me.id);
+    expect((await issue(id)).author_username).toBe(me.username);
+
+    await db.as(admin.id, "select set_bulletin_editor($1, false)", [me.id]);
+    await expect(post(me.id)).rejects.toThrow(/Only bulletin editors/);
+  });
+
+  it("has editors appointed only by admins", async () => {
+    const me = await citizen("reporter");
+    await expect(
+      db.as(me.id, "select set_bulletin_editor($1, true)", [me.id]),
+    ).rejects.toThrow(/Only the Commissariat/);
+    await expect(
+      db.as(me.id, "insert into bulletin_editors (user_id) values ($1) returning user_id", [me.id]),
+    ).rejects.toThrow();
+    expect(await db.admin("select * from bulletin_editors where user_id = $1", [me.id])).toEqual(
+      [],
+    );
+  });
+
+  it("lets editors change only their own issues, and admins change any", async () => {
+    const admin = await commissar();
+    const author = await citizen("reporter");
+    const other = await citizen("reporter");
+    await db.as(admin.id, "select set_bulletin_editor($1, true)", [author.id]);
+    await db.as(admin.id, "select set_bulletin_editor($1, true)", [other.id]);
+    const id = await post(author.id);
+
+    await expect(
+      db.as(other.id, "select update_bulletin($1, 'x', 'y')", [id]),
+    ).rejects.toThrow(/Only its author/);
+    await expect(db.as(other.id, "select delete_bulletin($1)", [id])).rejects.toThrow(
+      /Only its author/,
+    );
+
+    await db.as(author.id, "select update_bulletin($1, 'Fixed', 'Typo gone')", [id]);
+    expect(await issue(id)).toMatchObject({ title: "Fixed", body: "Typo gone" });
+
+    await db.as(admin.id, "select update_bulletin($1, 'Censored', 'Nothing happened')", [id]);
+    expect(await issue(id)).toMatchObject({ title: "Censored" });
+
+    // An editor who loses the role can no longer touch their old issues.
+    await db.as(admin.id, "select set_bulletin_editor($1, false)", [author.id]);
+    await expect(db.as(author.id, "select delete_bulletin($1)", [id])).rejects.toThrow(
+      /Only its author/,
+    );
+
+    await db.as(admin.id, "select delete_bulletin($1)", [id]);
+    expect(await issue(id)).toBeUndefined();
+  });
+
+  it("needs a headline and a body", async () => {
+    const admin = await commissar();
+    await expect(post(admin.id, "   ", "body")).rejects.toThrow(/needs a title/);
+    await expect(post(admin.id, "title", "")).rejects.toThrow(/needs a title/);
+    await expect(post(admin.id, "x".repeat(121), "body")).rejects.toThrow(/needs a title/);
+  });
+
+  it("keeps an issue and its byline when the author is deleted", async () => {
+    const admin = await commissar();
+    const author = await citizen("reporter");
+    await db.as(admin.id, "select set_bulletin_editor($1, true)", [author.id]);
+    const id = await post(author.id);
+
+    await db.as(admin.id, "select delete_citizen($1)", [author.id]);
+    expect((await issue(id)).author_username).toBe(author.username);
+    expect(
+      await db.admin("select * from bulletin_editors where user_id = $1", [author.id]),
+    ).toEqual([]);
+  });
+});

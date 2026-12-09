@@ -1,0 +1,30 @@
+{
+  "eyebrow": "Official organ of the Party",
+  "title": "Weekly Bulletin",
+  "intro": "The news of the week, as approved by the Commissariat. Reading it is voluntary. Not having read it will be noted.",
+  "newIssue": "Publish a new issue",
+  "weekOf": "Week of {date}",
+  "byline": "By {author} · {date}",
+  "edited": "Edited",
+  "archive": "Previous issues",
+  "empty": "No bulletin has been published yet. The Party has nothing to report, which is itself good news.",
+  "form": {
+    "title": "Headline",
+    "body": "Text",
+    "bodyHint": "Leave a blank line between paragraphs.",
+    "publish": "Publish",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "pending": "Processing…",
+    "posted": "Bulletin published.",
+    "empty": "The bulletin needs a headline and some text."
+  },
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Delete this issue for good?",
+    "confirmButton": "Delete for good",
+    "cancel": "Cancel",
+    "pending": "Processing…"
+  }
+}
