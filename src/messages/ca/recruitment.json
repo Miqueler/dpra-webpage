@@ -26,7 +26,8 @@
   },
   "cta": {
     "button": "Allista't ara",
-    "note": "L'allistament es formalitza amb el teu compte de Google. Un sol clic i ja ets dels nostres."
+    "note": "L'allistament es formalitza amb el teu compte de Google. Un sol clic i ja ets dels nostres.",
+    "enlisted": "Ja formes part de nosaltres. No hi ha sortida."
   },
   "contact": {
     "lead": "Tens dubtes abans de jurar lleialtat?",

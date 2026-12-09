@@ -16,20 +16,70 @@
   "teasers": {
     "eyebrow": "Serveis del Partit",
     "title": "Tres Camins Cap a la Glòria",
-    "projects": {
-      "title": "Projectes en Curs",
-      "body": "Iniciatives aprovades pel Comitè Central per al progrés col·lectiu, el benestar de la militància i, ocasionalment, algun pòster.",
-      "cta": "Veure projectes"
+    "party": {
+      "title": "El Partit",
+      "body": "Els projectes aprovats pel Comitè Central, la doctrina i el programa polític complet, escrits amb la claredat que només dona la certesa absoluta.",
+      "cta": "Entra al Partit"
     },
-    "propaganda": {
-      "title": "Programa Polític",
-      "body": "El cos doctrinal complet de la DPRA, redactat amb la claredat que només dona la certesa absoluta.",
-      "cta": "Llegir el programa"
+    "bulletin": {
+      "title": "Butlletí de la setmana",
+      "body": "Les notícies de la setmana, aprovades pel Comissariat. Llegir-lo és voluntari. No haver-lo llegit quedarà registrat.",
+      "cta": "Llegeix el butlletí"
     },
     "atzar": {
       "title": "ATZAR",
       "body": "La màquina d'atzar oficial de la República. L'atzar, com tota la resta, és sota vigilància constant.",
       "cta": "Provar sort"
+    }
+  },
+  "citizen": {
+    "eyebrow": "Tauler del ciutadà",
+    "welcome": "Et tornem a donar la benvinguda, {username}",
+    "subtitle": "El Partit t'esperava. Sempre ho fa.",
+    "bulletin": {
+      "eyebrow": "Òrgan oficial del Partit",
+      "title": "El butlletí d'aquesta setmana",
+      "weekOf": "Setmana del {date}",
+      "by": "Per {author}",
+      "cta": "Llegeix el butlletí sencer",
+      "archive": "Ves al butlletí",
+      "empty": "Encara no s'ha publicat cap butlletí. El Partit no té res a informar, cosa que ja és una bona notícia."
+    },
+    "stickers": {
+      "eyebrow": "Operació Enganxina",
+      "title": "Últimes conquestes",
+      "alt": "Un punt amb enganxines registrat per {author}",
+      "count": "{count, plural, one {# enganxina} other {# enganxines}}",
+      "cta": "Obre el mapa",
+      "empty": "Encara no s'ha registrat cap enganxina. Allibera la primera paret."
+    },
+    "sections": {
+      "eyebrow": "Serveis del Partit",
+      "title": "On anem, ciutadà?",
+      "party": {
+        "title": "El Partit",
+        "body": "Els projectes en curs, la doctrina i el programa polític."
+      },
+      "bulletin": {
+        "title": "Butlletí de la setmana",
+        "body": "Les notícies d'aquesta setmana i tots els butlletins anteriors."
+      },
+      "stickers": {
+        "title": "Mapa d'enganxines",
+        "body": "Informa d'una enganxina que hagis posat i mira el territori alliberat."
+      },
+      "atzar": {
+        "title": "ATZAR",
+        "body": "La teva tirada diària, la classificació i els teus amics."
+      },
+      "profile": {
+        "title": "El meu perfil",
+        "body": "El teu expedient, la teva bonificació diària i les teves invitacions."
+      },
+      "admin": {
+        "title": "Comissariat",
+        "body": "El registre de ciutadans, rangs, monedes i ajustos."
+      }
     }
   },
   "closing": {
