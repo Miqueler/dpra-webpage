@@ -133,7 +133,9 @@ body {
 }
 
 .lootbox-rays {
-  transform: translate(-50%, -50%);
+  /* Centred with translate, not transform: translate applies before the
+     rays' rotate, so they turn about their own centre, behind the hat. */
+  translate: -50% -50%;
   border-radius: 9999px;
   background: repeating-conic-gradient(
     from 0deg,
@@ -164,7 +166,7 @@ body {
       lootbox-rays-turn 12s linear infinite;
   }
   .lootbox-flash {
-    background: radial-gradient(circle at 50% 38%, #fff 0%, var(--lootbox-colour) 30%, transparent 70%);
+    background: radial-gradient(circle at 50% 40%, #fff 0%, var(--lootbox-colour) 30%, transparent 70%);
     animation: lootbox-flash 0.6s ease-out both;
   }
   .lootbox-hat {

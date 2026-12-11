@@ -143,8 +143,7 @@
       "inShop": "A la botiga · {price}¤",
       "toShop": "Ves a la botiga",
       "toAlbum": "El teu àlbum",
-      "back": "Tots els jocs",
-      "secret": "Secret: veuràs com quan el tinguis."
+      "back": "Tots els jocs"
     },
     "shop": {
       "eyebrow": "Ministeri de l'Esbarjo",
@@ -311,9 +310,6 @@
     "duplicate": "Repetit: l'Estat et paga {coins}¤",
     "wear": "Posa-me'l",
     "wearing": "El portes posat",
-    "duplicates": "Repetits",
-    "rarity": "Raresa",
-    "refund": "Repetit paga",
     "collection": "Barrets",
     "collected": "{owned} de {total} barrets",
     "copies": "×{count}",

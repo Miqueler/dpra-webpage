@@ -143,8 +143,7 @@
       "inShop": "En la tienda · {price}¤",
       "toShop": "Ir a la tienda",
       "toAlbum": "Tu álbum",
-      "back": "Todos los juegos",
-      "secret": "Secreta: verás cómo cuando la tengas."
+      "back": "Todos los juegos"
     },
     "shop": {
       "eyebrow": "Ministerio del Recreo",
@@ -311,9 +310,6 @@
     "duplicate": "Repetido: el Estado te paga {coins}¤",
     "wear": "Ponérmelo",
     "wearing": "Lo llevas puesto",
-    "duplicates": "Repetidos",
-    "rarity": "Rareza",
-    "refund": "Repetido paga",
     "collection": "Sombreros",
     "collected": "{owned} de {total} sombreros",
     "copies": "×{count}",

@@ -145,38 +145,39 @@ export function LootboxOpener({
             className="relative flex h-full w-full flex-col items-center justify-end gap-1 pb-1 text-center"
             style={{ "--lootbox-colour": colour } as CSSProperties}
           >
-            {/* Light rays, a flash, and confetti for the rarer hats. */}
-            <span aria-hidden className="lootbox-rays pointer-events-none absolute left-1/2 top-[38%] h-72 w-72" />
             <span aria-hidden className="lootbox-flash pointer-events-none absolute inset-0" />
-            {Array.from({ length: CONFETTI[opened.rarity] }, (_, i) => {
-              const angle = (360 / CONFETTI[opened.rarity]) * i + (i % 3) * 7;
-              const distance = 90 + (i % 4) * 22;
-              return (
-                <span
-                  key={i}
-                  aria-hidden
-                  className="lootbox-confetti pointer-events-none absolute left-1/2 top-[38%] h-2 w-1.5"
-                  style={
-                    {
-                      "--dx": `${Math.cos((angle * Math.PI) / 180) * distance}px`,
-                      "--dy": `${Math.sin((angle * Math.PI) / 180) * distance}px`,
-                      "--spin": `${(i % 2 ? 1 : -1) * (180 + i * 25)}deg`,
-                      background: i % 3 === 0 ? "#f1e9d8" : colour,
-                      animationDelay: `${(i % 5) * 30}ms`,
-                    } as CSSProperties
-                  }
-                />
-              );
-            })}
-
-            <Image
-              src={hatImage(opened.hat)}
-              alt=""
-              width={144}
-              height={144}
-              unoptimized
-              className="lootbox-hat relative h-32 w-32 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]"
-            />
+            {/* The rays and confetti are centred on the hat itself. */}
+            <span className="relative flex h-32 w-32 items-center justify-center">
+              <span aria-hidden className="lootbox-rays pointer-events-none absolute left-1/2 top-1/2 h-72 w-72" />
+              {Array.from({ length: CONFETTI[opened.rarity] }, (_, i) => {
+                const angle = (360 / CONFETTI[opened.rarity]) * i + (i % 3) * 7;
+                const distance = 90 + (i % 4) * 22;
+                return (
+                  <span
+                    key={i}
+                    aria-hidden
+                    className="lootbox-confetti pointer-events-none absolute left-1/2 top-1/2 h-2 w-1.5"
+                    style={
+                      {
+                        "--dx": `${Math.cos((angle * Math.PI) / 180) * distance}px`,
+                        "--dy": `${Math.sin((angle * Math.PI) / 180) * distance}px`,
+                        "--spin": `${(i % 2 ? 1 : -1) * (180 + i * 25)}deg`,
+                        background: i % 3 === 0 ? "#f1e9d8" : colour,
+                        animationDelay: `${(i % 5) * 30}ms`,
+                      } as CSSProperties
+                    }
+                  />
+                );
+              })}
+              <Image
+                src={hatImage(opened.hat)}
+                alt=""
+                width={144}
+                height={144}
+                unoptimized
+                className="lootbox-hat relative h-32 w-32 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]"
+              />
+            </span>
             <p className={clsx("lootbox-label font-display relative text-xs uppercase tracking-[0.3em]", rarity.text)}>
               {tHats(`rarities.${opened.rarity}`)}
             </p>
