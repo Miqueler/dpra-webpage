@@ -73,7 +73,7 @@ const spot = (n: number): StickerSpot => ({
   latitude: 41.38,
   longitude: 2.11,
   accuracy_m: 10,
-  sticker_count: n,
+  sticker_count: n, like_count: 0,
   created_at: "2026-12-08T10:00:00Z",
 });
 

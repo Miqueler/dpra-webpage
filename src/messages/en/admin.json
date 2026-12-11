@@ -148,5 +148,11 @@
     "empty": "No stickers.",
     "remove": "Remove {name}",
     "confirm": "Remove {name} from this citizen's album? Coins are not refunded."
+  },
+  "supabaseUsage": {
+    "title": "Supabase usage",
+    "database": "Database",
+    "databaseQuota": "{percent}% of the {quota} database in Supabase's free plan.",
+    "databaseUnavailable": "The database size could not be read."
   }
 }

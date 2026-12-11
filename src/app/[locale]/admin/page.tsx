@@ -13,6 +13,8 @@ import { RollsTable } from "@/components/admin/RollsTable";
 import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
 import { CleanUnusedPhotosButton } from "@/components/admin/CleanUnusedPhotosButton";
 import { CitizenStickers } from "@/components/admin/CitizenStickers";
+import { UsageMeter } from "@/components/admin/UsageMeter";
+import { DATABASE_QUOTA_BYTES } from "@/lib/quotas";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { STORAGE_QUOTA_BYTES, formatBytes } from "@/lib/stickers";
 
@@ -74,6 +76,7 @@ export default async function AdminPage({
     { data: editorRows },
     { data: storageRows },
     { data: stickerRows },
+    { data: databaseSize },
   ] = await Promise.all([
       supabase.rpc("admin_citizens"),
       supabase
@@ -91,6 +94,7 @@ export default async function AdminPage({
       supabase.from("bulletin_editors").select("user_id"),
       supabase.rpc("sticker_storage_usage"),
       supabase.from("citizen_stickers").select("user_id, sticker").order("acquired_at"),
+      supabase.rpc("database_usage"),
     ]);
 
   const citizens = citizenRows ?? [];
@@ -98,6 +102,7 @@ export default async function AdminPage({
   const rolls = rollRows ?? [];
   const usernames = new Map(citizens.map((c) => [c.id, c.username]));
   const storage = storageRows?.[0] ?? null;
+  const databaseBytes = databaseSize === null || databaseSize === undefined ? null : Number(databaseSize);
   const bulletinEditors = new Set((editorRows ?? []).map((row) => row.user_id));
   const albums = new Map<string, string[]>();
   for (const row of stickerRows ?? []) {
@@ -154,60 +159,54 @@ export default async function AdminPage({
       </PosterCard>
 
       <PosterCard className="mb-8">
-        <h3 className="font-display mb-3 text-xl uppercase tracking-wide text-party-cream">
-          {t("stickerStorage.title")}
+        <h3 className="font-display mb-4 text-xl uppercase tracking-wide text-party-cream">
+          {t("supabaseUsage.title")}
         </h3>
-        {storage ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="min-w-0 flex-1">
-              <p className="text-sm text-party-cream">
-                <span className="font-display mr-2 text-2xl text-atzar-gold">
-                  {formatBytes(storage.bytes, locale)}
-                </span>
-                {t("stickerStorage.photos", { count: storage.photos })}
-              </p>
-              <div
-                className="mt-3 h-2 w-full max-w-md bg-party-cream/10"
-                role="meter"
-                aria-label={t("stickerStorage.title")}
-                aria-valuemin={0}
-                aria-valuemax={STORAGE_QUOTA_BYTES}
-                aria-valuenow={storage.bytes}
-              >
-                <div
-                  className="h-full bg-atzar-gold"
-                  style={{
-                    width: `${Math.min(100, (storage.bytes / STORAGE_QUOTA_BYTES) * 100)}%`,
-                  }}
+        <div className="grid gap-8 md:grid-cols-2">
+          <div className="flex flex-col items-start gap-3">
+            {storage ? (
+              <>
+                <UsageMeter
+                  label={t("stickerStorage.title")}
+                  bytes={storage.bytes}
+                  quota={STORAGE_QUOTA_BYTES}
+                  detail={t("stickerStorage.photos", { count: storage.photos })}
+                  share={(values) => t("stickerStorage.quota", values)}
+                  locale={locale}
                 />
-              </div>
-              <p className="mt-2 text-xs text-party-cream/50">
-                {t("stickerStorage.quota", {
-                  percent: ((storage.bytes / STORAGE_QUOTA_BYTES) * 100).toLocaleString(locale, {
-                    maximumFractionDigits: 1,
-                  }),
-                  quota: formatBytes(STORAGE_QUOTA_BYTES, locale),
-                })}
-              </p>
-              {storage.unused_photos > 0 && (
-                <div className="mt-3 flex flex-col items-start gap-2">
-                  <p className="text-xs text-party-red">
-                    {t("stickerStorage.unused", {
-                      count: storage.unused_photos,
-                      size: formatBytes(storage.unused_bytes, locale),
-                    })}
-                  </p>
-                  <CleanUnusedPhotosButton />
-                </div>
-              )}
-            </div>
-            <LinkButton href="/stickers" variant="secondary" className="self-start px-4 py-2 text-xs">
-              {t("stickerStorage.manage")}
-            </LinkButton>
+                {storage.unused_photos > 0 && (
+                  <div className="flex flex-col items-start gap-2">
+                    <p className="text-xs text-party-red">
+                      {t("stickerStorage.unused", {
+                        count: storage.unused_photos,
+                        size: formatBytes(storage.unused_bytes, locale),
+                      })}
+                    </p>
+                    <CleanUnusedPhotosButton />
+                  </div>
+                )}
+                <LinkButton href="/stickers" variant="secondary" className="px-4 py-2 text-xs">
+                  {t("stickerStorage.manage")}
+                </LinkButton>
+              </>
+            ) : (
+              <p className="text-sm text-party-cream/50">{t("stickerStorage.unavailable")}</p>
+            )}
           </div>
-        ) : (
-          <p className="text-sm text-party-cream/50">{t("stickerStorage.unavailable")}</p>
-        )}
+          <div>
+            {databaseBytes !== null ? (
+              <UsageMeter
+                label={t("supabaseUsage.database")}
+                bytes={databaseBytes}
+                quota={DATABASE_QUOTA_BYTES}
+                share={(values) => t("supabaseUsage.databaseQuota", values)}
+                locale={locale}
+              />
+            ) : (
+              <p className="text-sm text-party-cream/50">{t("supabaseUsage.databaseUnavailable")}</p>
+            )}
+          </div>
+        </div>
       </PosterCard>
 
       <PosterCard className="mb-8">

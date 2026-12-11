@@ -1,27 +1,36 @@
 import Image from "next/image";
+import { clsx } from "clsx";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
-import { ReportSpotForm } from "@/components/stickers/ReportSpotForm";
+import { AddConquest } from "@/components/stickers/AddConquest";
+import { LikeButton } from "@/components/stickers/LikeButton";
 import { StickerMap, type MapSpot } from "@/components/stickers/StickerMap";
 import { DeleteSpotButton } from "@/components/stickers/DeleteSpotButton";
+import { Avatar } from "@/components/cosmetics/Avatar";
+import { wornHats } from "@/lib/cosmetics/worn";
 import { stickerPhotoUrl } from "@/lib/stickers";
 
 /** Spots drawn on the map. */
 const MAP_LIMIT = 2000;
-/** Photos in the "recent" gallery. */
-const RECENT_LIMIT = 24;
+/** Posts on each page of the feed. */
+const FEED_LIMIT = 12;
+
+type Sort = "recent" | "top";
 
 export default async function StickersPage({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; sort?: string }>;
 }) {
   const { locale } = await params;
-  const requestedPage = Number((await searchParams).page);
+  const query = await searchParams;
+  const sort: Sort = query.sort === "top" ? "top" : "recent";
+  const requestedPage = Number(query.page);
   setRequestLocale(locale);
 
   const t = await getTranslations("stickers");
@@ -54,11 +63,36 @@ export default async function StickersPage({
   const spots = rows ?? [];
   const isAdmin = Boolean(profile?.is_admin);
   const totalStickers = spots.reduce((sum, spot) => sum + spot.sticker_count, 0);
-  const pages = Math.max(1, Math.ceil(spots.length / RECENT_LIMIT));
+  const day = (value: string) => new Date(value).toLocaleDateString(locale);
+
+  // The feed: newest first, or most liked first (newest first among equals).
+  const sorted =
+    sort === "top"
+      ? [...spots].sort((a, b) => b.like_count - a.like_count || (a.created_at < b.created_at ? 1 : -1))
+      : spots;
+  const pages = Math.max(1, Math.ceil(sorted.length / FEED_LIMIT));
   const page =
     Number.isInteger(requestedPage) && requestedPage >= 1 ? Math.min(requestedPage, pages) : 1;
-  const recent = spots.slice((page - 1) * RECENT_LIMIT, page * RECENT_LIMIT);
-  const day = (value: string) => new Date(value).toLocaleDateString(locale);
+  const feed = sorted.slice((page - 1) * FEED_LIMIT, page * FEED_LIMIT);
+
+  // Who liked what, and the authors' pictures and hats, for this page only.
+  const authorIds = [...new Set(feed.map((s) => s.user_id).filter((id): id is string => id !== null))];
+  const [{ data: myLikes }, { data: authors }, hats] = await Promise.all([
+    supabase
+      .from("sticker_likes")
+      .select("spot_id")
+      .eq("user_id", auth.user.id)
+      .in(
+        "spot_id",
+        feed.map((s) => s.id),
+      ),
+    authorIds.length > 0
+      ? supabase.from("profiles").select("id, avatar_url").in("id", authorIds)
+      : Promise.resolve({ data: [] as { id: string; avatar_url: string | null }[] }),
+    wornHats(supabase, authorIds),
+  ]);
+  const liked = new Set((myLikes ?? []).map((l) => l.spot_id));
+  const avatars = new Map((authors ?? []).map((a) => [a.id, a.avatar_url]));
 
   const mapSpots: MapSpot[] = spots.map((spot) => ({
     id: spot.id,
@@ -70,102 +104,128 @@ export default async function StickersPage({
     caption: t("byline", { author: spot.author_username, date: day(spot.created_at) }),
   }));
 
+  const pageHref = (p: number) => `/stickers?${new URLSearchParams({ sort, page: String(p) })}`;
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-8">
       <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
-      <p className="mb-8 max-w-2xl text-party-cream/70">{t("intro")}</p>
+      <p className="mb-6 max-w-2xl text-party-cream/70">{t("intro")}</p>
 
-      <PosterCard className="mb-10">
-        <h3 className="font-display mb-4 text-xl uppercase tracking-wide text-party-cream">
-          {t("report.title")}
-        </h3>
-        <ReportSpotForm userId={auth.user.id} />
-      </PosterCard>
+      <div className="mb-10">
+        <AddConquest userId={auth.user.id} />
+      </div>
 
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-display text-xl uppercase tracking-wide text-party-cream">
-          {t("map.title")}
-        </h3>
+      <div className="mx-auto max-w-xl">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-display text-xl uppercase tracking-wide text-party-cream">
+            {t("feed.title")}
+          </h3>
+          <nav className="flex border border-party-cream/20" aria-label={t("feed.sortLabel")}>
+            {(["recent", "top"] as const).map((s) => (
+              <Link
+                key={s}
+                href={`/stickers?sort=${s}`}
+                aria-current={sort === s ? "page" : undefined}
+                className={clsx(
+                  "font-display px-4 py-2 text-xs uppercase tracking-widest",
+                  sort === s ? "bg-party-cream text-party-black" : "text-party-cream/70 hover:text-party-cream",
+                )}
+              >
+                {t(`feed.${s}`)}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        {error && <p className="mb-4 text-sm text-party-red">{t("loadError")}</p>}
+
+        {feed.length === 0 ? (
+          <PosterCard>
+            <p className="text-party-cream/60">{t("recent.empty")}</p>
+          </PosterCard>
+        ) : (
+          <ol className="flex flex-col gap-8">
+            {feed.map((spot) => (
+              <li key={spot.id}>
+                <article className="border border-party-cream/20 bg-party-black-soft">
+                  <header className="flex items-end gap-3 px-4 pb-3 pt-8">
+                    <Avatar
+                      src={spot.user_id ? avatars.get(spot.user_id) : null}
+                      username={spot.author_username}
+                      hat={spot.user_id ? hats.get(spot.user_id) : null}
+                      size={36}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-party-cream">{spot.author_username}</p>
+                      <p className="text-xs text-party-cream/50">
+                        <time dateTime={spot.created_at}>{day(spot.created_at)}</time>
+                      </p>
+                    </div>
+                    <p className="font-display text-sm text-party-red">
+                      {t("stickerCount", { count: spot.sticker_count })}
+                    </p>
+                  </header>
+                  <a href={stickerPhotoUrl(spot.photo_path)} target="_blank" rel="noreferrer" className="block">
+                    {/* Already shrunk before upload, so not run through image optimisation. */}
+                    <Image
+                      src={stickerPhotoUrl(spot.photo_path)}
+                      alt={t("recent.alt", { author: spot.author_username })}
+                      width={600}
+                      height={800}
+                      unoptimized
+                      className="aspect-[3/4] w-full object-cover"
+                    />
+                  </a>
+                  <footer className="flex flex-wrap items-center gap-4 px-4 py-3">
+                    <LikeButton spotId={spot.id} liked={liked.has(spot.id)} likes={spot.like_count} />
+                    <a
+                      href={`https://www.openstreetmap.org/?mlat=${spot.latitude}&mlon=${spot.longitude}#map=18/${spot.latitude}/${spot.longitude}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-party-cream/50 underline underline-offset-2 hover:text-party-cream"
+                    >
+                      {t("recent.openMap")}
+                    </a>
+                    {isAdmin && (
+                      <div className="ml-auto">
+                        <DeleteSpotButton spotId={spot.id} />
+                      </div>
+                    )}
+                  </footer>
+                </article>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {pages > 1 && (
+          <nav className="mt-8 flex items-center justify-between gap-4 text-xs uppercase tracking-widest">
+            {page > 1 ? (
+              <LinkButton href={pageHref(page - 1)} variant="ghost" className="px-0">
+                {t("feed.previous")}
+              </LinkButton>
+            ) : (
+              <span />
+            )}
+            <span className="text-party-cream/50">{t("recent.page", { page, pages })}</span>
+            {page < pages ? (
+              <LinkButton href={pageHref(page + 1)} variant="ghost" className="px-0">
+                {t("feed.next")}
+              </LinkButton>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )}
+      </div>
+
+      <div className="mb-4 mt-16 flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-display text-xl uppercase tracking-wide text-party-cream">{t("map.title")}</h3>
         <p className="text-sm text-party-cream/60">
           {t("totals", { stickers: totalStickers, spots: spots.length })}
         </p>
       </div>
-      {error && <p className="mb-4 text-sm text-party-red">{t("loadError")}</p>}
-      <div className="mb-12">
-        <StickerMap spots={mapSpots} />
-      </div>
-
-      <h3 className="font-display mb-4 text-xl uppercase tracking-wide text-party-cream">
-        {t("recent.title")}
-      </h3>
-      {spots.length === 0 ? (
-        <PosterCard>
-          <p className="text-party-cream/60">{t("recent.empty")}</p>
-        </PosterCard>
-      ) : (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {recent.map((spot) => (
-            <li key={spot.id} className="border border-party-cream/20 bg-party-black-soft">
-              <a
-                href={stickerPhotoUrl(spot.photo_path)}
-                target="_blank"
-                rel="noreferrer"
-                className="block"
-              >
-                {/* Already shrunk before upload, so not run through image optimisation. */}
-                <Image
-                  src={stickerPhotoUrl(spot.photo_path)}
-                  alt={t("recent.alt", { author: spot.author_username })}
-                  width={400}
-                  height={533}
-                  unoptimized
-                  className="aspect-[3/4] w-full object-cover"
-                />
-              </a>
-              <div className="flex flex-col gap-1 p-3">
-                <p className="font-display text-sm text-party-red">
-                  {t("stickerCount", { count: spot.sticker_count })}
-                </p>
-                <p className="truncate text-xs text-party-cream/60">
-                  {t("byline", { author: spot.author_username, date: day(spot.created_at) })}
-                </p>
-                <a
-                  href={`https://www.openstreetmap.org/?mlat=${spot.latitude}&mlon=${spot.longitude}#map=18/${spot.latitude}/${spot.longitude}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-party-cream/50 underline underline-offset-2 hover:text-party-cream"
-                >
-                  {t("recent.openMap")}
-                </a>
-                {isAdmin && (
-                  <div className="mt-2">
-                    <DeleteSpotButton spotId={spot.id} />
-                  </div>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {pages > 1 && (
-        <nav className="mt-6 flex items-center justify-between gap-4 text-xs uppercase tracking-widest">
-          {page > 1 ? (
-            <LinkButton href={`/stickers?page=${page - 1}`} variant="ghost" className="px-0">
-              {t("recent.newer")}
-            </LinkButton>
-          ) : (
-            <span />
-          )}
-          <span className="text-party-cream/50">{t("recent.page", { page, pages })}</span>
-          {page < pages ? (
-            <LinkButton href={`/stickers?page=${page + 1}`} variant="ghost" className="px-0">
-              {t("recent.older")}
-            </LinkButton>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
+      <StickerMap spots={mapSpots} />
     </div>
   );
 }
