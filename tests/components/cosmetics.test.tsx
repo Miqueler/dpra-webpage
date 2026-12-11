@@ -59,7 +59,7 @@ describe("LootboxOpener", () => {
       data: [{ hat: "ushanka", rarity: "rare", duplicate: false, refund: 0 }],
       error: null,
     } as never);
-    renderWithIntl(<LootboxOpener affordable />);
+    renderWithIntl(<LootboxOpener affordable suspense={false} />);
     await userEvent.click(openButton());
 
     const reveal = await screen.findByRole("status");
@@ -79,7 +79,7 @@ describe("LootboxOpener", () => {
       data: [{ hat: "top-hat", rarity: "epic", duplicate: true, refund: 100 }],
       error: null,
     } as never);
-    renderWithIntl(<LootboxOpener affordable />);
+    renderWithIntl(<LootboxOpener affordable suspense={false} />);
     await userEvent.click(openButton());
     expect(await screen.findByRole("status")).toHaveTextContent(fill(lootbox("duplicate"), { coins: 100 }));
     expect(screen.queryByRole("button", { name: lootbox("wear") })).not.toBeInTheDocument();
@@ -88,10 +88,26 @@ describe("LootboxOpener", () => {
 
   it("explains a crate it could not pay for", async () => {
     supabase.rpc.mockResolvedValueOnce({ data: null, error: { message: "insufficient_coins" } } as never);
-    renderWithIntl(<LootboxOpener affordable />);
+    renderWithIntl(<LootboxOpener affordable suspense={false} />);
     await userEvent.click(openButton());
     expect(await screen.findByRole("alert")).toHaveTextContent(lootbox("errors.insufficient_coins"));
     expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it("shakes the crate a moment before showing the hat", async () => {
+    supabase.rpc.mockResolvedValueOnce({
+      data: [{ hat: "fedora", rarity: "common", duplicate: false, refund: 0 }],
+      error: null,
+    } as never);
+    renderWithIntl(<LootboxOpener affordable />);
+    await userEvent.click(openButton());
+
+    expect(screen.getByRole("button", { name: lootbox("opening") })).toBeDisabled();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(await screen.findByRole("status", undefined, { timeout: 3000 })).toHaveTextContent(
+      text("en", "games.hats.names.fedora"),
+    );
   });
 
   it("cannot be pressed without the coins", () => {
