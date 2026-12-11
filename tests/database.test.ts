@@ -1693,3 +1693,103 @@ describe("best_rolls", () => {
     await expect(db.as(null, "select * from best_rolls('all')")).rejects.toThrow(/permission denied/);
   });
 });
+
+describe("stickers", () => {
+  const TODAY = "(now() at time zone 'Europe/Madrid')::date";
+
+  async function album(userId: string) {
+    const rows = await db.admin<{ sticker: string; source: string }>(
+      "select sticker, source from citizen_stickers where user_id = $1 order by sticker",
+      [userId],
+    );
+    return rows.map((r) => [r.sticker, r.source]);
+  }
+
+  it("has the same stickers and prices as the site's catalogue", async () => {
+    const { STICKERS } = await import("@/lib/cosmetics/catalog");
+    const rows = await db.as<{ id: string; price: number | null }>(null, "select id, price from stickers order by id");
+    expect(rows).toEqual(
+      STICKERS.map((s) => ({ id: s.id, price: s.price ?? null })).sort((a, b) => (a.id < b.id ? -1 : 1)),
+    );
+  });
+
+  it("sells a shop sticker once, for its price, through the ledger", async () => {
+    const { id } = await citizen();
+    await db.admin("update profiles set coins = 200 where id = $1", [id]);
+
+    expect(await db.as(id, "select buy_sticker('pi') as paid")).toEqual([{ paid: 80 }]);
+    expect((await db.profile(id)).coins).toBe(120);
+    expect(await album(id)).toEqual([["pi", "shop"]]);
+    expect(await db.ledger(id)).toEqual([
+      [-80, "sticker_purchase"],
+      [50, "signup_bonus"],
+    ]);
+
+    await expect(db.as(id, "select buy_sticker('pi')")).rejects.toThrow(/already_owned/);
+    // 120 coins left: the 150-coin sticker is out of reach.
+    await expect(db.as(id, "select buy_sticker('prometo')")).rejects.toThrow(/insufficient_coins/);
+    await expect(db.as(id, "select buy_sticker('op-add')")).rejects.toThrow(/not_for_sale/);
+    await expect(db.as(id, "select buy_sticker('nonsense')")).rejects.toThrow(/not_for_sale/);
+    expect((await db.profile(id)).coins).toBe(120);
+    expect(await album(id)).toEqual([["pi", "shop"]]);
+  });
+
+  it("lets citizens read only their own album, and write none of it", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    await db.admin("select award_stickers($1, array['op-add'])", [other.id]);
+    expect(await db.as(me.id, "select * from citizen_stickers")).toEqual([]);
+    await expect(
+      db.as(me.id, "insert into citizen_stickers (user_id, sticker, source) values ($1, 'euler', 'earned')", [me.id]),
+    ).rejects.toThrow();
+    await expect(db.as(me.id, "select award_stickers($1, array['op-add'])", [me.id])).rejects.toThrow();
+    await expect(db.as(null, "select buy_sticker('pi')")).rejects.toThrow();
+  });
+
+  it("awards earned stickers once, and never gives the shop's away", async () => {
+    const { id } = await citizen();
+    const first = await db.admin<{ award_stickers: string }>(
+      "select award_stickers($1, array['op-add', 'op-mul', 'pi'])",
+      [id],
+    );
+    expect(first.map((r) => r.award_stickers).sort()).toEqual(["op-add", "op-mul"]);
+    const again = await db.admin("select award_stickers($1, array['op-add'])", [id]);
+    expect(again).toEqual([]);
+    expect(await album(id)).toEqual([
+      ["op-add", "earned"],
+      ["op-mul", "earned"],
+    ]);
+  });
+
+  it("awards a sticker for a 7-day streak and for a first ATZAR roll", async () => {
+    const { id } = await citizen();
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      await db.admin(`insert into activity_days (user_id, day) values ($1, ${TODAY} - $2::int)`, [id, n]);
+    }
+    await db.admin("insert into rng_sessions (user_id, score) values ($1, 1), ($1, 2)", [id]);
+    expect(await album(id)).toEqual([
+      ["atzar-first", "earned"],
+      ["streak-7", "earned"],
+    ]);
+  });
+
+  it("awards the polyglot sticker for solving the day's Newspeak in all three languages", async () => {
+    const { id } = await citizen();
+    for (const locale of ["ca", "es"]) {
+      await db.admin(
+        `insert into game_sessions (user_id, game, day, locale, status) values ($1, 'newspeak', ${TODAY}, $2, 'won')`,
+        [id, locale],
+      );
+    }
+    expect(await album(id)).toEqual([]);
+    await db.admin(
+      `insert into game_sessions (user_id, game, day, locale, status) values ($1, 'newspeak', ${TODAY}, 'en', 'playing')`,
+      [id],
+    );
+    await db.admin(
+      `update game_sessions set status = 'won' where user_id = $1 and game = 'newspeak' and locale = 'en'`,
+      [id],
+    );
+    expect(await album(id)).toEqual([["newspeak-polyglot", "earned"]]);
+  });
+});

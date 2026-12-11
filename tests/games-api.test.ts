@@ -92,6 +92,21 @@ describe("practice", () => {
     expect(body.view.guesses).toEqual([]);
   });
 
+  it("awards stickers to a citizen who practises, but not to a visitor", async () => {
+    const move = { kind: "combine", a: 0, op: "*", b: 1 };
+    await call("quota", { mode: "practice", practice: { id, moves: [] }, move });
+    expect(admin.rpc).not.toHaveBeenCalled();
+
+    signIn("22222222-2222-2222-2222-222222222222");
+    admin.rpc.mockResolvedValue({ data: ["op-mul"], error: null } as never);
+    const body = await (await call("quota", { mode: "practice", practice: { id, moves: [] }, move })).json();
+    expect(admin.rpc).toHaveBeenCalledWith("award_stickers", {
+      target_user: "22222222-2222-2222-2222-222222222222",
+      sticker_ids: ["op-mul"],
+    });
+    expect(body.stickers).toEqual(["op-mul"]);
+  });
+
   it("refuses a made-up id or too many moves", async () => {
     expect((await call("quota", { mode: "practice", practice: { id: "x", moves: [] } })).status).toBe(400);
     const moves = new Array(30).fill({ kind: "accuse", n: 1 });
@@ -169,6 +184,19 @@ describe("the daily game", () => {
     expect(write.update).toHaveBeenCalledWith(
       expect.objectContaining({ status: "won", score: 1, finished_at: expect.any(String) }),
     );
+  });
+
+  it("awards the stickers a move earns, and answers with the new ones", async () => {
+    const answer = puzzleFor("newspeak", { kind: "daily", day: day() }, "en").answer;
+    stored({ locale: "en", moves: [], move_count: 0, status: "playing" });
+    admin.rpc.mockResolvedValue({ data: ["newspeak-quick"], error: null } as never);
+
+    const body = await (await call("newspeak", { mode: "daily", locale: "en", move: answer })).json();
+    expect(admin.rpc).toHaveBeenCalledWith("award_stickers", {
+      target_user: user,
+      sticker_ids: ["newspeak-won", "newspeak-quick"],
+    });
+    expect(body.stickers).toEqual(["newspeak-quick"]);
   });
 
   it("keeps the other games at one a day, whatever the language", async () => {

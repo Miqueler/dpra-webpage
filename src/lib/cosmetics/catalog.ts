@@ -1,0 +1,108 @@
+/**
+ * The Republic's stickers: cosmetics a citizen collects in their album.
+ *
+ * Some are earned by playing (the daily games, streaks, ATZAR); the rest
+ * are sold in the games shop for DPRA coins. For now they are only kept in
+ * the album.
+ *
+ * Every id here is also a row of public.stickers (migration 0018), which
+ * holds the shop prices the database charges: tests check the two agree.
+ * Names and how-to-earn hints are in the games.stickers.items messages.
+ */
+
+export type StickerShape = "circle" | "square" | "hex" | "star" | "banner" | "shield";
+
+/** How a sticker is drawn. In a line, `^{…}` is set as a superscript. */
+export type StickerArt = {
+  shape: StickerShape;
+  /** One to four lines of text, largest first. */
+  lines: string[];
+  /** Background and text colours. */
+  bg: string;
+  fg: string;
+};
+
+export type StickerGroup = "quota" | "interrogation" | "newspeak" | "streak" | "atzar" | "shop";
+
+export type Sticker = {
+  id: string;
+  group: StickerGroup;
+  art: StickerArt;
+  /** DPRA coins in the shop. Earned stickers are not for sale. */
+  price?: number;
+};
+
+const RED = "#a3201e";
+const CREAM = "#f1e9d8";
+const BLACK = "#15120f";
+const GOLD = "#d9a441";
+const GOLD_BRIGHT = "#f2c14e";
+const BLUE = "#2b4c7e";
+const GREEN = "#2f6b4f";
+const PURPLE = "#5b3a7a";
+
+export const STICKERS: Sticker[] = [
+  // The Five-Year Plan: one per operator, and for meeting the plan.
+  { id: "op-add", group: "quota", art: { shape: "circle", lines: ["+"], bg: RED, fg: CREAM } },
+  { id: "op-sub", group: "quota", art: { shape: "circle", lines: ["−"], bg: BLUE, fg: CREAM } },
+  { id: "op-mul", group: "quota", art: { shape: "circle", lines: ["×"], bg: GOLD, fg: BLACK } },
+  { id: "op-div", group: "quota", art: { shape: "circle", lines: ["÷"], bg: GREEN, fg: CREAM } },
+  { id: "quota-met", group: "quota", art: { shape: "shield", lines: ["100%", "PLAN"], bg: RED, fg: GOLD_BRIGHT } },
+  { id: "quota-all-ops", group: "quota", art: { shape: "square", lines: ["+ −", "× ÷"], bg: BLACK, fg: GOLD_BRIGHT } },
+  { id: "quota-six", group: "quota", art: { shape: "hex", lines: ["6/6"], bg: CREAM, fg: RED } },
+
+  // The Interrogation.
+  { id: "interrogation-won", group: "interrogation", art: { shape: "shield", lines: ["x = ?", "FOUND"], bg: BLACK, fg: CREAM } },
+  { id: "interrogation-fast", group: "interrogation", art: { shape: "square", lines: ["log₂ n"], bg: BLUE, fg: GOLD_BRIGHT } },
+  { id: "interrogation-one-shot", group: "interrogation", art: { shape: "square", lines: ["∎", "Q.E.D."], bg: CREAM, fg: BLACK } },
+
+  // Newspeak.
+  { id: "newspeak-won", group: "newspeak", art: { shape: "banner", lines: ["UNGOOD", "→ BAD"], bg: RED, fg: CREAM } },
+  { id: "newspeak-quick", group: "newspeak", art: { shape: "circle", lines: ["2+2=5"], bg: BLACK, fg: RED } },
+  { id: "newspeak-polyglot", group: "newspeak", art: { shape: "banner", lines: ["CA · ES · EN"], bg: GOLD, fg: BLACK } },
+
+  // Streaks: days in a row with some activity.
+  { id: "streak-7", group: "streak", art: { shape: "star", lines: ["7"], bg: GOLD_BRIGHT, fg: BLACK } },
+  { id: "streak-30", group: "streak", art: { shape: "star", lines: ["30"], bg: GOLD, fg: RED } },
+  { id: "streak-100", group: "streak", art: { shape: "star", lines: ["100"], bg: RED, fg: GOLD_BRIGHT } },
+  { id: "streak-365", group: "streak", art: { shape: "circle", lines: ["365", "2π rad"], bg: BLACK, fg: GOLD_BRIGHT } },
+
+  // ATZAR.
+  { id: "atzar-first", group: "atzar", art: { shape: "hex", lines: ["P(x)"], bg: BLACK, fg: GOLD } },
+
+  // The shop: a day or two of coins each.
+  { id: "pi", group: "shop", price: 80, art: { shape: "circle", lines: ["π"], bg: RED, fg: CREAM } },
+  {
+    id: "prometo",
+    group: "shop",
+    price: 150,
+    art: { shape: "banner", lines: ["PUEDO", "PROMETER", "Y PROMETO"], bg: CREAM, fg: RED },
+  },
+  { id: "vap", group: "shop", price: 90, art: { shape: "square", lines: ["VAP", "Av = λv"], bg: BLUE, fg: CREAM } },
+  { id: "vep", group: "shop", price: 90, art: { shape: "square", lines: ["VEP", "v ≠ 0"], bg: GREEN, fg: CREAM } },
+  { id: "r3", group: "shop", price: 80, art: { shape: "hex", lines: ["ℝ³"], bg: BLACK, fg: GOLD_BRIGHT } },
+  { id: "euler", group: "shop", price: 150, art: { shape: "banner", lines: ["e^{iπ} + 1 = 0"], bg: PURPLE, fg: CREAM } },
+  { id: "infinity", group: "shop", price: 60, art: { shape: "circle", lines: ["∞"], bg: BLACK, fg: CREAM } },
+  { id: "aleph", group: "shop", price: 100, art: { shape: "shield", lines: ["ℵ₀"], bg: PURPLE, fg: GOLD_BRIGHT } },
+  { id: "epsilon", group: "shop", price: 70, art: { shape: "square", lines: ["SEA", "ε > 0"], bg: CREAM, fg: BLUE } },
+  { id: "trivial", group: "shop", price: 60, art: { shape: "banner", lines: ["TRIVIAL"], bg: GOLD, fg: BLACK } },
+  { id: "nabla", group: "shop", price: 70, art: { shape: "circle", lines: ["∇"], bg: GREEN, fg: CREAM } },
+  { id: "integral", group: "shop", price: 70, art: { shape: "square", lines: ["∫"], bg: RED, fg: GOLD_BRIGHT } },
+  { id: "phi", group: "shop", price: 90, art: { shape: "hex", lines: ["φ", "1.618…"], bg: GOLD_BRIGHT, fg: BLACK } },
+  { id: "sum", group: "shop", price: 60, art: { shape: "square", lines: ["∑"], bg: BLUE, fg: GOLD_BRIGHT } },
+  { id: "point-nine", group: "shop", price: 100, art: { shape: "banner", lines: ["0.999… = 1"], bg: BLACK, fg: CREAM } },
+  { id: "exists-unique", group: "shop", price: 80, art: { shape: "circle", lines: ["∃!"], bg: CREAM, fg: PURPLE } },
+];
+
+export const STICKER_IDS = STICKERS.map((s) => s.id);
+
+const BY_ID = new Map(STICKERS.map((s) => [s.id, s]));
+
+export function stickerById(id: string) {
+  return BY_ID.get(id);
+}
+
+export const SHOP_STICKERS = STICKERS.filter((s) => s.price !== undefined);
+
+/** The order the album shows its pages in. */
+export const STICKER_GROUPS: StickerGroup[] = ["quota", "interrogation", "newspeak", "streak", "atzar", "shop"];

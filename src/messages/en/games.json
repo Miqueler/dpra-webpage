@@ -122,5 +122,175 @@
     "submit": "Report closest figure",
     "won": "Quota met in {count, plural, one {# step} other {# steps}}. The Plan is fulfilled.",
     "lost": "Reported figure: {best}, {off} off the quota. The Plan was fulfilled anyway."
+  },
+  "stickers": {
+    "groups": {
+      "quota": "Five-Year Plan",
+      "interrogation": "The Interrogation",
+      "newspeak": "Newspeak",
+      "streak": "Streaks",
+      "atzar": "ATZAR",
+      "shop": "From the shop"
+    },
+    "album": {
+      "eyebrow": "Ministry of Recreation",
+      "title": "Sticker album",
+      "intro": "Stickers are earned by playing, or bought in the shop. For now the Ministry keeps them here, in your file.",
+      "count": "{owned} of {total} stickers",
+      "loggedOut": "Only citizens keep an album. Log in to start yours.",
+      "login": "Log in",
+      "locked": "Not yet yours",
+      "inShop": "In the shop · {price}¤",
+      "toShop": "Go to the shop",
+      "toAlbum": "Your album",
+      "back": "All games"
+    },
+    "shop": {
+      "eyebrow": "Ministry of Recreation",
+      "title": "Sticker shop",
+      "intro": "Mathematical stickers, issued by the State, for DPRA coins. Each one is sold once to each citizen.",
+      "balance": "Your balance: {coins}¤",
+      "buy": "Buy · {price}¤",
+      "owned": "In your album",
+      "cannotAfford": "Not enough coins",
+      "confirm": "Buy {name} for {price}¤?",
+      "bought": "{name} is in your album.",
+      "loggedOut": "Log in to buy stickers.",
+      "errors": {
+        "insufficient_coins": "Not enough DPRA coins, citizen.",
+        "already_owned": "You already have this sticker.",
+        "not_for_sale": "This sticker is not for sale.",
+        "failed": "The purchase failed. Try again."
+      }
+    },
+    "earned": "{count, plural, one {# new sticker} other {# new stickers}}:",
+    "hub": {
+      "album": "Sticker album",
+      "albumBody": "Earn stickers by playing; see the ones you have.",
+      "shop": "Sticker shop",
+      "shopBody": "Spend DPRA coins on mathematical stickers."
+    },
+    "items": {
+      "op-add": {
+        "name": "Addition",
+        "hint": "Use + in the Five-Year Plan."
+      },
+      "op-sub": {
+        "name": "Subtraction",
+        "hint": "Use − in the Five-Year Plan."
+      },
+      "op-mul": {
+        "name": "Multiplication",
+        "hint": "Use × in the Five-Year Plan."
+      },
+      "op-div": {
+        "name": "Division",
+        "hint": "Use ÷ in the Five-Year Plan."
+      },
+      "quota-met": {
+        "name": "Plan fulfilled",
+        "hint": "Meet a Five-Year Plan quota exactly."
+      },
+      "quota-all-ops": {
+        "name": "The four operations",
+        "hint": "Meet a quota using +, −, × and ÷."
+      },
+      "quota-six": {
+        "name": "Full employment",
+        "hint": "Meet a quota using all six numbers."
+      },
+      "interrogation-won": {
+        "name": "Confession",
+        "hint": "Find the number in The Interrogation."
+      },
+      "interrogation-fast": {
+        "name": "Binary search",
+        "hint": "Find the number in 12 turns or fewer."
+      },
+      "interrogation-one-shot": {
+        "name": "Q.E.D.",
+        "hint": "Find the number with your first accusation."
+      },
+      "newspeak-won": {
+        "name": "Ungood",
+        "hint": "Solve a Newspeak word."
+      },
+      "newspeak-quick": {
+        "name": "Doublethink",
+        "hint": "Solve Newspeak in two guesses or fewer."
+      },
+      "newspeak-polyglot": {
+        "name": "Polyglot",
+        "hint": "Solve the day's Newspeak in all three languages."
+      },
+      "streak-7": {
+        "name": "One week",
+        "hint": "Keep a 7-day streak."
+      },
+      "streak-30": {
+        "name": "One month",
+        "hint": "Keep a 30-day streak."
+      },
+      "streak-100": {
+        "name": "Centenary",
+        "hint": "Keep a 100-day streak."
+      },
+      "streak-365": {
+        "name": "Full orbit",
+        "hint": "Keep a 365-day streak."
+      },
+      "atzar-first": {
+        "name": "Probability",
+        "hint": "Roll on ATZAR for the first time."
+      },
+      "pi": {
+        "name": "Pi"
+      },
+      "prometo": {
+        "name": "I can promise and I promise"
+      },
+      "vap": {
+        "name": "Eigenvalue"
+      },
+      "vep": {
+        "name": "Eigenvector"
+      },
+      "r3": {
+        "name": "Three-dimensional space"
+      },
+      "euler": {
+        "name": "Euler's identity"
+      },
+      "infinity": {
+        "name": "Infinity"
+      },
+      "aleph": {
+        "name": "Aleph-null"
+      },
+      "epsilon": {
+        "name": "Let ε > 0"
+      },
+      "trivial": {
+        "name": "Trivial"
+      },
+      "nabla": {
+        "name": "Nabla"
+      },
+      "integral": {
+        "name": "Integral"
+      },
+      "phi": {
+        "name": "Golden ratio"
+      },
+      "sum": {
+        "name": "Summation"
+      },
+      "point-nine": {
+        "name": "0.999… = 1"
+      },
+      "exists-unique": {
+        "name": "There exists a unique"
+      }
+    }
   }
 }

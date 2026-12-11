@@ -8,7 +8,8 @@ export type CoinReason =
   | "event_grant"
   | "roll_purchase"
   | "game_reward"
-  | "streak_bonus";
+  | "streak_bonus"
+  | "sticker_purchase";
 
 export type Profile = {
   id: string;
@@ -138,6 +139,15 @@ export type BestRoll = {
   /** The number rolled, if the play reported one. */
   roll: number | null;
   played_at: string;
+};
+
+export type StickerRow = { id: string; price: number | null };
+
+export type CitizenSticker = {
+  user_id: string;
+  sticker: string;
+  source: "earned" | "shop";
+  acquired_at: string;
 };
 
 export type DailyGameResult = {
@@ -271,6 +281,18 @@ export type Database = {
         Update: Partial<ActivityDay>;
         Relationships: [];
       };
+      stickers: {
+        Row: StickerRow;
+        Insert: StickerRow;
+        Update: Partial<StickerRow>;
+        Relationships: [];
+      };
+      citizen_stickers: {
+        Row: CitizenSticker;
+        Insert: Omit<CitizenSticker, "acquired_at"> & { acquired_at?: string };
+        Update: Partial<CitizenSticker>;
+        Relationships: [];
+      };
       streak_milestones: {
         Row: StreakMilestone;
         Insert: StreakMilestone;
@@ -371,6 +393,14 @@ export type Database = {
       sticker_storage_usage: {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
+      };
+      award_stickers: {
+        Args: { target_user: string; sticker_ids: string[] };
+        Returns: string[];
+      };
+      buy_sticker: {
+        Args: { sticker_id: string };
+        Returns: number;
       };
       best_rolls: {
         Args: { period: "day" | "week" | "all"; max_rows?: number };

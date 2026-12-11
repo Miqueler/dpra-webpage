@@ -122,5 +122,175 @@
     "submit": "Informa de la xifra més propera",
     "won": "Quota complerta en {count, plural, one {# pas} other {# passos}}. El Pla s'ha complert.",
     "lost": "Xifra informada: {best}, a {off} de la quota. El Pla s'ha complert igualment."
+  },
+  "stickers": {
+    "groups": {
+      "quota": "Pla Quinquennal",
+      "interrogation": "L'Interrogatori",
+      "newspeak": "Neollengua",
+      "streak": "Ratxes",
+      "atzar": "ATZAR",
+      "shop": "De la botiga"
+    },
+    "album": {
+      "eyebrow": "Ministeri de l'Esbarjo",
+      "title": "Àlbum d'adhesius",
+      "intro": "Els adhesius es guanyen jugant o es compren a la botiga. De moment el Ministeri els guarda aquí, al teu expedient.",
+      "count": "{owned} de {total} adhesius",
+      "loggedOut": "Només els ciutadans tenen àlbum. Entra per començar el teu.",
+      "login": "Entra",
+      "locked": "Encara no és teu",
+      "inShop": "A la botiga · {price}¤",
+      "toShop": "Ves a la botiga",
+      "toAlbum": "El teu àlbum",
+      "back": "Tots els jocs"
+    },
+    "shop": {
+      "eyebrow": "Ministeri de l'Esbarjo",
+      "title": "Botiga d'adhesius",
+      "intro": "Adhesius matemàtics, emesos per l'Estat, a canvi de monedes DPRA. Cadascun es ven un sol cop a cada ciutadà.",
+      "balance": "El teu saldo: {coins}¤",
+      "buy": "Compra · {price}¤",
+      "owned": "Al teu àlbum",
+      "cannotAfford": "Falten monedes",
+      "confirm": "Vols comprar {name} per {price}¤?",
+      "bought": "{name} ja és al teu àlbum.",
+      "loggedOut": "Entra per comprar adhesius.",
+      "errors": {
+        "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
+        "already_owned": "Ja tens aquest adhesiu.",
+        "not_for_sale": "Aquest adhesiu no està a la venda.",
+        "failed": "La compra ha fallat. Torna-ho a provar."
+      }
+    },
+    "earned": "{count, plural, one {# adhesiu nou} other {# adhesius nous}}:",
+    "hub": {
+      "album": "Àlbum d'adhesius",
+      "albumBody": "Guanya adhesius jugant; mira els que tens.",
+      "shop": "Botiga d'adhesius",
+      "shopBody": "Gasta monedes DPRA en adhesius matemàtics."
+    },
+    "items": {
+      "op-add": {
+        "name": "Suma",
+        "hint": "Fes servir + al Pla Quinquennal."
+      },
+      "op-sub": {
+        "name": "Resta",
+        "hint": "Fes servir − al Pla Quinquennal."
+      },
+      "op-mul": {
+        "name": "Multiplicació",
+        "hint": "Fes servir × al Pla Quinquennal."
+      },
+      "op-div": {
+        "name": "Divisió",
+        "hint": "Fes servir ÷ al Pla Quinquennal."
+      },
+      "quota-met": {
+        "name": "Pla complert",
+        "hint": "Compleix exactament una quota del Pla Quinquennal."
+      },
+      "quota-all-ops": {
+        "name": "Les quatre operacions",
+        "hint": "Compleix una quota fent servir +, −, × i ÷."
+      },
+      "quota-six": {
+        "name": "Ple ocupació",
+        "hint": "Compleix una quota fent servir els sis nombres."
+      },
+      "interrogation-won": {
+        "name": "Confessió",
+        "hint": "Troba el nombre a L'Interrogatori."
+      },
+      "interrogation-fast": {
+        "name": "Cerca binària",
+        "hint": "Troba el nombre en 12 torns o menys."
+      },
+      "interrogation-one-shot": {
+        "name": "Q.E.D.",
+        "hint": "Troba el nombre amb la primera acusació."
+      },
+      "newspeak-won": {
+        "name": "Nobo",
+        "hint": "Resol una paraula de Neollengua."
+      },
+      "newspeak-quick": {
+        "name": "Doblepensar",
+        "hint": "Resol la Neollengua en dos intents o menys."
+      },
+      "newspeak-polyglot": {
+        "name": "Políglota",
+        "hint": "Resol la Neollengua del dia en les tres llengües."
+      },
+      "streak-7": {
+        "name": "Una setmana",
+        "hint": "Mantén una ratxa de 7 dies."
+      },
+      "streak-30": {
+        "name": "Un mes",
+        "hint": "Mantén una ratxa de 30 dies."
+      },
+      "streak-100": {
+        "name": "Centenari",
+        "hint": "Mantén una ratxa de 100 dies."
+      },
+      "streak-365": {
+        "name": "Òrbita completa",
+        "hint": "Mantén una ratxa de 365 dies."
+      },
+      "atzar-first": {
+        "name": "Probabilitat",
+        "hint": "Tira a l'ATZAR per primer cop."
+      },
+      "pi": {
+        "name": "Pi"
+      },
+      "prometo": {
+        "name": "Puc prometre i prometo"
+      },
+      "vap": {
+        "name": "Valor propi"
+      },
+      "vep": {
+        "name": "Vector propi"
+      },
+      "r3": {
+        "name": "Espai tridimensional"
+      },
+      "euler": {
+        "name": "Identitat d'Euler"
+      },
+      "infinity": {
+        "name": "Infinit"
+      },
+      "aleph": {
+        "name": "Àlef zero"
+      },
+      "epsilon": {
+        "name": "Sigui ε > 0"
+      },
+      "trivial": {
+        "name": "Trivial"
+      },
+      "nabla": {
+        "name": "Nabla"
+      },
+      "integral": {
+        "name": "Integral"
+      },
+      "phi": {
+        "name": "Nombre auri"
+      },
+      "sum": {
+        "name": "Sumatori"
+      },
+      "point-nine": {
+        "name": "0,999… = 1"
+      },
+      "exists-unique": {
+        "name": "Existeix un únic"
+      }
+    }
   }
 }

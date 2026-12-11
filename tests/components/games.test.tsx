@@ -118,6 +118,23 @@ describe("Newspeak board", () => {
     expect(router.replace).toHaveBeenCalledWith("/games/newspeak?lang=ca", { scroll: false });
   });
 
+  it("shows the stickers a move has earned", async () => {
+    const after = newspeak.play({ answer: "party" }, ["party"]);
+    fetchMock.mockImplementation(() => answer({ ...after, stickers: ["newspeak-quick", "newspeak-won"] }));
+    renderWithIntl(
+      <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party" }, [])} />,
+    );
+    await userEvent.keyboard("party{Enter}");
+
+    const notice = await screen.findByRole("status");
+    expect(notice).toHaveTextContent(g("stickers.items.newspeak-quick.name"));
+    expect(notice).toHaveTextContent(g("stickers.items.newspeak-won.name"));
+    expect(within(notice).getByRole("link", { name: g("stickers.album.toAlbum") })).toHaveAttribute(
+      "href",
+      "/games/stickers",
+    );
+  });
+
   it("cannot send fewer than four letters", async () => {
     renderWithIntl(
       <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party" }, [])} />,

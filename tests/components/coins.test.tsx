@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GrantCoinsForm } from "@/components/admin/GrantCoinsForm";
 import { RankForm } from "@/components/admin/RankForm";
 import { BuyRollButton } from "@/components/atzar/BuyRollButton";
+import { BuyStickerButton } from "@/components/cosmetics/BuyStickerButton";
 import { DailyBonusButton } from "@/components/profile/DailyBonusButton";
 import { InviteForm } from "@/components/profile/InviteForm";
 import { useRouter } from "@/i18n/navigation";
@@ -226,5 +227,49 @@ describe("RankForm", () => {
 
     expect(await screen.findByText("Only the Commissariat may assign ranks.")).toBeVisible();
     expect(router.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("BuyStickerButton", () => {
+  const shop = (key: string, values?: Record<string, string | number>) => {
+    let message = text("en", `games.stickers.shop.${key}`);
+    for (const [name, value] of Object.entries(values ?? {})) message = message.replace(`{${name}}`, String(value));
+    return message;
+  };
+  const props = { sticker: "pi", name: "Pi", price: 80, owned: false, affordable: true };
+
+  it("buys the sticker once confirmed, and refreshes the balance", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderWithIntl(<BuyStickerButton {...props} />);
+    await userEvent.click(screen.getByRole("button", { name: shop("buy", { price: 80 }) }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(shop("bought", { name: "Pi" }));
+    expect(supabase.rpc).toHaveBeenCalledWith("buy_sticker", { sticker_id: "pi" });
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing if the citizen thinks better of it", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderWithIntl(<BuyStickerButton {...props} />);
+    await userEvent.click(screen.getByRole("button", { name: shop("buy", { price: 80 }) }));
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it("explains a refused purchase", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    supabase.rpc.mockResolvedValue({ error: { message: "insufficient_coins" } });
+    renderWithIntl(<BuyStickerButton {...props} />);
+    await userEvent.click(screen.getByRole("button", { name: shop("buy", { price: 80 }) }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(shop("errors.insufficient_coins"));
+    expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it("cannot be pressed without the coins, and is not offered for a sticker already owned", () => {
+    const { unmount } = renderWithIntl(<BuyStickerButton {...props} affordable={false} />);
+    expect(screen.getByRole("button")).toBeDisabled();
+    unmount();
+    renderWithIntl(<BuyStickerButton {...props} owned />);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText(shop("owned"))).toBeVisible();
   });
 });
