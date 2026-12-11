@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { clsx } from "clsx";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
-import { ALPHABETS } from "@/lib/games/letters";
+import { ALPHABETS, KEYBOARDS } from "@/lib/games/letters";
 import { MAX_LETTERS, MIN_LETTERS, type Mark, type NewspeakView } from "@/lib/games/newspeak";
 import type { GameHandle } from "./useGame";
 
@@ -33,16 +33,15 @@ function Cell({ letter, mark, empty }: { letter?: string; mark?: Mark; empty?: b
   );
 }
 
-/** Rows of keys: the alphabet in three rows, Enter and Backspace on the last. */
-function keyRows(locale: Locale) {
-  const letters = [...ALPHABETS[locale]];
-  const size = Math.ceil(letters.length / 3);
-  return [letters.slice(0, size), letters.slice(size, size * 2), letters.slice(size * 2)];
-}
-
-export function NewspeakBoard({ game }: { game: GameHandle<NewspeakView> }) {
+export function NewspeakBoard({
+  game,
+  language,
+}: {
+  game: GameHandle<NewspeakView>;
+  /** The language the word is in, which sets the keyboard. */
+  language: Locale;
+}) {
   const t = useTranslations("games.newspeak");
-  const locale = useLocale() as Locale;
   const [typed, setTyped] = useState("");
   const { state, pending, send, clearError } = game;
   const view = state?.view;
@@ -57,11 +56,11 @@ export function NewspeakBoard({ game }: { game: GameHandle<NewspeakView> }) {
         if (await send(typed)) setTyped("");
       } else if (key === "back") {
         setTyped((word) => word.slice(0, -1));
-      } else if (ALPHABETS[locale].includes(key)) {
+      } else if (ALPHABETS[language].includes(key)) {
         setTyped((word) => (word.length < MAX_LETTERS ? word + key : word));
       }
     },
-    [playing, pending, typed, send, clearError, locale],
+    [playing, pending, typed, send, clearError, language],
   );
 
   useEffect(() => {
@@ -71,14 +70,14 @@ export function NewspeakBoard({ game }: { game: GameHandle<NewspeakView> }) {
       if (target?.closest("input, textarea, select")) return;
       const key =
         event.key === "Enter" ? "enter" : event.key === "Backspace" ? "back" : event.key.toLowerCase();
-      if (key === "enter" || key === "back" || ALPHABETS[locale].includes(key)) {
+      if (key === "enter" || key === "back" || ALPHABETS[language].includes(key)) {
         event.preventDefault();
         press(key);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press, locale]);
+  }, [press, language]);
 
   if (!view) return null;
 
@@ -119,7 +118,7 @@ export function NewspeakBoard({ game }: { game: GameHandle<NewspeakView> }) {
 
       {playing && (
         <div className="flex w-full max-w-lg flex-col gap-1.5">
-          {keyRows(locale).map((row, r) => (
+          {KEYBOARDS[language].map((row, r) => (
             <div key={r} className="flex justify-center gap-1">
               {r === 2 && (
                 <button
@@ -131,7 +130,7 @@ export function NewspeakBoard({ game }: { game: GameHandle<NewspeakView> }) {
                   {t("enter")}
                 </button>
               )}
-              {row.map((letter) => {
+              {[...row].map((letter) => {
                 const mark = keyMarks.get(letter);
                 return (
                   <button

@@ -99,16 +99,19 @@ async function daily(slug: GameSlug, requested: Locale, body: Body) {
   const day = gameDay();
   const source: PuzzleSource = { kind: "daily", day };
   const admin = createAdminClient();
-  const { data: row, error: readError } = await admin
+  // Newspeak has a game a day in each language, with its own word and
+  // results; the other games have one a day, whatever the language.
+  const byLanguage = slug === "newspeak";
+  let read = admin
     .from("game_sessions")
     .select("*")
     .eq("user_id", auth.user.id)
     .eq("game", slug)
-    .eq("day", day)
-    .maybeSingle();
+    .eq("day", day);
+  if (byLanguage) read = read.eq("locale", requested);
+  const { data: row, error: readError } = await read.maybeSingle();
   if (readError) return fail("failed", 500);
 
-  // Newspeak's word depends on the language: the day's first move fixes it.
   const locale = row?.locale ?? requested;
   const moves = row?.moves ?? [];
 
@@ -143,6 +146,7 @@ async function daily(slug: GameSlug, requested: Locale, body: Body) {
       .eq("user_id", auth.user.id)
       .eq("game", slug)
       .eq("day", day)
+      .eq("locale", row.locale)
       .eq("move_count", row.move_count)
       .select("move_count");
     if (error) return fail("failed", 500);

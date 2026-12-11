@@ -64,7 +64,8 @@
     "backspace": "Borrar letra",
     "won": "Resuelto en {count, plural, one {# intento} other {# intentos}}. La palabra era",
     "lost": "Sin intentos. La palabra era",
-    "lockedLanguage": "La palabra de hoy está en {language}: es el idioma en que la empezaste."
+    "language": "Palabra en",
+    "results": "Resultados del n.º {number} en {language}"
   },
   "interrogation": {
     "name": "El Interrogatorio",

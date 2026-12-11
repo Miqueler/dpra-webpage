@@ -86,6 +86,38 @@ describe("Newspeak board", () => {
     expect(await screen.findByRole("row", { name: "pact" })).toBeVisible();
   });
 
+  it("lays the keyboard out as QWERTY, with the language's own letters", async () => {
+    renderWithIntl(
+      <GameScreen
+        slug="newspeak"
+        title="Newspeak"
+        number={1}
+        daily={newspeak.play({ answer: "party" }, [])}
+        language="es"
+      />,
+    );
+    const letters = screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label"))
+      .filter((label): label is string => !!label && /^\p{L}$/u.test(label));
+    expect(letters.join("")).toBe("QWERTYUIOPASDFGHJKLÑZXCVBNM");
+  });
+
+  it("changes language by reloading the page in it, keeping the tab", async () => {
+    renderWithIntl(
+      <GameScreen
+        slug="newspeak"
+        title="Newspeak"
+        number={1}
+        daily={newspeak.play({ answer: "party" }, [])}
+        language="en"
+      />,
+    );
+    expect(screen.getByRole("radio", { name: text("en", "common.language.en") })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: text("en", "common.language.ca") }));
+    expect(router.replace).toHaveBeenCalledWith("/games/newspeak?lang=ca", { scroll: false });
+  });
+
   it("cannot send fewer than four letters", async () => {
     renderWithIntl(
       <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party" }, [])} />,

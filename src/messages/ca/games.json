@@ -64,7 +64,8 @@
     "backspace": "Esborra la lletra",
     "won": "Resolt en {count, plural, one {# intent} other {# intents}}. La paraula era",
     "lost": "Sense intents. La paraula era",
-    "lockedLanguage": "La paraula d'avui és en {language}: és la llengua en què la vas començar."
+    "language": "Paraula en",
+    "results": "Resultats del núm. {number} en {language}"
   },
   "interrogation": {
     "name": "L'Interrogatori",

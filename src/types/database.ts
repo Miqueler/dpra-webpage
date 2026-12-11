@@ -346,7 +346,7 @@ export type Database = {
         Returns: StickerStorageUsage[];
       };
       daily_game_results: {
-        Args: { game_slug: string; game_day: string };
+        Args: { game_slug: string; game_day: string; game_locale?: string | null };
         Returns: DailyGameResult[];
       };
       accept_privacy_policy: {

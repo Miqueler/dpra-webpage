@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import { routing, type Locale } from "@/i18n/routing";
 import type { InterrogationView } from "@/lib/games/interrogation";
 import type { NewspeakView } from "@/lib/games/newspeak";
 import type { QuotaView } from "@/lib/games/quota";
@@ -14,7 +15,10 @@ import { QuotaBoard, quotaShare } from "./QuotaBoard";
 import { useGame, type GameHandle, type GameState, type Mode } from "./useGame";
 
  
-const BOARDS: Record<GameSlug, (props: { game: GameHandle<any> }) => React.ReactNode> = {
+const BOARDS: Record<
+  GameSlug,
+  (props: { game: GameHandle<any>; language: Locale }) => React.ReactNode
+> = {
   newspeak: NewspeakBoard,
   interrogation: InterrogationBoard,
   quota: QuotaBoard,
@@ -47,11 +51,45 @@ function ShareButton({ text }: { text: string }) {
   );
 }
 
+/** Newspeak's languages: each has its own word of the day and its own results. */
+function LanguagePicker({ value, onChange }: { value: Locale; onChange: (language: Locale) => void }) {
+  const t = useTranslations("games.newspeak");
+  const tLanguages = useTranslations("common.language");
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <span id="newspeak-language" className="text-xs uppercase tracking-widest text-party-cream/50">
+        {t("language")}
+      </span>
+      <div className="flex border border-party-cream/20" role="radiogroup" aria-labelledby="newspeak-language">
+        {routing.locales.map((language) => (
+          <button
+            key={language}
+            type="button"
+            role="radio"
+            aria-checked={value === language}
+            onClick={() => value !== language && onChange(language)}
+            className={clsx(
+              "font-display px-3 py-1.5 text-xs uppercase tracking-widest",
+              value === language
+                ? "bg-atzar-gold text-party-black"
+                : "text-party-cream/70 hover:text-party-cream",
+            )}
+          >
+            {tLanguages(language)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function GameScreen({
   slug,
   title,
   number,
   daily,
+  language,
+  initialMode,
 }: {
   slug: GameSlug;
   /** The game's name, for the shared result. */
@@ -60,12 +98,18 @@ export function GameScreen({
   number: number;
   /** Today's game, or null for a visitor who has not logged in. */
   daily: GameState<unknown> | null;
+  /** Newspeak: the language played in, which the player can change. */
+  language?: Locale;
+  /** The tab to open on, when it was open before the language changed. */
+  initialMode?: Mode;
 }) {
   const t = useTranslations("games.screen");
   const tErrors = useTranslations("games.errors");
-  const [mode, setMode] = useState<Mode>(daily ? "daily" : "practice");
-  const dailyGame = useGame(slug, "daily", daily);
-  const practiceGame = useGame(slug, "practice", null);
+  const locale = useLocale() as Locale;
+  const router = useRouter();
+  const [mode, setMode] = useState<Mode>(initialMode ?? (daily ? "daily" : "practice"));
+  const dailyGame = useGame(slug, "daily", daily, language);
+  const practiceGame = useGame(slug, "practice", null, language);
   const game = mode === "daily" ? dailyGame : practiceGame;
   const Board = BOARDS[slug];
 
@@ -91,8 +135,16 @@ export function GameScreen({
       ].join("\n")
     : "";
 
+  // A new language reloads the page: its game and its results.
+  function chooseLanguage(next: Locale) {
+    const query = new URLSearchParams({ lang: next });
+    if (mode === "practice") query.set("mode", "practice");
+    router.replace(`/games/${slug}?${query}`, { scroll: false });
+  }
+
   return (
     <div className="flex flex-col gap-6">
+      {language && <LanguagePicker value={language} onChange={chooseLanguage} />}
       <div className="flex border border-party-cream/20" role="tablist">
         {(["daily", "practice"] as const).map((m) => (
           <button
@@ -126,7 +178,7 @@ export function GameScreen({
           {mode === "practice" && (
             <p className="text-xs text-party-cream/50">{t("practiceHint")}</p>
           )}
-          {game.state ? <Board game={game} /> : <p className="text-sm text-party-cream/50">{t("loading")}</p>}
+          {game.state ? <Board game={game} language={language ?? locale} /> : <p className="text-sm text-party-cream/50">{t("loading")}</p>}
           {game.error && (
             <p role="alert" className="text-center text-sm text-party-red">
               {tErrors.has(game.error) ? tErrors(game.error) : tErrors("failed")}

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
 import { createClient } from "@/lib/supabase/server";
 import { computeStreak } from "@/lib/atzar/streak";
 import { gameDay, puzzleNumber } from "@/lib/games/day";
@@ -16,10 +16,13 @@ const STREAK_DAYS = 400;
 
 export default async function GamePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ lang?: string | string[]; mode?: string | string[] }>;
 }) {
   const { locale, slug } = await params;
+  const query = await searchParams;
   if (!isGameSlug(slug)) notFound();
   setRequestLocale(locale);
 
@@ -32,31 +35,41 @@ export default async function GamePage({
   const day = gameDay();
   const number = puzzleNumber(day);
   let daily = null;
-  let gameLocale: Locale = locale as Locale;
+  // Newspeak is played in any language, each with its own word and results;
+  // it starts in the page's.
+  const newspeak = slug === "newspeak";
+  const gameLocale: Locale =
+    (newspeak && routing.locales.find((l) => l === query.lang)) || (locale as Locale);
   let results: { username: string; status: "won" | "lost"; score: number | null }[] = [];
   let streak = 0;
 
   if (auth.user) {
+    let today = supabase
+      .from("game_sessions")
+      .select("*")
+      .eq("user_id", auth.user.id)
+      .eq("game", slug)
+      .eq("day", day);
+    let won = supabase
+      .from("game_sessions")
+      .select("day")
+      .eq("user_id", auth.user.id)
+      .eq("game", slug)
+      .eq("status", "won");
+    if (newspeak) {
+      today = today.eq("locale", gameLocale);
+      won = won.eq("locale", gameLocale);
+    }
     const [{ data: row }, { data: resultRows }, { data: wins }] = await Promise.all([
-      supabase
-        .from("game_sessions")
-        .select("*")
-        .eq("user_id", auth.user.id)
-        .eq("game", slug)
-        .eq("day", day)
-        .maybeSingle(),
-      supabase.rpc("daily_game_results", { game_slug: slug, game_day: day }),
-      supabase
-        .from("game_sessions")
-        .select("day")
-        .eq("user_id", auth.user.id)
-        .eq("game", slug)
-        .eq("status", "won")
-        .order("day", { ascending: false })
-        .limit(STREAK_DAYS),
+      today.maybeSingle(),
+      supabase.rpc("daily_game_results", {
+        game_slug: slug,
+        game_day: day,
+        game_locale: newspeak ? gameLocale : null,
+      }),
+      won.order("day", { ascending: false }).limit(STREAK_DAYS),
     ]);
-    gameLocale = row?.locale ?? gameLocale;
-    daily = replay(slug, { kind: "daily", day }, gameLocale, row?.moves ?? []);
+    daily = replay(slug, { kind: "daily", day }, row?.locale ?? gameLocale, row?.moves ?? []);
     results = resultRows ?? [];
     streak = computeStreak((wins ?? []).map((w) => w.day), day);
   }
@@ -92,21 +105,25 @@ export default async function GamePage({
         </ul>
       </details>
 
-      {slug === "newspeak" && gameLocale !== locale && (
-        <p className="mb-4 text-xs text-atzar-gold">
-          {tg("newspeak.lockedLanguage", { language: tLanguages(gameLocale) })}
-        </p>
-      )}
-
       <PosterCard className="mb-10">
-        <GameScreen slug={slug} title={t("name")} number={number} daily={daily} />
+        <GameScreen
+          key={gameLocale}
+          slug={slug}
+          title={t("name")}
+          number={number}
+          daily={daily}
+          language={newspeak ? gameLocale : undefined}
+          initialMode={query.mode === "practice" ? "practice" : undefined}
+        />
       </PosterCard>
 
       {auth.user && (
         <section>
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-xl uppercase tracking-wide text-party-cream">
-              {tg("screen.results", { number })}
+              {newspeak
+                ? tg("newspeak.results", { number, language: tLanguages(gameLocale) })
+                : tg("screen.results", { number })}
             </h3>
             {streak > 0 && (
               <p className="text-xs uppercase tracking-widest text-atzar-gold">
