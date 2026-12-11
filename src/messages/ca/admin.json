@@ -1,7 +1,7 @@
 {
   "eyebrow": "Accés restringit",
   "title": "Comissariat",
-  "description": "Registre complet dels ciutadans de la República. Des d'aquí el Comissariat pot consultar l'expedient de cada ciutadà, assignar rangs i concedir monedes ATZAR com a recompensa per mèrits o lleialtat demostrada.",
+  "description": "Registre complet dels ciutadans de la República. Des d'aquí el Comissariat pot consultar l'expedient de cada ciutadà, assignar rangs i concedir monedes DPRA com a recompensa per mèrits o lleialtat demostrada.",
   "stats": {
     "citizens": "Ciutadans",
     "admins": "Comissaris",
@@ -134,6 +134,8 @@
     "invite_bonus": "Bo d'invitació",
     "admin_grant": "Assignació estàndard",
     "event_grant": "Assignació d'esdeveniment especial",
-    "roll_purchase": "Compra de tirada"
+    "roll_purchase": "Compra de tirada",
+    "game_reward": "Recompensa de joc diari",
+    "streak_bonus": "Premi de ratxa"
   }
 }

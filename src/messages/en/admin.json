@@ -1,7 +1,7 @@
 {
   "eyebrow": "Restricted access",
   "title": "Commissariat",
-  "description": "Full register of the Republic's citizens. From here the Commissariat may inspect each citizen's file, assign ranks, and grant ATZAR coins as reward for merit or demonstrated loyalty.",
+  "description": "Full register of the Republic's citizens. From here the Commissariat may inspect each citizen's file, assign ranks, and grant DPRA coins as reward for merit or demonstrated loyalty.",
   "stats": {
     "citizens": "Citizens",
     "admins": "Commissars",
@@ -134,6 +134,8 @@
     "invite_bonus": "Invite bonus",
     "admin_grant": "Standard grant",
     "event_grant": "Special event grant",
-    "roll_purchase": "Roll purchase"
+    "roll_purchase": "Roll purchase",
+    "game_reward": "Daily game reward",
+    "streak_bonus": "Streak bonus"
   }
 }

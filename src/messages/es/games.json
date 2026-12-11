@@ -7,7 +7,8 @@
     "notPlayed": "Sin jugar hoy",
     "inProgress": "En curso",
     "won": "Resuelto",
-    "done": "Terminado"
+    "done": "Terminado",
+    "rewards": "Terminar un acertijo diario paga monedas DPRA: 15¤ por resolverlo, 5¤ por intentarlo. Cada juego paga una vez al día, y cada día que juegas mantiene tu racha."
   },
   "screen": {
     "daily": "Hoy · n.º {number}",

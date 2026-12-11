@@ -7,7 +7,8 @@
     "notPlayed": "Not played today",
     "inProgress": "In progress",
     "won": "Solved",
-    "done": "Finished"
+    "done": "Finished",
+    "rewards": "Finishing a daily puzzle pays DPRA coins: 15¤ for solving it, 5¤ for trying. Each game pays once a day, and every day you play keeps your streak going."
   },
   "screen": {
     "daily": "Today · #{number}",

@@ -6,7 +6,9 @@ export type CoinReason =
   | "invite_bonus"
   | "admin_grant"
   | "event_grant"
-  | "roll_purchase";
+  | "roll_purchase"
+  | "game_reward"
+  | "streak_bonus";
 
 export type Profile = {
   id: string;
@@ -124,6 +126,10 @@ export type GameSession = {
   started_at: string;
   finished_at: string | null;
 };
+
+export type ActivityDay = { user_id: string; day: string };
+
+export type StreakMilestone = { days: number; coins: number };
 
 export type DailyGameResult = {
   username: string;
@@ -248,6 +254,18 @@ export type Database = {
         Row: GameSession;
         Insert: Partial<GameSession> & Pick<GameSession, "user_id" | "game" | "day" | "locale">;
         Update: Partial<GameSession>;
+        Relationships: [];
+      };
+      activity_days: {
+        Row: ActivityDay;
+        Insert: ActivityDay;
+        Update: Partial<ActivityDay>;
+        Relationships: [];
+      };
+      streak_milestones: {
+        Row: StreakMilestone;
+        Insert: StreakMilestone;
+        Update: Partial<StreakMilestone>;
         Relationships: [];
       };
     };
