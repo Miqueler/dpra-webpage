@@ -148,5 +148,11 @@
     "empty": "Cap adhesiu.",
     "remove": "Treu {name}",
     "confirm": "Vols treure {name} de l'àlbum d'aquest ciutadà? Les monedes no es retornen."
+  },
+  "supabaseUsage": {
+    "title": "Ús de Supabase",
+    "database": "Base de dades",
+    "databaseQuota": "{percent}% dels {quota} de base de dades del pla gratuït de Supabase.",
+    "databaseUnavailable": "No s'ha pogut llegir la mida de la base de dades."
   }
 }

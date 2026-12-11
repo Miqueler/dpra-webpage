@@ -1987,3 +1987,14 @@ describe("sticker likes", () => {
     expect(await db.admin("select * from sticker_likes where spot_id = $1", [id])).toEqual([]);
   });
 });
+
+describe("database_usage", () => {
+  it("tells admins how big the database is, and nobody else", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    const [{ bytes }] = await db.as<{ bytes: string | number }>(admin.id, "select database_usage() as bytes");
+    expect(Number(bytes)).toBeGreaterThan(0);
+    await expect(db.as(me.id, "select database_usage()")).rejects.toThrow(/Only the Commissariat/);
+    await expect(db.as(null, "select database_usage()")).rejects.toThrow();
+  });
+});

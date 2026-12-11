@@ -427,6 +427,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
       };
+      database_usage: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
       toggle_sticker_like: {
         Args: { spot: string };
         Returns: { liked: boolean; likes: number }[];

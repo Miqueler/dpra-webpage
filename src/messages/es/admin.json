@@ -148,5 +148,11 @@
     "empty": "Sin pegatinas.",
     "remove": "Quitar {name}",
     "confirm": "¿Quitar {name} del álbum de este ciudadano? Las monedas no se devuelven."
+  },
+  "supabaseUsage": {
+    "title": "Uso de Supabase",
+    "database": "Base de datos",
+    "databaseQuota": "{percent}% de los {quota} de base de datos del plan gratuito de Supabase.",
+    "databaseUnavailable": "No se ha podido leer el tamaño de la base de datos."
   }
 }
