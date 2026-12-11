@@ -168,7 +168,9 @@
       "album": "Álbum de pegatinas",
       "albumBody": "Gana pegatinas jugando; mira las que tienes.",
       "shop": "Tienda de pegatinas",
-      "shopBody": "Gasta monedas DPRA en pegatinas matemáticas."
+      "shopBody": "Gasta monedas DPRA en pegatinas matemáticas.",
+      "crates": "Cajas de suministros",
+      "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio."
     },
     "items": {
       "op-add": {
@@ -291,6 +293,69 @@
       "exists-unique": {
         "name": "Existe un único"
       }
+    }
+  },
+  "lootbox": {
+    "eyebrow": "Ministerio de Abastos",
+    "title": "Cajas de suministros",
+    "intro": "Cada caja contiene un sombrero, repartido al azar por el Ministerio. Los sombreros no se encuentran en ningún otro sitio. Un sombrero que ya tienes se devuelve al Estado, que te lo paga según su rareza.",
+    "balance": "Tu saldo: {coins}¤",
+    "open": "Abrir una caja · {price}¤",
+    "opening": "Abriendo…",
+    "another": "Abrir otra · {price}¤",
+    "cannotAfford": "Faltan monedas",
+    "loggedOut": "Solo los ciudadanos reciben cajas.",
+    "login": "Entrar",
+    "new": "¡Sombrero nuevo!",
+    "duplicate": "Repetido: el Estado te paga {coins}¤",
+    "wear": "Ponérmelo",
+    "wearing": "Lo llevas puesto",
+    "odds": "Probabilidades",
+    "rarity": "Rareza",
+    "chance": "Probabilidad",
+    "refund": "Repetido paga",
+    "collection": "Sombreros",
+    "collected": "{owned} de {total} sombreros",
+    "copies": "×{count}",
+    "unknown": "Aún no encontrado",
+    "toProfile": "Elige tu sombrero en tu expediente",
+    "errors": {
+      "insufficient_coins": "No tienes suficientes monedas DPRA, ciudadano.",
+      "failed": "No se ha podido abrir la caja. Vuelve a intentarlo."
+    },
+    "credits": "Dibujos de sombreros de Delapouite y Lorc, de game-icons.net, bajo CC BY 3.0; recoloreados."
+  },
+  "hats": {
+    "names": {
+      "billed-cap": "Gorra",
+      "winter-hat": "Gorro de lana",
+      "party-hat": "Gorro de fiesta",
+      "propeller-beanie": "Gorro de hélice",
+      "chef-toque": "Gorro de chef",
+      "graduate-cap": "Birrete",
+      "skimmer-hat": "Canotier",
+      "mining-helmet": "Casco de minero",
+      "ushanka": "Ushanka",
+      "phrygian-cap": "Gorro frigio",
+      "fedora": "Fedora",
+      "western-hat": "Sombrero vaquero",
+      "sombrero": "Sombrero mexicano",
+      "pirate-hat": "Sombrero pirata",
+      "santa-hat": "Gorro de Papá Noel",
+      "top-hat": "Chistera",
+      "magic-hat": "Sombrero de mago",
+      "pointy-hat": "Sombrero de hechicero",
+      "viking-helmet": "Casco vikingo",
+      "jester-hat": "Gorro de bufón",
+      "imperial-crown": "Corona imperial",
+      "laurel-crown": "Corona de laurel",
+      "astronaut-helmet": "Casco de cosmonauta"
+    },
+    "rarities": {
+      "common": "Común",
+      "rare": "Raro",
+      "epic": "Épico",
+      "legendary": "Legendario"
     }
   }
 }

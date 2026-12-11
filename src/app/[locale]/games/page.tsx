@@ -8,6 +8,15 @@ import { SectionHeading } from "@/components/ui/PosterCard";
 import { AtzarMark } from "@/components/atzar/AtzarMark";
 import { stickerById } from "@/lib/cosmetics/catalog";
 import { StickerArt } from "@/components/cosmetics/StickerArt";
+import Image from "next/image";
+import { hatImage } from "@/lib/cosmetics/hats";
+
+/** The cards for the cosmetics pages, after the games. */
+const HUB = {
+  stickers: { title: "stickers.hub.album", body: "stickers.hub.albumBody" },
+  shop: { title: "stickers.hub.shop", body: "stickers.hub.shopBody" },
+  lootbox: { title: "stickers.hub.crates", body: "stickers.hub.cratesBody" },
+} as const;
 import { outcomeLabel } from "@/components/games/outcome";
 
 export default async function GamesPage({
@@ -95,25 +104,26 @@ export default async function GamesPage({
             </li>
           );
         })}
-        {(["stickers", "shop"] as const).map((page) => (
+        {(["stickers", "shop", "lootbox"] as const).map((page) => (
           <li key={page}>
             <Link
               href={`/games/${page}`}
               className={`${card} border-atzar-gold/30 hover:border-atzar-gold`}
             >
               <span className="flex items-center gap-3">
-                <StickerArt
-                  art={(page === "shop" ? stickerById("pi") : stickerById("op-add"))!.art}
-                 
-                  className="h-10 w-10"
-                />
+                {page === "lootbox" ? (
+                  <Image src={hatImage("ushanka")} alt="" width={40} height={40} unoptimized className="h-10 w-10" />
+                ) : (
+                  <StickerArt
+                    art={(page === "shop" ? stickerById("pi") : stickerById("op-add"))!.art}
+                    className="h-10 w-10"
+                  />
+                )}
                 <span className="font-display text-2xl uppercase tracking-wide text-atzar-gold-bright">
-                  {t(page === "shop" ? "stickers.hub.shop" : "stickers.hub.album")}
+                  {t(HUB[page].title)}
                 </span>
               </span>
-              <span className="flex-1 text-sm text-party-cream/70">
-                {t(page === "shop" ? "stickers.hub.shopBody" : "stickers.hub.albumBody")}
-              </span>
+              <span className="flex-1 text-sm text-party-cream/70">{t(HUB[page].body)}</span>
             </Link>
           </li>
         ))}

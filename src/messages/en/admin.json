@@ -137,6 +137,8 @@
     "roll_purchase": "Roll purchase",
     "game_reward": "Daily game reward",
     "streak_bonus": "Streak bonus",
-    "sticker_purchase": "Sticker purchase"
+    "sticker_purchase": "Sticker purchase",
+    "lootbox_purchase": "Lootbox purchase",
+    "hat_duplicate": "Duplicate hat"
   }
 }

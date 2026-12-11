@@ -168,7 +168,9 @@
       "album": "Àlbum d'adhesius",
       "albumBody": "Guanya adhesius jugant; mira els que tens.",
       "shop": "Botiga d'adhesius",
-      "shopBody": "Gasta monedes DPRA en adhesius matemàtics."
+      "shopBody": "Gasta monedes DPRA en adhesius matemàtics.",
+      "crates": "Caixes de subministraments",
+      "cratesBody": "100¤ la caixa, amb un barret a l'atzar a dins. Els barrets no es troben enlloc més."
     },
     "items": {
       "op-add": {
@@ -291,6 +293,69 @@
       "exists-unique": {
         "name": "Existeix un únic"
       }
+    }
+  },
+  "lootbox": {
+    "eyebrow": "Ministeri de Proveïments",
+    "title": "Caixes de subministraments",
+    "intro": "Cada caixa conté un barret, repartit a l'atzar pel Ministeri. Els barrets no es troben enlloc més. Un barret que ja tens es retorna a l'Estat, que te'l paga segons la seva raresa.",
+    "balance": "El teu saldo: {coins}¤",
+    "open": "Obre una caixa · {price}¤",
+    "opening": "Obrint…",
+    "another": "Obre'n una altra · {price}¤",
+    "cannotAfford": "Falten monedes",
+    "loggedOut": "Només els ciutadans reben caixes.",
+    "login": "Entra",
+    "new": "Barret nou!",
+    "duplicate": "Repetit: l'Estat et paga {coins}¤",
+    "wear": "Posa-me'l",
+    "wearing": "El portes posat",
+    "odds": "Probabilitats",
+    "rarity": "Raresa",
+    "chance": "Probabilitat",
+    "refund": "Repetit paga",
+    "collection": "Barrets",
+    "collected": "{owned} de {total} barrets",
+    "copies": "×{count}",
+    "unknown": "Encara no trobat",
+    "toProfile": "Tria el teu barret al teu expedient",
+    "errors": {
+      "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
+      "failed": "No s'ha pogut obrir la caixa. Torna-ho a provar."
+    },
+    "credits": "Dibuixos de barrets de Delapouite i Lorc, de game-icons.net, sota CC BY 3.0; acolorits de nou."
+  },
+  "hats": {
+    "names": {
+      "billed-cap": "Gorra",
+      "winter-hat": "Gorro de llana",
+      "party-hat": "Barret de festa",
+      "propeller-beanie": "Gorro d'hèlix",
+      "chef-toque": "Barret de xef",
+      "graduate-cap": "Birret",
+      "skimmer-hat": "Canotier",
+      "mining-helmet": "Casc de miner",
+      "ushanka": "Ushanka",
+      "phrygian-cap": "Barret frigi",
+      "fedora": "Fedora",
+      "western-hat": "Barret de cowboy",
+      "sombrero": "Sombrero mexicà",
+      "pirate-hat": "Barret pirata",
+      "santa-hat": "Barret de Pare Noel",
+      "top-hat": "Barret de copa",
+      "magic-hat": "Barret de mag",
+      "pointy-hat": "Barret de bruixot",
+      "viking-helmet": "Casc víking",
+      "jester-hat": "Barret de bufó",
+      "imperial-crown": "Corona imperial",
+      "laurel-crown": "Corona de llorer",
+      "astronaut-helmet": "Casc de cosmonauta"
+    },
+    "rarities": {
+      "common": "Comú",
+      "rare": "Rar",
+      "epic": "Èpic",
+      "legendary": "Llegendari"
     }
   }
 }

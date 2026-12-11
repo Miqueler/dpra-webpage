@@ -168,7 +168,9 @@
       "album": "Sticker album",
       "albumBody": "Earn stickers by playing; see the ones you have.",
       "shop": "Sticker shop",
-      "shopBody": "Spend DPRA coins on mathematical stickers."
+      "shopBody": "Spend DPRA coins on mathematical stickers.",
+      "crates": "Supply crates",
+      "cratesBody": "100¤ a crate, one random hat inside. Hats are found nowhere else."
     },
     "items": {
       "op-add": {
@@ -291,6 +293,69 @@
       "exists-unique": {
         "name": "There exists a unique"
       }
+    }
+  },
+  "lootbox": {
+    "eyebrow": "Ministry of Supply",
+    "title": "Supply crates",
+    "intro": "Every crate holds one hat, issued at random by the Ministry. Hats are found nowhere else. A hat you already have is returned to the State, which pays you for it according to its rarity.",
+    "balance": "Your balance: {coins}¤",
+    "open": "Open a crate · {price}¤",
+    "opening": "Opening…",
+    "another": "Open another · {price}¤",
+    "cannotAfford": "Not enough coins",
+    "loggedOut": "Only citizens receive crates.",
+    "login": "Log in",
+    "new": "New hat!",
+    "duplicate": "Duplicate: the State pays you {coins}¤",
+    "wear": "Wear it",
+    "wearing": "You are wearing it",
+    "odds": "Odds",
+    "rarity": "Rarity",
+    "chance": "Chance",
+    "refund": "Duplicate pays",
+    "collection": "Hats",
+    "collected": "{owned} of {total} hats",
+    "copies": "×{count}",
+    "unknown": "Not found yet",
+    "toProfile": "Choose your hat in your file",
+    "errors": {
+      "insufficient_coins": "Not enough DPRA coins, citizen.",
+      "failed": "The crate could not be opened. Try again."
+    },
+    "credits": "Hat drawings by Delapouite and Lorc, from game-icons.net, under CC BY 3.0; recoloured."
+  },
+  "hats": {
+    "names": {
+      "billed-cap": "Cap",
+      "winter-hat": "Beanie",
+      "party-hat": "Party hat",
+      "propeller-beanie": "Propeller beanie",
+      "chef-toque": "Chef's toque",
+      "graduate-cap": "Mortarboard",
+      "skimmer-hat": "Boater",
+      "mining-helmet": "Miner's helmet",
+      "ushanka": "Ushanka",
+      "phrygian-cap": "Phrygian cap",
+      "fedora": "Fedora",
+      "western-hat": "Cowboy hat",
+      "sombrero": "Sombrero",
+      "pirate-hat": "Pirate hat",
+      "santa-hat": "Santa hat",
+      "top-hat": "Top hat",
+      "magic-hat": "Magician's hat",
+      "pointy-hat": "Wizard hat",
+      "viking-helmet": "Viking helmet",
+      "jester-hat": "Jester's hat",
+      "imperial-crown": "Imperial crown",
+      "laurel-crown": "Laurel wreath",
+      "astronaut-helmet": "Cosmonaut helmet"
+    },
+    "rarities": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
     }
   }
 }

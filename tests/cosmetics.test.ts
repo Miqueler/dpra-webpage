@@ -114,3 +114,32 @@ describe("stickers earned by playing", () => {
     ]);
   });
 });
+
+describe("the hat catalogue", () => {
+  it("has a drawing, a credit and a name in every language for each hat", async () => {
+    const { existsSync, readFileSync } = await import("node:fs");
+    const { HATS } = await import("@/lib/cosmetics/hats");
+    const credits = readFileSync("public/hats/README.md", "utf8");
+    expect(new Set(HATS.map((h) => h.id)).size).toBe(HATS.length);
+    for (const hat of HATS) {
+      expect(existsSync(`public/hats/${hat.id}.svg`), hat.id).toBe(true);
+      expect(credits).toContain(`| ${hat.id}.svg |`);
+      for (const locale of LOCALES) {
+        const names = (messages[locale].games as never as { hats: { names: Record<string, string> } }).hats.names;
+        expect(names[hat.id], `${locale}: ${hat.id}`).toBeTruthy();
+      }
+    }
+  });
+
+  it("has hats of every rarity, rarer ones less likely and paying more as duplicates", async () => {
+    const { HATS, RARITIES, RARITY_ORDER, LOOTBOX_PRICE } = await import("@/lib/cosmetics/hats");
+    expect(LOOTBOX_PRICE).toBe(100);
+    for (const rarity of RARITY_ORDER) expect(HATS.some((h) => h.rarity === rarity)).toBe(true);
+    for (let i = 1; i < RARITY_ORDER.length; i++) {
+      const [before, after] = [RARITIES[RARITY_ORDER[i - 1]], RARITIES[RARITY_ORDER[i]]];
+      expect(after.weight).toBeLessThan(before.weight);
+      expect(after.dupeCoins).toBeGreaterThan(before.dupeCoins);
+    }
+    expect(RARITY_ORDER.reduce((sum, r) => sum + RARITIES[r].weight, 0)).toBe(100);
+  });
+});

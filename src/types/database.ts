@@ -9,7 +9,9 @@ export type CoinReason =
   | "roll_purchase"
   | "game_reward"
   | "streak_bonus"
-  | "sticker_purchase";
+  | "sticker_purchase"
+  | "lootbox_purchase"
+  | "hat_duplicate";
 
 export type Profile = {
   id: string;
@@ -150,6 +152,21 @@ export type CitizenSticker = {
   acquired_at: string;
 };
 
+export type CitizenHat = {
+  user_id: string;
+  hat: string;
+  copies: number;
+  equipped: boolean;
+  acquired_at: string;
+};
+
+export type OpenedLootbox = {
+  hat: string;
+  rarity: "common" | "rare" | "epic" | "legendary";
+  duplicate: boolean;
+  refund: number;
+};
+
 export type DailyGameResult = {
   username: string;
   status: "won" | "lost";
@@ -281,6 +298,12 @@ export type Database = {
         Update: Partial<ActivityDay>;
         Relationships: [];
       };
+      citizen_hats: {
+        Row: CitizenHat;
+        Insert: Pick<CitizenHat, "user_id" | "hat"> & Partial<CitizenHat>;
+        Update: Partial<CitizenHat>;
+        Relationships: [];
+      };
       stickers: {
         Row: StickerRow;
         Insert: StickerRow;
@@ -393,6 +416,14 @@ export type Database = {
       sticker_storage_usage: {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
+      };
+      open_lootbox: {
+        Args: Record<string, never>;
+        Returns: OpenedLootbox[];
+      };
+      equip_hat: {
+        Args: { hat_id: string | null };
+        Returns: undefined;
       };
       award_stickers: {
         Args: { target_user: string; sticker_ids: string[] };

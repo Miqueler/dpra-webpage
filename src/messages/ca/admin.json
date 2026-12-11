@@ -137,6 +137,8 @@
     "roll_purchase": "Compra de tirada",
     "game_reward": "Recompensa de joc diari",
     "streak_bonus": "Premi de ratxa",
-    "sticker_purchase": "Compra d'adhesiu"
+    "sticker_purchase": "Compra d'adhesiu",
+    "lootbox_purchase": "Compra de caixa",
+    "hat_duplicate": "Barret repetit"
   }
 }
