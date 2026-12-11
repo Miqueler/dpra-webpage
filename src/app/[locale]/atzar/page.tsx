@@ -4,6 +4,7 @@ import { fetchPlayerStats } from "@/lib/atzar/stats";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { AtzarMark } from "@/components/atzar/AtzarMark";
+import { BEST_ROLL_PERIODS, BestRolls } from "@/components/atzar/BestRolls";
 import { BuyRollButton } from "@/components/atzar/BuyRollButton";
 import { LinkMachineForm } from "@/components/atzar/LinkMachineForm";
 import { StreakBadge } from "@/components/atzar/StreakBadge";
@@ -69,6 +70,11 @@ export default async function AtzarDashboardPage({
 
   const stats = await fetchPlayerStats(supabase, auth.user.id, today);
 
+  const [day, week, all] = await Promise.all(
+    BEST_ROLL_PERIODS.map((period) => supabase.rpc("best_rolls", { period, max_rows: 5 })),
+  );
+  const bestRolls = { day: day.data ?? [], week: week.data ?? [], all: all.data ?? [] };
+
   if (!profile) {
     return null;
   }
@@ -100,6 +106,8 @@ export default async function AtzarDashboardPage({
           </p>
         </div>
       </PosterCard>
+
+      <BestRolls lists={bestRolls} username={profile.username} />
 
       {settings?.online_enabled && (
         <PosterCard className="mb-6 flex flex-col gap-4 border-atzar-gold bg-atzar-black/60 sm:flex-row sm:items-center sm:justify-between">

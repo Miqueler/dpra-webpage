@@ -30,7 +30,7 @@
       "body": "While the physical machine is being built, the Republic lets you roll from here. Same daily roll, same purchased rolls.",
       "cta": "Play online"
     },
-    "coins": "ATZAR coins",
+    "coins": "DPRA coins",
     "today": {
       "title": "Today's roll",
       "freeAvailable": "Free roll available",
@@ -52,6 +52,18 @@
       "playedAt": "Date",
       "source": "Source",
       "pending": "No score"
+    },
+    "ranking": {
+      "eyebrow": "Ranking",
+      "title": "The best rolls",
+      "day": "Today",
+      "week": "This week",
+      "all": "All time",
+      "empty": "No rolls yet.",
+      "roll": "Roll",
+      "score": "Score",
+      "you": "you",
+      "full": "Full ranking"
     }
   },
   "play": {

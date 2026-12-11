@@ -68,7 +68,15 @@ Easiest path (no CLI install needed):
    `/admin`), then
    `supabase/migrations/0014_daily_games.sql` (the daily games at `/games`:
    stores each citizen's moves and results; the puzzles themselves are worked
-   out by the site and never stored).
+   out by the site and never stored), then
+   `supabase/migrations/0015_newspeak_languages.sql` (Newspeak can be played
+   in each language, with its own results), then
+   `supabase/migrations/0016_streaks_and_game_rewards.sql` (DPRA coins for
+   finishing daily games, and the activity streak shown in `/profile`, which
+   pays coins at each milestone; the milestones are the rows of
+   `streak_milestones` and can be changed there), then
+   `supabase/migrations/0017_best_rolls.sql` (the best ATZAR rolls of the
+   day, the week and all time, shown on `/atzar`).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

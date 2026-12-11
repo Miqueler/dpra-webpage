@@ -7,7 +7,8 @@
     "notPlayed": "Not played today",
     "inProgress": "In progress",
     "won": "Solved",
-    "done": "Finished"
+    "done": "Finished",
+    "rewards": "Finishing a daily puzzle pays DPRA coins: 15¤ for solving it, 5¤ for trying. Each game pays once a day, and every day you play keeps your streak going."
   },
   "screen": {
     "daily": "Today · #{number}",
@@ -64,7 +65,8 @@
     "backspace": "Delete letter",
     "won": "Solved in {count, plural, one {# guess} other {# guesses}}. The word was",
     "lost": "Out of guesses. The word was",
-    "lockedLanguage": "Today's word is in {language}: that is the language you started it in."
+    "language": "Word in",
+    "results": "Results for #{number} in {language}"
   },
   "interrogation": {
     "name": "The Interrogation",

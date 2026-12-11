@@ -6,7 +6,9 @@ export type CoinReason =
   | "invite_bonus"
   | "admin_grant"
   | "event_grant"
-  | "roll_purchase";
+  | "roll_purchase"
+  | "game_reward"
+  | "streak_bonus";
 
 export type Profile = {
   id: string;
@@ -123,6 +125,19 @@ export type GameSession = {
   score: number | null;
   started_at: string;
   finished_at: string | null;
+};
+
+export type ActivityDay = { user_id: string; day: string };
+
+export type StreakMilestone = { days: number; coins: number };
+
+export type BestRoll = {
+  username: string;
+  avatar_url: string | null;
+  score: number;
+  /** The number rolled, if the play reported one. */
+  roll: number | null;
+  played_at: string;
 };
 
 export type DailyGameResult = {
@@ -250,6 +265,18 @@ export type Database = {
         Update: Partial<GameSession>;
         Relationships: [];
       };
+      activity_days: {
+        Row: ActivityDay;
+        Insert: ActivityDay;
+        Update: Partial<ActivityDay>;
+        Relationships: [];
+      };
+      streak_milestones: {
+        Row: StreakMilestone;
+        Insert: StreakMilestone;
+        Update: Partial<StreakMilestone>;
+        Relationships: [];
+      };
     };
     Views: {
       leaderboard: {
@@ -345,8 +372,12 @@ export type Database = {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
       };
+      best_rolls: {
+        Args: { period: "day" | "week" | "all"; max_rows?: number };
+        Returns: BestRoll[];
+      };
       daily_game_results: {
-        Args: { game_slug: string; game_day: string };
+        Args: { game_slug: string; game_day: string; game_locale?: string | null };
         Returns: DailyGameResult[];
       };
       accept_privacy_policy: {

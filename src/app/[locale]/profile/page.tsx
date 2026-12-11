@@ -6,7 +6,13 @@ import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 import { DailyBonusButton } from "@/components/profile/DailyBonusButton";
 import { InviteForm } from "@/components/profile/InviteForm";
+import { StreakCard } from "@/components/profile/StreakCard";
 import { UsernameForm } from "@/components/profile/UsernameForm";
+import { computeStreak } from "@/lib/atzar/streak";
+import { gameDay } from "@/lib/games/day";
+
+/** How far back a streak is counted: past the last milestone. */
+const STREAK_DAYS = 400;
 
 export default async function ProfilePage({
   params,
@@ -31,6 +37,18 @@ export default async function ProfilePage({
   if (!profile) {
     redirect({ href: "/login", locale });
   }
+
+  const activityDay = gameDay();
+  const [{ data: activity }, { data: milestones }] = await Promise.all([
+    supabase
+      .from("activity_days")
+      .select("day")
+      .eq("user_id", auth.user!.id)
+      .order("day", { ascending: false })
+      .limit(STREAK_DAYS),
+    supabase.from("streak_milestones").select("days, coins").order("days"),
+  ]);
+  const activeDays = (activity ?? []).map((a) => a.day);
 
   const t = await getTranslations("auth.profile");
   const tRanks = await getTranslations("common.ranks");
@@ -70,6 +88,14 @@ export default async function ProfilePage({
 
       <PosterCard className="mb-6">
         <DailyBonusButton alreadyClaimed={profile!.last_daily_bonus_at === today} />
+      </PosterCard>
+
+      <PosterCard className="mb-6">
+        <StreakCard
+          streak={computeStreak(activeDays, activityDay)}
+          activeToday={activeDays.includes(activityDay)}
+          milestones={milestones ?? []}
+        />
       </PosterCard>
 
       <PosterCard className="mb-6">

@@ -8,7 +8,7 @@ import {
   suspicion,
   type InterrogationMove,
 } from "@/lib/games/interrogation";
-import { ALPHABETS, normalizeWord } from "@/lib/games/letters";
+import { ALPHABETS, KEYBOARDS, normalizeWord } from "@/lib/games/letters";
 import { dictionary, markGuess, newspeak, NEWSPEAK_GUESSES } from "@/lib/games/newspeak";
 import { NEWSPEAK_ANSWERS } from "@/lib/games/newspeak-answers";
 import { apply, generateQuota, oneStep, quota, type QuotaMove } from "@/lib/games/quota";
@@ -85,6 +85,14 @@ describe("Newspeak", () => {
         expect(words.has(answer), `${locale}: ${answer}`).toBe(true);
       }
       expect(new Set(NEWSPEAK_ANSWERS[locale]).size).toBe(NEWSPEAK_ANSWERS[locale].length);
+    }
+  });
+
+  it("has a QWERTY keyboard with every letter of each language once", () => {
+    for (const locale of routing.locales) {
+      const keys = KEYBOARDS[locale].join("");
+      expect(KEYBOARDS[locale][0]).toBe("qwertyuiop");
+      expect([...keys].sort()).toEqual([...ALPHABETS[locale]].sort());
     }
   });
 

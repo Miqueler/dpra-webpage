@@ -7,7 +7,8 @@
     "notPlayed": "Sin jugar hoy",
     "inProgress": "En curso",
     "won": "Resuelto",
-    "done": "Terminado"
+    "done": "Terminado",
+    "rewards": "Terminar un acertijo diario paga monedas DPRA: 15¤ por resolverlo, 5¤ por intentarlo. Cada juego paga una vez al día, y cada día que juegas mantiene tu racha."
   },
   "screen": {
     "daily": "Hoy · n.º {number}",
@@ -64,7 +65,8 @@
     "backspace": "Borrar letra",
     "won": "Resuelto en {count, plural, one {# intento} other {# intentos}}. La palabra era",
     "lost": "Sin intentos. La palabra era",
-    "lockedLanguage": "La palabra de hoy está en {language}: es el idioma en que la empezaste."
+    "language": "Palabra en",
+    "results": "Resultados del n.º {number} en {language}"
   },
   "interrogation": {
     "name": "El Interrogatorio",

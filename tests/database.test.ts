@@ -1534,3 +1534,162 @@ describe("sticker spots", () => {
     ).toEqual([{ user_id: null, author_username: me.username }]);
   });
 });
+
+describe("streaks and daily game rewards", () => {
+  const TODAY = "(now() at time zone 'Europe/Madrid')::date";
+
+  async function activeDaysAgo(userId: string, ...ago: number[]) {
+    for (const n of ago) {
+      await db.admin(`insert into activity_days (user_id, day) values ($1, ${TODAY} - $2::int)`, [userId, n]);
+    }
+  }
+
+  async function days(userId: string) {
+    const rows = await db.admin<{ ago: number }>(
+      `select ${TODAY} - day as ago from activity_days where user_id = $1 order by day desc`,
+      [userId],
+    );
+    return rows.map((r) => r.ago);
+  }
+
+  /** What the games route does when a citizen makes the day's first move. */
+  async function startGame(userId: string, game: string, status = "playing", locale = "en") {
+    await db.admin(
+      `insert into game_sessions (user_id, game, day, locale, moves, move_count, status)
+       values ($1, $2, ${TODAY}, $4, '[]', 0, $3)`,
+      [userId, game, status, locale],
+    );
+  }
+
+  async function finishGame(userId: string, game: string, status: "won" | "lost", locale = "en") {
+    await db.admin(
+      `update game_sessions set status = $3
+       where user_id = $1 and game = $2 and day = ${TODAY} and locale = $4`,
+      [userId, game, status, locale],
+    );
+  }
+
+  it("counts the daily ration as a day of activity, once", async () => {
+    const { id } = await citizen();
+    await db.as(id, "select claim_daily_bonus()");
+    expect(await days(id)).toEqual([0]);
+  });
+
+  it("counts a daily game and an ATZAR roll as activity", async () => {
+    const a = await citizen();
+    await startGame(a.id, "quota");
+    expect(await days(a.id)).toEqual([0]);
+
+    const b = await citizen();
+    await db.admin("insert into rng_sessions (user_id, score) values ($1, 1)", [b.id]);
+    expect(await days(b.id)).toEqual([0]);
+  });
+
+  it("pays a milestone when today's activity reaches it, and only once that day", async () => {
+    const { id } = await citizen();
+    await activeDaysAgo(id, 1, 2, 3, 4, 5, 6);
+    await db.as(id, "select claim_daily_bonus()");
+    await startGame(id, "interrogation");
+
+    expect(await db.ledger(id)).toEqual([
+      [10, "daily_bonus"],
+      [50, "signup_bonus"],
+      [50, "streak_bonus"],
+    ]);
+    expect(
+      await db.admin("select note from coin_transactions where user_id = $1 and reason = 'streak_bonus'", [id]),
+    ).toEqual([{ note: "7 days" }]);
+  });
+
+  it("starts the streak again after a day without activity", async () => {
+    const { id } = await citizen();
+    // Two days ago and three: yesterday was missed, so today is day one.
+    await activeDaysAgo(id, 2, 3, 4, 5, 6, 7);
+    await db.as(id, "select claim_daily_bonus()");
+    expect(await db.ledger(id)).toEqual([
+      [10, "daily_bonus"],
+      [50, "signup_bonus"],
+    ]);
+  });
+
+  it("pays for a finished daily game, more for a win, once per game a day", async () => {
+    const { id } = await citizen();
+    await startGame(id, "newspeak", "playing", "en");
+    await finishGame(id, "newspeak", "won", "en");
+    // The same day's word in another language pays nothing more.
+    await startGame(id, "newspeak", "lost", "ca");
+    await startGame(id, "quota");
+    await finishGame(id, "quota", "lost");
+
+    expect(await db.ledger(id)).toEqual([
+      [5, "game_reward"],
+      [15, "game_reward"],
+      [50, "signup_bonus"],
+    ]);
+    expect((await db.profile(id)).coins).toBe(70);
+  });
+
+  it("lets citizens read only their own activity, and nobody call the payers", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    await activeDaysAgo(other.id, 0);
+    expect(await db.as(me.id, "select * from activity_days")).toEqual([]);
+    expect((await db.as(null, "select days, coins from streak_milestones order by days"))[0]).toEqual({
+      days: 3,
+      coins: 20,
+    });
+    await expect(db.as(me.id, "select record_activity($1)", [me.id])).rejects.toThrow();
+    await expect(
+      db.as(me.id, `select reward_daily_game($1, 'quota', ${TODAY}, true)`, [me.id]),
+    ).rejects.toThrow();
+  });
+});
+
+describe("best_rolls", () => {
+  type Best = { username: string; score: number; roll: number | null };
+
+  async function best(as: string | null, period: string, usernames: string[]) {
+    const rows = await db.as<Best>(as, "select username, score, roll from best_rolls($1, 50)", [period]);
+    return rows.filter((r) => usernames.includes(r.username)).map((r) => [r.username, r.score, r.roll]);
+  }
+
+  async function roll(userId: string, score: number | null, number: number | null, daysAgo = 0) {
+    await db.admin(
+      `insert into rng_sessions (user_id, score, payload, played_at)
+       values ($1, $2, $3, now() - make_interval(days => $4))`,
+      [userId, score, number === null ? null : JSON.stringify({ number }), daysAgo],
+    );
+  }
+
+  it("lists each citizen once, with their best roll of the period, best first", async () => {
+    // High scores, so these rows make the first 50 whatever other tests rolled.
+    const a = await citizen("roller");
+    const b = await citizen("roller");
+    await roll(a.id, 900_001, 111_111);
+    await roll(a.id, 900_005, 222_222);
+    await roll(b.id, 900_003, 333_333);
+    await roll(b.id, 900_009, 444_444, 400);
+    await roll(b.id, null, 555_555);
+    const names = [a.username, b.username];
+
+    expect(await best(a.id, "day", names)).toEqual([
+      [a.username, 900_005, 222_222],
+      [b.username, 900_003, 333_333],
+    ]);
+    expect(await best(a.id, "all", names)).toEqual([
+      [b.username, 900_009, 444_444],
+      [a.username, 900_005, 222_222],
+    ]);
+  });
+
+  it("leaves out rolls from before this week", async () => {
+    const a = await citizen("roller");
+    await roll(a.id, 900_100, 1, 8);
+    expect(await best(a.id, "week", [a.username])).toEqual([]);
+    expect(await best(a.id, "all", [a.username])).toEqual([[a.username, 900_100, 1]]);
+  });
+
+  it("shows visitors nothing", async () => {
+    await expect(db.as(null, "select * from best_rolls('all')")).rejects.toThrow(/permission denied/);
+  });
+});

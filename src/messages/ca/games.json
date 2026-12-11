@@ -7,7 +7,8 @@
     "notPlayed": "Sense jugar avui",
     "inProgress": "En curs",
     "won": "Resolt",
-    "done": "Acabat"
+    "done": "Acabat",
+    "rewards": "Acabar un enigma diari paga monedes DPRA: 15¤ per resoldre'l, 5¤ per intentar-ho. Cada joc paga un cop al dia, i cada dia que jugues manté la teva ratxa."
   },
   "screen": {
     "daily": "Avui · núm. {number}",
@@ -64,7 +65,8 @@
     "backspace": "Esborra la lletra",
     "won": "Resolt en {count, plural, one {# intent} other {# intents}}. La paraula era",
     "lost": "Sense intents. La paraula era",
-    "lockedLanguage": "La paraula d'avui és en {language}: és la llengua en què la vas començar."
+    "language": "Paraula en",
+    "results": "Resultats del núm. {number} en {language}"
   },
   "interrogation": {
     "name": "L'Interrogatori",

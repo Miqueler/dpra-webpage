@@ -20,3 +20,13 @@ export function normalizeWord(word: string) {
     .replace(/\u0000/g, "ñ")
     .replace(/\u0001/g, "ç");
 }
+
+/**
+ * Each language's keyboard, row by row, as on a QWERTY keyboard: Spanish
+ * keyboards have ñ after l, and Catalan ones put ç in the same row.
+ */
+export const KEYBOARDS: Record<Locale, [string, string, string]> = {
+  ca: ["qwertyuiop", "asdfghjklç", "zxcvbnm"],
+  es: ["qwertyuiop", "asdfghjklñ", "zxcvbnm"],
+  en: ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
+};

@@ -30,8 +30,11 @@ export function useGame<View>(
   slug: GameSlug,
   mode: Mode,
   initial: GameState<View> | null,
+  /** The language to play in, if not the page's (Newspeak lets you choose). */
+  language?: string,
 ): GameHandle<View> {
-  const locale = useLocale();
+  const pageLocale = useLocale();
+  const locale = language ?? pageLocale;
   const router = useRouter();
   const [state, setState] = useState(initial);
   const [practice, setPractice] = useState<{ id: string; moves: unknown[] } | null>(null);

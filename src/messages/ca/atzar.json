@@ -30,7 +30,7 @@
       "body": "Mentre es construeix la màquina física, la República et permet tirar des d'aquí. La mateixa tirada diària, les mateixes tirades comprades.",
       "cta": "Juga en línia"
     },
-    "coins": "Monedes ATZAR",
+    "coins": "Monedes DPRA",
     "today": {
       "title": "Tirada d'avui",
       "freeAvailable": "Tirada gratuïta disponible",
@@ -52,6 +52,18 @@
       "playedAt": "Data",
       "source": "Origen",
       "pending": "Sense puntuació"
+    },
+    "ranking": {
+      "eyebrow": "Classificació",
+      "title": "Les millors tirades",
+      "day": "Avui",
+      "week": "Aquesta setmana",
+      "all": "De sempre",
+      "empty": "Encara no hi ha tirades.",
+      "roll": "Tirada",
+      "score": "Puntuació",
+      "you": "tu",
+      "full": "Classificació completa"
     }
   },
   "play": {

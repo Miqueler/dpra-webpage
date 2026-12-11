@@ -55,6 +55,7 @@ export default async function GamesPage({
       <p className="mb-10 max-w-2xl text-party-cream/70">
         {t("hub.intro", { number: puzzleNumber(day) })}
       </p>
+      <p className="-mt-6 mb-10 max-w-2xl text-sm text-atzar-gold">{t("hub.rewards")}</p>
 
       <ul className="grid gap-6 sm:grid-cols-2">
         <li>

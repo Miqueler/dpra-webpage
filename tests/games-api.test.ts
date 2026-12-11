@@ -158,15 +158,24 @@ describe("the daily game", () => {
     expect((await conflict.json()).error).toBe("conflict");
   });
 
-  it("keeps Newspeak in the language the day was started in, and wins with its word", async () => {
-    const answer = puzzleFor("newspeak", { kind: "daily", day: day() }, "ca").answer;
-    stored({ locale: "ca", moves: [], move_count: 0, status: "playing" });
-    const body = await (await call("newspeak", { mode: "daily", locale: "en", move: answer })).json();
+  it("plays Newspeak in the language asked for, each with its own game, and wins with its word", async () => {
+    const answer = puzzleFor("newspeak", { kind: "daily", day: day() }, "es").answer;
+    stored({ locale: "es", moves: [], move_count: 0, status: "playing" });
+    const body = await (await call("newspeak", { mode: "daily", locale: "es", move: answer })).json();
 
-    expect(body).toMatchObject({ status: "won", score: 1, locale: "ca", view: { answer } });
+    expect(body).toMatchObject({ status: "won", score: 1, locale: "es", view: { answer } });
+    expect(read.eq).toHaveBeenCalledWith("locale", "es");
+    expect(write.eq).toHaveBeenCalledWith("locale", "es");
     expect(write.update).toHaveBeenCalledWith(
       expect.objectContaining({ status: "won", score: 1, finished_at: expect.any(String) }),
     );
+  });
+
+  it("keeps the other games at one a day, whatever the language", async () => {
+    stored({ locale: "ca", moves: [], move_count: 0, status: "playing" });
+    const body = await (await call("interrogation", { mode: "daily", locale: "en" })).json();
+    expect(body.locale).toBe("ca");
+    expect(read.eq).not.toHaveBeenCalledWith("locale", expect.anything());
   });
 
   it("never sends the word while the game is on", async () => {

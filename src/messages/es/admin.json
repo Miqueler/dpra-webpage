@@ -1,7 +1,7 @@
 {
   "eyebrow": "Acceso restringido",
   "title": "Comisariado",
-  "description": "Registro completo de los ciudadanos de la República. Desde aquí el Comisariado puede consultar el expediente de cada ciudadano, asignar rangos y conceder monedas ATZAR como recompensa por méritos o lealtad demostrada.",
+  "description": "Registro completo de los ciudadanos de la República. Desde aquí el Comisariado puede consultar el expediente de cada ciudadano, asignar rangos y conceder monedas DPRA como recompensa por méritos o lealtad demostrada.",
   "stats": {
     "citizens": "Ciudadanos",
     "admins": "Comisarios",
@@ -134,6 +134,8 @@
     "invite_bonus": "Bono de invitación",
     "admin_grant": "Asignación estándar",
     "event_grant": "Asignación de evento especial",
-    "roll_purchase": "Compra de tirada"
+    "roll_purchase": "Compra de tirada",
+    "game_reward": "Recompensa de juego diario",
+    "streak_bonus": "Premio de racha"
   }
 }
