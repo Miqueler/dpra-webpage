@@ -107,8 +107,12 @@ export type StickerSpot = {
   longitude: number;
   accuracy_m: number | null;
   sticker_count: number;
+  /** How many citizens like it. */
+  like_count: number;
   created_at: string;
 };
+
+export type StickerLike = { spot_id: string; user_id: string; created_at: string };
 
 export type StickerStorageUsage = {
   photos: number;
@@ -298,6 +302,12 @@ export type Database = {
         Update: Partial<ActivityDay>;
         Relationships: [];
       };
+      sticker_likes: {
+        Row: StickerLike;
+        Insert: Omit<StickerLike, "created_at">;
+        Update: Partial<StickerLike>;
+        Relationships: [];
+      };
       citizen_hats: {
         Row: CitizenHat;
         Insert: Pick<CitizenHat, "user_id" | "hat"> & Partial<CitizenHat>;
@@ -416,6 +426,10 @@ export type Database = {
       sticker_storage_usage: {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
+      };
+      toggle_sticker_like: {
+        Args: { spot: string };
+        Returns: { liked: boolean; likes: number }[];
       };
       open_lootbox: {
         Args: Record<string, never>;

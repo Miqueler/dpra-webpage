@@ -3,7 +3,9 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CleanUnusedPhotosButton } from "@/components/admin/CleanUnusedPhotosButton";
+import { AddConquest } from "@/components/stickers/AddConquest";
 import { DeleteSpotButton } from "@/components/stickers/DeleteSpotButton";
+import { LikeButton } from "@/components/stickers/LikeButton";
 import { ReportSpotForm } from "@/components/stickers/ReportSpotForm";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -238,5 +240,56 @@ describe("CleanUnusedPhotosButton", () => {
     expect(supabase.rpc).toHaveBeenCalledWith("unused_sticker_photos");
     expect(supabase.storage.bucket.remove).toHaveBeenCalledWith(["u1/a.webp", "u2/b.webp"]);
     expect(router.refresh).toHaveBeenCalled();
+  });
+});
+
+describe("LikeButton", () => {
+  const feed = (key: string) => text("en", `stickers.feed.${key}`);
+
+  it("likes a conquest at once, then shows the server's count", async () => {
+    supabase.rpc.mockResolvedValueOnce({ data: [{ liked: true, likes: 5 }], error: null } as never);
+    renderWithIntl(<LikeButton spotId="s1" liked={false} likes={3} />);
+    const button = screen.getByRole("button", { name: feed("like") });
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(button).toHaveTextContent("3 likes");
+
+    await userEvent.click(button);
+    expect(supabase.rpc).toHaveBeenCalledWith("toggle_sticker_like", { spot: "s1" });
+    const unlike = await screen.findByRole("button", { name: feed("unlike") });
+    expect(unlike).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(unlike).toHaveTextContent("5 likes"));
+  });
+
+  it("takes a like back", async () => {
+    supabase.rpc.mockResolvedValueOnce({ data: [{ liked: false, likes: 0 }], error: null } as never);
+    renderWithIntl(<LikeButton spotId="s1" liked likes={1} />);
+    await userEvent.click(screen.getByRole("button", { name: feed("unlike") }));
+    expect(await screen.findByRole("button", { name: feed("like") })).toHaveTextContent("0 likes");
+  });
+
+  it("goes back to how it was if the like fails", async () => {
+    supabase.rpc.mockResolvedValueOnce({ data: null, error: { message: "nope" } } as never);
+    renderWithIntl(<LikeButton spotId="s1" liked={false} likes={2} />);
+    await userEvent.click(screen.getByRole("button", { name: feed("like") }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: feed("like") })).toHaveTextContent("2 likes"),
+    );
+  });
+});
+
+describe("AddConquest", () => {
+  it("opens the report form from a button, and closes it again", async () => {
+    renderWithIntl(<AddConquest userId={USER} />);
+    const open = screen.getByRole("button", { name: text("en", "stickers.add.button") });
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(text("en", "stickers.report.title"))).not.toBeInTheDocument();
+
+    await userEvent.click(open);
+    const close = screen.getByRole("button", { name: text("en", "stickers.add.close") });
+    expect(close).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById("add-conquest")).not.toBeNull();
+
+    await userEvent.click(close);
+    expect(document.getElementById("add-conquest")).toBeNull();
   });
 });

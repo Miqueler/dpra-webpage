@@ -40,12 +40,9 @@
     "label": "Mapa de todas las pegatinas registradas"
   },
   "recent": {
-    "title": "Conquistas recientes",
     "empty": "Todavía no se ha registrado ninguna pegatina. Las paredes siguen siendo neutrales, por ahora.",
     "alt": "Un punto con pegatinas registrado por {author}",
     "openMap": "Abrir en OpenStreetMap",
-    "newer": "← Más recientes",
-    "older": "Más antiguas →",
     "page": "Página {page} de {pages}"
   },
   "delete": {
@@ -54,5 +51,20 @@
     "confirmButton": "Eliminar para siempre",
     "cancel": "Cancelar",
     "pending": "Procesando…"
+  },
+  "feed": {
+    "title": "Conquistas",
+    "sortLabel": "Ordenar las conquistas",
+    "recent": "Recientes",
+    "top": "Más gustadas",
+    "like": "Me gusta esta conquista",
+    "unlike": "Quitar tu me gusta",
+    "likes": "{count, plural, one {# me gusta} other {# me gusta}}",
+    "previous": "← Anterior",
+    "next": "Siguiente →"
+  },
+  "add": {
+    "button": "+ Informar de una conquista",
+    "close": "Cerrar"
   }
 }

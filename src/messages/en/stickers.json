@@ -40,12 +40,9 @@
     "label": "Map of every reported sticker"
   },
   "recent": {
-    "title": "Recent conquests",
     "empty": "No stickers reported yet. The walls remain neutral, for now.",
     "alt": "A sticker spot reported by {author}",
     "openMap": "Open in OpenStreetMap",
-    "newer": "← Newer",
-    "older": "Older →",
     "page": "Page {page} of {pages}"
   },
   "delete": {
@@ -54,5 +51,20 @@
     "confirmButton": "Delete for good",
     "cancel": "Cancel",
     "pending": "Processing…"
+  },
+  "feed": {
+    "title": "Conquests",
+    "sortLabel": "Order the conquests",
+    "recent": "Recent",
+    "top": "Most liked",
+    "like": "Like this conquest",
+    "unlike": "Take back your like",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "previous": "← Previous",
+    "next": "Next →"
+  },
+  "add": {
+    "button": "+ Report a conquest",
+    "close": "Close"
   }
 }

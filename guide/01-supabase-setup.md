@@ -85,7 +85,9 @@ Easiest path (no CLI install needed):
    coins a duplicate pays are in `hat_rarities`, and must match
    `src/lib/cosmetics/hats.ts`), then
    `supabase/migrations/0020_admin_remove_stickers.sql` (admins see each
-   citizen's stickers in `/admin` and can remove them).
+   citizen's stickers in `/admin` and can remove them), then
+   `supabase/migrations/0021_sticker_likes.sql` (likes on the sticker
+   conquests at `/stickers`, and the feed sorted by them).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

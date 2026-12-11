@@ -40,12 +40,9 @@
     "label": "Mapa de totes les enganxines registrades"
   },
   "recent": {
-    "title": "Conquestes recents",
     "empty": "Encara no s'ha registrat cap enganxina. Les parets continuen sent neutrals, de moment.",
     "alt": "Un punt amb enganxines registrat per {author}",
     "openMap": "Obre a OpenStreetMap",
-    "newer": "← Més recents",
-    "older": "Més antigues →",
     "page": "Pàgina {page} de {pages}"
   },
   "delete": {
@@ -54,5 +51,20 @@
     "confirmButton": "Elimina per sempre",
     "cancel": "Cancel·la",
     "pending": "Processant…"
+  },
+  "feed": {
+    "title": "Conquestes",
+    "sortLabel": "Ordena les conquestes",
+    "recent": "Recents",
+    "top": "Més agradades",
+    "like": "M'agrada aquesta conquesta",
+    "unlike": "Treu el teu m'agrada",
+    "likes": "{count, plural, one {# m'agrada} other {# m'agrada}}",
+    "previous": "← Anterior",
+    "next": "Següent →"
+  },
+  "add": {
+    "button": "+ Informa d'una conquesta",
+    "close": "Tanca"
   }
 }

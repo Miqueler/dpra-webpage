@@ -298,3 +298,11 @@ body {
     transform: translateY(-50px) scale(1);
   }
 }
+
+/* A liked conquest's star pops. */
+@media (prefers-reduced-motion: no-preference) {
+  .sticker-like-pop {
+    animation: atzar-burst-pop 0.4s ease-out both;
+    display: inline-block;
+  }
+}

@@ -1928,3 +1928,62 @@ describe("remove_sticker", () => {
     ]);
   });
 });
+
+describe("sticker likes", () => {
+  async function spot() {
+    const author = await citizen("sticker");
+    const photo = `${author.id}/${crypto.randomUUID()}.webp`;
+    await db.as(
+      author.id,
+      `insert into storage.objects (bucket_id, name, owner_id, metadata) values ('sticker-photos', $1, $2, '{}')`,
+      [photo, author.id],
+    );
+    const [{ id }] = await db.as<{ id: string }>(author.id, "select post_sticker_spot($1, 41.38, 2.11) as id", [photo]);
+    return { id, author };
+  }
+
+  async function toggle(userId: string, spotId: string) {
+    const [row] = await db.as<{ liked: boolean; likes: number }>(userId, "select * from toggle_sticker_like($1)", [
+      spotId,
+    ]);
+    return row;
+  }
+
+  it("likes a spot once per citizen, and takes the like back on a second press", async () => {
+    const { id } = await spot();
+    const a = await citizen();
+    const b = await citizen();
+
+    expect(await toggle(a.id, id)).toEqual({ liked: true, likes: 1 });
+    expect(await toggle(b.id, id)).toEqual({ liked: true, likes: 2 });
+    expect(await toggle(a.id, id)).toEqual({ liked: false, likes: 1 });
+    expect(await db.as(a.id, "select like_count from sticker_spots where id = $1", [id])).toEqual([
+      { like_count: 1 },
+    ]);
+  });
+
+  it("shows citizens only their own likes, and lets nobody write them directly", async () => {
+    const { id } = await spot();
+    const a = await citizen();
+    const b = await citizen();
+    await toggle(a.id, id);
+    expect(await db.as(b.id, "select * from sticker_likes")).toEqual([]);
+    expect(await db.as(a.id, "select spot_id from sticker_likes")).toEqual([{ spot_id: id }]);
+    await expect(
+      db.as(b.id, "insert into sticker_likes (spot_id, user_id) values ($1, $2)", [id, b.id]),
+    ).rejects.toThrow();
+    await expect(
+      db.as(b.id, "update sticker_spots set like_count = 999 where id = $1 returning id", [id]),
+    ).resolves.toEqual([]);
+  });
+
+  it("refuses visitors and unknown spots, and forgets likes with their spot", async () => {
+    const { id } = await spot();
+    const a = await citizen();
+    await expect(db.as(null, "select * from toggle_sticker_like($1)", [id])).rejects.toThrow();
+    await expect(toggle(a.id, crypto.randomUUID())).rejects.toThrow(/Unknown sticker spot/);
+    await toggle(a.id, id);
+    await db.admin("delete from sticker_spots where id = $1", [id]);
+    expect(await db.admin("select * from sticker_likes where spot_id = $1", [id])).toEqual([]);
+  });
+});
