@@ -74,7 +74,9 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0016_streaks_and_game_rewards.sql` (DPRA coins for
    finishing daily games, and the activity streak shown in `/profile`, which
    pays coins at each milestone; the milestones are the rows of
-   `streak_milestones` and can be changed there).
+   `streak_milestones` and can be changed there), then
+   `supabase/migrations/0017_best_rolls.sql` (the best ATZAR rolls of the
+   day, the week and all time, shown on `/atzar`).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

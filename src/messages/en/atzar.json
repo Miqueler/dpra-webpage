@@ -52,6 +52,18 @@
       "playedAt": "Date",
       "source": "Source",
       "pending": "No score"
+    },
+    "ranking": {
+      "eyebrow": "Ranking",
+      "title": "The best rolls",
+      "day": "Today",
+      "week": "This week",
+      "all": "All time",
+      "empty": "No rolls yet.",
+      "roll": "Roll",
+      "score": "Score",
+      "you": "you",
+      "full": "Full ranking"
     }
   },
   "play": {

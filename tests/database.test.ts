@@ -1644,3 +1644,52 @@ describe("streaks and daily game rewards", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("best_rolls", () => {
+  type Best = { username: string; score: number; roll: number | null };
+
+  async function best(as: string | null, period: string, usernames: string[]) {
+    const rows = await db.as<Best>(as, "select username, score, roll from best_rolls($1, 50)", [period]);
+    return rows.filter((r) => usernames.includes(r.username)).map((r) => [r.username, r.score, r.roll]);
+  }
+
+  async function roll(userId: string, score: number | null, number: number | null, daysAgo = 0) {
+    await db.admin(
+      `insert into rng_sessions (user_id, score, payload, played_at)
+       values ($1, $2, $3, now() - make_interval(days => $4))`,
+      [userId, score, number === null ? null : JSON.stringify({ number }), daysAgo],
+    );
+  }
+
+  it("lists each citizen once, with their best roll of the period, best first", async () => {
+    // High scores, so these rows make the first 50 whatever other tests rolled.
+    const a = await citizen("roller");
+    const b = await citizen("roller");
+    await roll(a.id, 900_001, 111_111);
+    await roll(a.id, 900_005, 222_222);
+    await roll(b.id, 900_003, 333_333);
+    await roll(b.id, 900_009, 444_444, 400);
+    await roll(b.id, null, 555_555);
+    const names = [a.username, b.username];
+
+    expect(await best(a.id, "day", names)).toEqual([
+      [a.username, 900_005, 222_222],
+      [b.username, 900_003, 333_333],
+    ]);
+    expect(await best(a.id, "all", names)).toEqual([
+      [b.username, 900_009, 444_444],
+      [a.username, 900_005, 222_222],
+    ]);
+  });
+
+  it("leaves out rolls from before this week", async () => {
+    const a = await citizen("roller");
+    await roll(a.id, 900_100, 1, 8);
+    expect(await best(a.id, "week", [a.username])).toEqual([]);
+    expect(await best(a.id, "all", [a.username])).toEqual([[a.username, 900_100, 1]]);
+  });
+
+  it("shows visitors nothing", async () => {
+    await expect(db.as(null, "select * from best_rolls('all')")).rejects.toThrow(/permission denied/);
+  });
+});

@@ -131,6 +131,15 @@ export type ActivityDay = { user_id: string; day: string };
 
 export type StreakMilestone = { days: number; coins: number };
 
+export type BestRoll = {
+  username: string;
+  avatar_url: string | null;
+  score: number;
+  /** The number rolled, if the play reported one. */
+  roll: number | null;
+  played_at: string;
+};
+
 export type DailyGameResult = {
   username: string;
   status: "won" | "lost";
@@ -362,6 +371,10 @@ export type Database = {
       sticker_storage_usage: {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
+      };
+      best_rolls: {
+        Args: { period: "day" | "week" | "all"; max_rows?: number };
+        Returns: BestRoll[];
       };
       daily_game_results: {
         Args: { game_slug: string; game_day: string; game_locale?: string | null };

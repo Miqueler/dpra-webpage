@@ -52,6 +52,18 @@
       "playedAt": "Fecha",
       "source": "Origen",
       "pending": "Sin puntuación"
+    },
+    "ranking": {
+      "eyebrow": "Clasificación",
+      "title": "Las mejores tiradas",
+      "day": "Hoy",
+      "week": "Esta semana",
+      "all": "De siempre",
+      "empty": "Aún no hay tiradas.",
+      "roll": "Tirada",
+      "score": "Puntuación",
+      "you": "tú",
+      "full": "Clasificación completa"
     }
   },
   "play": {
