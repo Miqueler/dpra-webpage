@@ -39,53 +39,29 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
       <SectionHeading eyebrow={t("eyebrow")} title={t("title")} />
       <p className="mb-8 max-w-2xl text-party-cream/70">{t("intro")}</p>
 
-      <div className="mb-8 grid gap-6 md:grid-cols-5">
-        <PosterCard className="flex flex-col items-center justify-center gap-4 border-atzar-gold/40 md:col-span-3">
-          {coins === null ? (
-            <p className="text-sm text-party-cream/70">
-              {t("loggedOut")}{" "}
-              <Link href="/login" className="text-party-red underline underline-offset-4">
-                {t("login")}
-              </Link>
+      <PosterCard className="mb-8 flex flex-col items-center justify-center gap-4 border-atzar-gold/40">
+        {coins === null ? (
+          <p className="text-sm text-party-cream/70">
+            {t("loggedOut")}{" "}
+            <Link href="/login" className="text-party-red underline underline-offset-4">
+              {t("login")}
+            </Link>
+          </p>
+        ) : (
+          <>
+            <p className="font-display text-lg uppercase tracking-widest text-atzar-gold">
+              {t("balance", { coins })}
             </p>
-          ) : (
-            <>
-              <p className="font-display text-lg uppercase tracking-widest text-atzar-gold">
-                {t("balance", { coins })}
-              </p>
-              <LootboxOpener affordable={coins >= LOOTBOX_PRICE} />
-              <Link
-                href="/profile"
-                className="text-xs uppercase tracking-widest text-party-cream/50 underline underline-offset-4 hover:text-party-cream"
-              >
-                {t("toProfile")}
-              </Link>
-            </>
-          )}
-        </PosterCard>
-
-        <PosterCard className="md:col-span-2">
-          <h3 className="font-display mb-4 text-lg uppercase tracking-wide text-party-cream">{t("duplicates")}</h3>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-widest text-party-cream/50">
-                <th className="pb-2 font-normal">{t("rarity")}</th>
-                <th className="pb-2 text-right font-normal">{t("refund")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {RARITY_ORDER.map((rarity) => (
-                <tr key={rarity} className="border-t border-party-cream/10">
-                  <td className={clsx("font-display py-2 uppercase tracking-wide", RARITIES[rarity].text)}>
-                    {tHats(`rarities.${rarity}`)}
-                  </td>
-                  <td className="py-2 text-right text-atzar-gold">{RARITIES[rarity].dupeCoins}¤</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </PosterCard>
-      </div>
+            <LootboxOpener affordable={coins >= LOOTBOX_PRICE} />
+            <Link
+              href="/profile"
+              className="text-xs uppercase tracking-widest text-party-cream/50 underline underline-offset-4 hover:text-party-cream"
+            >
+              {t("toProfile")}
+            </Link>
+          </>
+        )}
+      </PosterCard>
 
       <PosterCard>
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
