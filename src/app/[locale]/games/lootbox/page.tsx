@@ -28,8 +28,6 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
     copies = new Map((hats ?? []).map((h) => [h.hat, h.copies]));
   }
 
-  const totalWeight = RARITY_ORDER.reduce((sum, r) => sum + RARITIES[r].weight, 0);
-
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-8">
       <Link
@@ -67,12 +65,11 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
         </PosterCard>
 
         <PosterCard className="md:col-span-2">
-          <h3 className="font-display mb-4 text-lg uppercase tracking-wide text-party-cream">{t("odds")}</h3>
+          <h3 className="font-display mb-4 text-lg uppercase tracking-wide text-party-cream">{t("duplicates")}</h3>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-widest text-party-cream/50">
                 <th className="pb-2 font-normal">{t("rarity")}</th>
-                <th className="pb-2 text-right font-normal">{t("chance")}</th>
                 <th className="pb-2 text-right font-normal">{t("refund")}</th>
               </tr>
             </thead>
@@ -81,9 +78,6 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
                 <tr key={rarity} className="border-t border-party-cream/10">
                   <td className={clsx("font-display py-2 uppercase tracking-wide", RARITIES[rarity].text)}>
                     {tHats(`rarities.${rarity}`)}
-                  </td>
-                  <td className="py-2 text-right text-party-cream/80">
-                    {Math.round((RARITIES[rarity].weight / totalWeight) * 100)}%
                   </td>
                   <td className="py-2 text-right text-atzar-gold">{RARITIES[rarity].dupeCoins}¤</td>
                 </tr>
