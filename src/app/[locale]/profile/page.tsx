@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +6,8 @@ import { LogoutButton } from "@/components/layout/LogoutButton";
 import { DailyBonusButton } from "@/components/profile/DailyBonusButton";
 import { InviteForm } from "@/components/profile/InviteForm";
 import { StreakCard } from "@/components/profile/StreakCard";
+import { Avatar } from "@/components/cosmetics/Avatar";
+import { HatWardrobe } from "@/components/cosmetics/HatWardrobe";
 import { UsernameForm } from "@/components/profile/UsernameForm";
 import { computeStreak } from "@/lib/atzar/streak";
 import { gameDay } from "@/lib/games/day";
@@ -39,7 +40,7 @@ export default async function ProfilePage({
   }
 
   const activityDay = gameDay();
-  const [{ data: activity }, { data: milestones }] = await Promise.all([
+  const [{ data: activity }, { data: milestones }, { data: hats }] = await Promise.all([
     supabase
       .from("activity_days")
       .select("day")
@@ -47,7 +48,9 @@ export default async function ProfilePage({
       .order("day", { ascending: false })
       .limit(STREAK_DAYS),
     supabase.from("streak_milestones").select("days, coins").order("days"),
+    supabase.from("citizen_hats").select("hat, equipped").eq("user_id", auth.user!.id),
   ]);
+  const wornHat = (hats ?? []).find((h) => h.equipped)?.hat ?? null;
   const activeDays = (activity ?? []).map((a) => a.day);
 
   const t = await getTranslations("auth.profile");
@@ -59,15 +62,13 @@ export default async function ProfilePage({
       <SectionHeading eyebrow={t("rank")} title={t("title")} />
 
       <PosterCard className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-        {profile!.avatar_url && (
-          <Image
-            src={profile!.avatar_url}
-            alt={profile!.username}
-            width={64}
-            height={64}
-            className="h-16 w-16 border border-party-cream/30 object-cover"
-          />
-        )}
+        <Avatar
+          src={profile!.avatar_url}
+          username={profile!.username}
+          hat={wornHat}
+          size={64}
+          className="mt-8 sm:mt-6"
+        />
         <div className="flex-1">
           <p className="font-display text-2xl">{profile!.username}</p>
           <p className="text-sm uppercase tracking-widest text-party-red">
@@ -84,6 +85,10 @@ export default async function ProfilePage({
 
       <PosterCard className="mb-6">
         <UsernameForm userId={profile!.id} currentUsername={profile!.username} />
+      </PosterCard>
+
+      <PosterCard className="mb-6">
+        <HatWardrobe owned={(hats ?? []).map((h) => h.hat)} worn={wornHat} />
       </PosterCard>
 
       <PosterCard className="mb-6">

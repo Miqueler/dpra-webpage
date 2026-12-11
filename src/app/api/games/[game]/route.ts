@@ -5,6 +5,7 @@ import { gameDay } from "@/lib/games/day";
 import { GAMES, isGameSlug, type GameSlug } from "@/lib/games/registry";
 import { replay, type GameState } from "@/lib/games/server";
 import { MoveError, type PuzzleSource } from "@/lib/games/types";
+import { stickersEarned } from "@/lib/cosmetics/earn";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -65,6 +66,21 @@ async function playMove(
   }
 }
 
+/**
+ * Gives a citizen the stickers their game has earned, and answers with the
+ * ones that are new to them. A sticker that cannot be stored is not worth
+ * failing the move over: it is awarded again on the next move that earns it.
+ */
+async function award(userId: string, slug: GameSlug, state: GameState, moves: unknown[]) {
+  const earned = stickersEarned(slug, state, moves);
+  if (earned.length === 0) return [];
+  const { data, error } = await createAdminClient().rpc("award_stickers", {
+    target_user: userId,
+    sticker_ids: earned,
+  });
+  return error || !data ? [] : data;
+}
+
 async function practice(slug: GameSlug, locale: Locale, body: Body) {
   const id = body.practice?.id;
   const sent = body.practice?.moves ?? [];
@@ -88,7 +104,10 @@ async function practice(slug: GameSlug, locale: Locale, body: Body) {
   }
   const result = await playMove(slug, source, locale, moves, body.move);
   if (!result.ok) return fail(result.error, 400, result.state);
-  return NextResponse.json({ ...result.state, moves: result.moves });
+  // Practice is open to visitors; citizens also earn stickers with it.
+  const { data: auth } = await (await createClient()).auth.getUser();
+  const stickers = auth.user ? await award(auth.user.id, slug, result.state, result.moves) : [];
+  return NextResponse.json({ ...result.state, moves: result.moves, stickers });
 }
 
 async function daily(slug: GameSlug, requested: Locale, body: Body) {
@@ -154,5 +173,6 @@ async function daily(slug: GameSlug, requested: Locale, body: Body) {
     if (!updated || updated.length === 0) return fail("conflict", 409);
   }
 
-  return NextResponse.json({ ...result.state, locale });
+  const stickers = await award(auth.user.id, slug, result.state, result.moves);
+  return NextResponse.json({ ...result.state, locale, stickers });
 }

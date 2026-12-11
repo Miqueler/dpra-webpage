@@ -1,0 +1,125 @@
+// @vitest-environment jsdom
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Avatar } from "@/components/cosmetics/Avatar";
+import { HatWardrobe } from "@/components/cosmetics/HatWardrobe";
+import { LootboxOpener } from "@/components/cosmetics/LootboxOpener";
+import { useRouter } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { text } from "../helpers/messages";
+import { fakeRouter, renderWithIntl, type FakeRouter } from "../helpers/render";
+import { fakeSupabase, type FakeSupabase } from "../helpers/supabase";
+
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: vi.fn(),
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+}));
+vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
+
+let supabase: FakeSupabase;
+let router: FakeRouter;
+const lootbox = (key: string) => text("en", `games.lootbox.${key}`);
+const fill = (message: string, values: Record<string, string | number>) =>
+  Object.entries(values).reduce((m, [k, v]) => m.replace(`{${k}}`, String(v)), message);
+
+beforeEach(() => {
+  supabase = fakeSupabase();
+  router = fakeRouter();
+  vi.mocked(createClient).mockReturnValue(supabase as never);
+  vi.mocked(useRouter).mockReturnValue(router as never);
+});
+
+describe("Avatar", () => {
+  it("puts the hat worn on the picture", () => {
+    const { container } = renderWithIntl(
+      <Avatar src="https://lh3.googleusercontent.com/me.png" username="ana" hat="ushanka" size={64} />,
+    );
+    expect(screen.getByAltText("ana")).toBeVisible();
+    expect(container.querySelector('img[src*="/hats/ushanka.svg"]')).not.toBeNull();
+  });
+
+  it("shows the initial when there is no picture, and no hat when none is worn", () => {
+    const { container } = renderWithIntl(<Avatar src={null} username="boris" size={32} />);
+    expect(screen.getByRole("img", { name: "boris" })).toHaveTextContent("b");
+    expect(container.querySelector('img[src*="/hats/"]')).toBeNull();
+  });
+
+  it("ignores a hat it does not know", () => {
+    const { container } = renderWithIntl(<Avatar src={null} username="c" hat="nonsense" size={32} />);
+    expect(container.querySelector('img[src*="/hats/"]')).toBeNull();
+  });
+});
+
+describe("LootboxOpener", () => {
+  const openButton = () => screen.getByRole("button", { name: fill(lootbox("open"), { price: 100 }) });
+
+  it("opens a crate, shows the new hat and wears it on request", async () => {
+    supabase.rpc.mockResolvedValueOnce({
+      data: [{ hat: "ushanka", rarity: "rare", duplicate: false, refund: 0 }],
+      error: null,
+    } as never);
+    renderWithIntl(<LootboxOpener affordable />);
+    await userEvent.click(openButton());
+
+    const reveal = await screen.findByRole("status");
+    expect(reveal).toHaveTextContent(text("en", "games.hats.names.ushanka"));
+    expect(reveal).toHaveTextContent(text("en", "games.hats.rarities.rare"));
+    expect(reveal).toHaveTextContent(lootbox("new"));
+    expect(supabase.rpc).toHaveBeenCalledWith("open_lootbox");
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole("button", { name: lootbox("wear") }));
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("equip_hat", { hat_id: "ushanka" }));
+    expect(await screen.findByText(lootbox("wearing"))).toBeVisible();
+  });
+
+  it("says what a duplicate paid, and offers no wearing it again", async () => {
+    supabase.rpc.mockResolvedValueOnce({
+      data: [{ hat: "top-hat", rarity: "epic", duplicate: true, refund: 100 }],
+      error: null,
+    } as never);
+    renderWithIntl(<LootboxOpener affordable />);
+    await userEvent.click(openButton());
+    expect(await screen.findByRole("status")).toHaveTextContent(fill(lootbox("duplicate"), { coins: 100 }));
+    expect(screen.queryByRole("button", { name: lootbox("wear") })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: fill(lootbox("another"), { price: 100 }) })).toBeEnabled();
+  });
+
+  it("explains a crate it could not pay for", async () => {
+    supabase.rpc.mockResolvedValueOnce({ data: null, error: { message: "insufficient_coins" } } as never);
+    renderWithIntl(<LootboxOpener affordable />);
+    await userEvent.click(openButton());
+    expect(await screen.findByRole("alert")).toHaveTextContent(lootbox("errors.insufficient_coins"));
+    expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it("cannot be pressed without the coins", () => {
+    renderWithIntl(<LootboxOpener affordable={false} />);
+    expect(openButton()).toBeDisabled();
+  });
+});
+
+describe("HatWardrobe", () => {
+  it("wears the hat chosen, or none", async () => {
+    renderWithIntl(<HatWardrobe owned={["fedora", "ushanka"]} worn="fedora" />);
+    const fedora = screen.getByRole("radio", { name: /Fedora/ });
+    expect(fedora).toHaveAttribute("aria-checked", "true");
+
+    await userEvent.click(screen.getByRole("radio", { name: /Ushanka/ }));
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("equip_hat", { hat_id: "ushanka" }));
+    await waitFor(() => expect(screen.getByRole("radio", { name: /Ushanka/ })).toHaveAttribute("aria-checked", "true"));
+
+    await userEvent.click(screen.getByRole("radio", { name: new RegExp(text("en", "auth.profile.hat.none")) }));
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("equip_hat", { hat_id: null }));
+    expect(router.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("points to the crates when there are no hats yet", () => {
+    renderWithIntl(<HatWardrobe owned={[]} worn={null} />);
+    expect(screen.getByRole("link", { name: text("en", "auth.profile.hat.toCrates") })).toHaveAttribute(
+      "href",
+      "/games/lootbox",
+    );
+  });
+});

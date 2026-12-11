@@ -76,7 +76,14 @@ Easiest path (no CLI install needed):
    pays coins at each milestone; the milestones are the rows of
    `streak_milestones` and can be changed there), then
    `supabase/migrations/0017_best_rolls.sql` (the best ATZAR rolls of the
-   day, the week and all time, shown on `/atzar`).
+   day, the week and all time, shown on `/atzar`), then
+   `supabase/migrations/0018_stickers.sql` (the sticker album at
+   `/games/stickers` and the shop at `/games/shop`; the shop's prices are in
+   the `stickers` table, and must match `src/lib/cosmetics/catalog.ts`), then
+   `supabase/migrations/0019_lootboxes_and_hats.sql` (supply crates at
+   `/games/lootbox` and the hats worn on profile pictures; the odds and the
+   coins a duplicate pays are in `hat_rarities`, and must match
+   `src/lib/cosmetics/hats.ts`).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

@@ -1,10 +1,11 @@
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { AddFriendForm } from "@/components/atzar/AddFriendForm";
 import { AcceptFriendButton } from "@/components/atzar/AcceptFriendButton";
+import { Avatar } from "@/components/cosmetics/Avatar";
+import { wornHats } from "@/lib/cosmetics/worn";
 import type { Rank } from "@/lib/ranks";
 
 type MiniProfile = { id: string; username: string; avatar_url: string | null; rank: Rank };
@@ -49,20 +50,13 @@ export default async function AtzarFriendsPage({
       .in("id", otherIds);
     profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
   }
+  const hats = await wornHats(supabase, otherIds);
 
   function renderProfile(id: string) {
     const p = profileMap.get(id);
     return (
       <div className="flex items-center gap-3">
-        {p?.avatar_url && (
-          <Image
-            src={p.avatar_url}
-            alt={p.username}
-            width={32}
-            height={32}
-            className="h-8 w-8 border border-atzar-gold/30 object-cover"
-          />
-        )}
+        {p && <Avatar src={p.avatar_url} username={p.username} hat={hats.get(id)} size={32} className="mt-4" />}
         <div>
           <p className="text-sm text-party-cream">{p?.username ?? "—"}</p>
           {p?.rank && (

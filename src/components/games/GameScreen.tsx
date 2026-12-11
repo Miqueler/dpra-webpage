@@ -9,6 +9,8 @@ import type { InterrogationView } from "@/lib/games/interrogation";
 import type { NewspeakView } from "@/lib/games/newspeak";
 import type { QuotaView } from "@/lib/games/quota";
 import type { GameSlug } from "@/lib/games/registry";
+import { stickerById } from "@/lib/cosmetics/catalog";
+import { StickerArt } from "@/components/cosmetics/StickerArt";
 import { InterrogationBoard, interrogationShare } from "./InterrogationBoard";
 import { NewspeakBoard, newspeakShare } from "./NewspeakBoard";
 import { QuotaBoard, quotaShare } from "./QuotaBoard";
@@ -79,6 +81,37 @@ function LanguagePicker({ value, onChange }: { value: Locale; onChange: (languag
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** The stickers a move has just earned, with a way to the album. */
+function NewStickers({ ids }: { ids: string[] }) {
+  const t = useTranslations("games.stickers");
+  const stickers = ids.map(stickerById).filter((s) => s !== undefined);
+  if (stickers.length === 0) return null;
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-center gap-4 border border-atzar-gold/50 bg-atzar-gold/10 px-4 py-3"
+    >
+      <span className="text-xs uppercase tracking-widest text-atzar-gold">
+        {t("earned", { count: stickers.length })}
+      </span>
+      {stickers.map((sticker) => (
+        <span key={sticker.id} className="flex items-center gap-2">
+          <StickerArt art={sticker.art} className="h-12 w-12" />
+          <span className="font-display text-sm uppercase tracking-wide text-party-cream">
+            {t(`items.${sticker.id}.name`)}
+          </span>
+        </span>
+      ))}
+      <Link
+        href="/games/stickers"
+        className="text-xs uppercase tracking-widest text-party-cream/60 underline underline-offset-4 hover:text-party-cream"
+      >
+        {t("album.toAlbum")}
+      </Link>
     </div>
   );
 }
@@ -179,6 +212,7 @@ export function GameScreen({
             <p className="text-xs text-party-cream/50">{t("practiceHint")}</p>
           )}
           {game.state ? <Board game={game} language={language ?? locale} /> : <p className="text-sm text-party-cream/50">{t("loading")}</p>}
+          <NewStickers ids={game.newStickers} />
           {game.error && (
             <p role="alert" className="text-center text-sm text-party-red">
               {tErrors.has(game.error) ? tErrors(game.error) : tErrors("failed")}

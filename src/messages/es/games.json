@@ -122,5 +122,239 @@
     "submit": "Informar de la cifra más cercana",
     "won": "Cuota cumplida en {count, plural, one {# paso} other {# pasos}}. El Plan se ha cumplido.",
     "lost": "Cifra informada: {best}, a {off} de la cuota. El Plan se ha cumplido igualmente."
+  },
+  "stickers": {
+    "groups": {
+      "quota": "Plan Quinquenal",
+      "interrogation": "El Interrogatorio",
+      "newspeak": "Neolengua",
+      "streak": "Rachas",
+      "atzar": "ATZAR",
+      "shop": "De la tienda"
+    },
+    "album": {
+      "eyebrow": "Ministerio del Recreo",
+      "title": "Álbum de pegatinas",
+      "intro": "Las pegatinas se ganan jugando o se compran en la tienda. De momento el Ministerio las guarda aquí, en tu expediente.",
+      "count": "{owned} de {total} pegatinas",
+      "loggedOut": "Solo los ciudadanos tienen álbum. Entra para empezar el tuyo.",
+      "login": "Entrar",
+      "locked": "Aún no es tuya",
+      "inShop": "En la tienda · {price}¤",
+      "toShop": "Ir a la tienda",
+      "toAlbum": "Tu álbum",
+      "back": "Todos los juegos"
+    },
+    "shop": {
+      "eyebrow": "Ministerio del Recreo",
+      "title": "Tienda de pegatinas",
+      "intro": "Pegatinas matemáticas, emitidas por el Estado, a cambio de monedas DPRA. Cada una se vende una sola vez a cada ciudadano.",
+      "balance": "Tu saldo: {coins}¤",
+      "buy": "Comprar · {price}¤",
+      "owned": "En tu álbum",
+      "cannotAfford": "Faltan monedas",
+      "confirm": "¿Comprar {name} por {price}¤?",
+      "bought": "{name} ya está en tu álbum.",
+      "loggedOut": "Entra para comprar pegatinas.",
+      "errors": {
+        "insufficient_coins": "No tienes suficientes monedas DPRA, ciudadano.",
+        "already_owned": "Ya tienes esta pegatina.",
+        "not_for_sale": "Esta pegatina no está a la venta.",
+        "failed": "La compra ha fallado. Vuelve a intentarlo."
+      }
+    },
+    "earned": "{count, plural, one {# pegatina nueva} other {# pegatinas nuevas}}:",
+    "hub": {
+      "album": "Álbum de pegatinas",
+      "albumBody": "Gana pegatinas jugando; mira las que tienes.",
+      "shop": "Tienda de pegatinas",
+      "shopBody": "Gasta monedas DPRA en pegatinas matemáticas.",
+      "crates": "Cajas de suministros",
+      "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio."
+    },
+    "items": {
+      "op-add": {
+        "name": "Suma",
+        "hint": "Usa + en el Plan Quinquenal."
+      },
+      "op-sub": {
+        "name": "Resta",
+        "hint": "Usa − en el Plan Quinquenal."
+      },
+      "op-mul": {
+        "name": "Multiplicación",
+        "hint": "Usa × en el Plan Quinquenal."
+      },
+      "op-div": {
+        "name": "División",
+        "hint": "Usa ÷ en el Plan Quinquenal."
+      },
+      "quota-met": {
+        "name": "Plan cumplido",
+        "hint": "Cumple exactamente una cuota del Plan Quinquenal."
+      },
+      "quota-all-ops": {
+        "name": "Las cuatro operaciones",
+        "hint": "Cumple una cuota usando +, −, × y ÷."
+      },
+      "quota-six": {
+        "name": "Pleno empleo",
+        "hint": "Cumple una cuota usando los seis números."
+      },
+      "interrogation-won": {
+        "name": "Confesión",
+        "hint": "Encuentra el número en El Interrogatorio."
+      },
+      "interrogation-fast": {
+        "name": "Búsqueda binaria",
+        "hint": "Encuentra el número en 12 turnos o menos."
+      },
+      "interrogation-one-shot": {
+        "name": "Q.E.D.",
+        "hint": "Encuentra el número con tu primera acusación."
+      },
+      "newspeak-won": {
+        "name": "Nobueno",
+        "hint": "Resuelve una palabra de Neolengua."
+      },
+      "newspeak-quick": {
+        "name": "Doblepensar",
+        "hint": "Resuelve la Neolengua en dos intentos o menos."
+      },
+      "newspeak-polyglot": {
+        "name": "Políglota",
+        "hint": "Resuelve la Neolengua del día en los tres idiomas."
+      },
+      "streak-7": {
+        "name": "Una semana",
+        "hint": "Mantén una racha de 7 días."
+      },
+      "streak-30": {
+        "name": "Un mes",
+        "hint": "Mantén una racha de 30 días."
+      },
+      "streak-100": {
+        "name": "Centenario",
+        "hint": "Mantén una racha de 100 días."
+      },
+      "streak-365": {
+        "name": "Órbita completa",
+        "hint": "Mantén una racha de 365 días."
+      },
+      "atzar-first": {
+        "name": "Probabilidad",
+        "hint": "Tira en ATZAR por primera vez."
+      },
+      "pi": {
+        "name": "Pi"
+      },
+      "prometo": {
+        "name": "Puedo prometer y prometo"
+      },
+      "vap": {
+        "name": "Valor propio"
+      },
+      "vep": {
+        "name": "Vector propio"
+      },
+      "r3": {
+        "name": "Espacio tridimensional"
+      },
+      "euler": {
+        "name": "Identidad de Euler"
+      },
+      "infinity": {
+        "name": "Infinito"
+      },
+      "aleph": {
+        "name": "Álef cero"
+      },
+      "epsilon": {
+        "name": "Sea ε > 0"
+      },
+      "trivial": {
+        "name": "Trivial"
+      },
+      "nabla": {
+        "name": "Nabla"
+      },
+      "integral": {
+        "name": "Integral"
+      },
+      "phi": {
+        "name": "Número áureo"
+      },
+      "sum": {
+        "name": "Sumatorio"
+      },
+      "point-nine": {
+        "name": "0,999… = 1"
+      },
+      "exists-unique": {
+        "name": "Existe un único"
+      }
+    }
+  },
+  "lootbox": {
+    "eyebrow": "Ministerio de Abastos",
+    "title": "Cajas de suministros",
+    "intro": "Cada caja contiene un sombrero, repartido al azar por el Ministerio. Los sombreros no se encuentran en ningún otro sitio. Un sombrero que ya tienes se devuelve al Estado, que te lo paga según su rareza.",
+    "balance": "Tu saldo: {coins}¤",
+    "open": "Abrir una caja · {price}¤",
+    "opening": "Abriendo…",
+    "another": "Abrir otra · {price}¤",
+    "cannotAfford": "Faltan monedas",
+    "loggedOut": "Solo los ciudadanos reciben cajas.",
+    "login": "Entrar",
+    "new": "¡Sombrero nuevo!",
+    "duplicate": "Repetido: el Estado te paga {coins}¤",
+    "wear": "Ponérmelo",
+    "wearing": "Lo llevas puesto",
+    "duplicates": "Repetidos",
+    "rarity": "Rareza",
+    "refund": "Repetido paga",
+    "collection": "Sombreros",
+    "collected": "{owned} de {total} sombreros",
+    "copies": "×{count}",
+    "unknown": "Aún no encontrado",
+    "toProfile": "Elige tu sombrero en tu expediente",
+    "errors": {
+      "insufficient_coins": "No tienes suficientes monedas DPRA, ciudadano.",
+      "failed": "No se ha podido abrir la caja. Vuelve a intentarlo."
+    },
+    "credits": "Dibujos de sombreros de Delapouite y Lorc, de game-icons.net, bajo CC BY 3.0; recoloreados."
+  },
+  "hats": {
+    "names": {
+      "billed-cap": "Gorra",
+      "winter-hat": "Gorro de lana",
+      "party-hat": "Gorro de fiesta",
+      "propeller-beanie": "Gorro de hélice",
+      "chef-toque": "Gorro de chef",
+      "graduate-cap": "Birrete",
+      "skimmer-hat": "Canotier",
+      "mining-helmet": "Casco de minero",
+      "ushanka": "Ushanka",
+      "phrygian-cap": "Gorro frigio",
+      "fedora": "Fedora",
+      "western-hat": "Sombrero vaquero",
+      "sombrero": "Sombrero mexicano",
+      "pirate-hat": "Sombrero pirata",
+      "santa-hat": "Gorro de Papá Noel",
+      "top-hat": "Chistera",
+      "magic-hat": "Sombrero de mago",
+      "pointy-hat": "Sombrero de hechicero",
+      "viking-helmet": "Casco vikingo",
+      "jester-hat": "Gorro de bufón",
+      "imperial-crown": "Corona imperial",
+      "laurel-crown": "Corona de laurel",
+      "astronaut-helmet": "Casco de cosmonauta"
+    },
+    "rarities": {
+      "common": "Común",
+      "rare": "Raro",
+      "epic": "Épico",
+      "legendary": "Legendario"
+    }
   }
 }

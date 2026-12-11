@@ -8,7 +8,10 @@ export type CoinReason =
   | "event_grant"
   | "roll_purchase"
   | "game_reward"
-  | "streak_bonus";
+  | "streak_bonus"
+  | "sticker_purchase"
+  | "lootbox_purchase"
+  | "hat_duplicate";
 
 export type Profile = {
   id: string;
@@ -138,6 +141,30 @@ export type BestRoll = {
   /** The number rolled, if the play reported one. */
   roll: number | null;
   played_at: string;
+};
+
+export type StickerRow = { id: string; price: number | null };
+
+export type CitizenSticker = {
+  user_id: string;
+  sticker: string;
+  source: "earned" | "shop";
+  acquired_at: string;
+};
+
+export type CitizenHat = {
+  user_id: string;
+  hat: string;
+  copies: number;
+  equipped: boolean;
+  acquired_at: string;
+};
+
+export type OpenedLootbox = {
+  hat: string;
+  rarity: "common" | "rare" | "epic" | "legendary";
+  duplicate: boolean;
+  refund: number;
 };
 
 export type DailyGameResult = {
@@ -271,6 +298,24 @@ export type Database = {
         Update: Partial<ActivityDay>;
         Relationships: [];
       };
+      citizen_hats: {
+        Row: CitizenHat;
+        Insert: Pick<CitizenHat, "user_id" | "hat"> & Partial<CitizenHat>;
+        Update: Partial<CitizenHat>;
+        Relationships: [];
+      };
+      stickers: {
+        Row: StickerRow;
+        Insert: StickerRow;
+        Update: Partial<StickerRow>;
+        Relationships: [];
+      };
+      citizen_stickers: {
+        Row: CitizenSticker;
+        Insert: Omit<CitizenSticker, "acquired_at"> & { acquired_at?: string };
+        Update: Partial<CitizenSticker>;
+        Relationships: [];
+      };
       streak_milestones: {
         Row: StreakMilestone;
         Insert: StreakMilestone;
@@ -371,6 +416,22 @@ export type Database = {
       sticker_storage_usage: {
         Args: Record<string, never>;
         Returns: StickerStorageUsage[];
+      };
+      open_lootbox: {
+        Args: Record<string, never>;
+        Returns: OpenedLootbox[];
+      };
+      equip_hat: {
+        Args: { hat_id: string | null };
+        Returns: undefined;
+      };
+      award_stickers: {
+        Args: { target_user: string; sticker_ids: string[] };
+        Returns: string[];
+      };
+      buy_sticker: {
+        Args: { sticker_id: string };
+        Returns: number;
       };
       best_rolls: {
         Args: { period: "day" | "week" | "all"; max_rows?: number };

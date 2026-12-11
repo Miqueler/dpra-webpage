@@ -122,5 +122,239 @@
     "submit": "Informa de la xifra més propera",
     "won": "Quota complerta en {count, plural, one {# pas} other {# passos}}. El Pla s'ha complert.",
     "lost": "Xifra informada: {best}, a {off} de la quota. El Pla s'ha complert igualment."
+  },
+  "stickers": {
+    "groups": {
+      "quota": "Pla Quinquennal",
+      "interrogation": "L'Interrogatori",
+      "newspeak": "Neollengua",
+      "streak": "Ratxes",
+      "atzar": "ATZAR",
+      "shop": "De la botiga"
+    },
+    "album": {
+      "eyebrow": "Ministeri de l'Esbarjo",
+      "title": "Àlbum d'adhesius",
+      "intro": "Els adhesius es guanyen jugant o es compren a la botiga. De moment el Ministeri els guarda aquí, al teu expedient.",
+      "count": "{owned} de {total} adhesius",
+      "loggedOut": "Només els ciutadans tenen àlbum. Entra per començar el teu.",
+      "login": "Entra",
+      "locked": "Encara no és teu",
+      "inShop": "A la botiga · {price}¤",
+      "toShop": "Ves a la botiga",
+      "toAlbum": "El teu àlbum",
+      "back": "Tots els jocs"
+    },
+    "shop": {
+      "eyebrow": "Ministeri de l'Esbarjo",
+      "title": "Botiga d'adhesius",
+      "intro": "Adhesius matemàtics, emesos per l'Estat, a canvi de monedes DPRA. Cadascun es ven un sol cop a cada ciutadà.",
+      "balance": "El teu saldo: {coins}¤",
+      "buy": "Compra · {price}¤",
+      "owned": "Al teu àlbum",
+      "cannotAfford": "Falten monedes",
+      "confirm": "Vols comprar {name} per {price}¤?",
+      "bought": "{name} ja és al teu àlbum.",
+      "loggedOut": "Entra per comprar adhesius.",
+      "errors": {
+        "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
+        "already_owned": "Ja tens aquest adhesiu.",
+        "not_for_sale": "Aquest adhesiu no està a la venda.",
+        "failed": "La compra ha fallat. Torna-ho a provar."
+      }
+    },
+    "earned": "{count, plural, one {# adhesiu nou} other {# adhesius nous}}:",
+    "hub": {
+      "album": "Àlbum d'adhesius",
+      "albumBody": "Guanya adhesius jugant; mira els que tens.",
+      "shop": "Botiga d'adhesius",
+      "shopBody": "Gasta monedes DPRA en adhesius matemàtics.",
+      "crates": "Caixes de subministraments",
+      "cratesBody": "100¤ la caixa, amb un barret a l'atzar a dins. Els barrets no es troben enlloc més."
+    },
+    "items": {
+      "op-add": {
+        "name": "Suma",
+        "hint": "Fes servir + al Pla Quinquennal."
+      },
+      "op-sub": {
+        "name": "Resta",
+        "hint": "Fes servir − al Pla Quinquennal."
+      },
+      "op-mul": {
+        "name": "Multiplicació",
+        "hint": "Fes servir × al Pla Quinquennal."
+      },
+      "op-div": {
+        "name": "Divisió",
+        "hint": "Fes servir ÷ al Pla Quinquennal."
+      },
+      "quota-met": {
+        "name": "Pla complert",
+        "hint": "Compleix exactament una quota del Pla Quinquennal."
+      },
+      "quota-all-ops": {
+        "name": "Les quatre operacions",
+        "hint": "Compleix una quota fent servir +, −, × i ÷."
+      },
+      "quota-six": {
+        "name": "Ple ocupació",
+        "hint": "Compleix una quota fent servir els sis nombres."
+      },
+      "interrogation-won": {
+        "name": "Confessió",
+        "hint": "Troba el nombre a L'Interrogatori."
+      },
+      "interrogation-fast": {
+        "name": "Cerca binària",
+        "hint": "Troba el nombre en 12 torns o menys."
+      },
+      "interrogation-one-shot": {
+        "name": "Q.E.D.",
+        "hint": "Troba el nombre amb la primera acusació."
+      },
+      "newspeak-won": {
+        "name": "Nobo",
+        "hint": "Resol una paraula de Neollengua."
+      },
+      "newspeak-quick": {
+        "name": "Doblepensar",
+        "hint": "Resol la Neollengua en dos intents o menys."
+      },
+      "newspeak-polyglot": {
+        "name": "Políglota",
+        "hint": "Resol la Neollengua del dia en les tres llengües."
+      },
+      "streak-7": {
+        "name": "Una setmana",
+        "hint": "Mantén una ratxa de 7 dies."
+      },
+      "streak-30": {
+        "name": "Un mes",
+        "hint": "Mantén una ratxa de 30 dies."
+      },
+      "streak-100": {
+        "name": "Centenari",
+        "hint": "Mantén una ratxa de 100 dies."
+      },
+      "streak-365": {
+        "name": "Òrbita completa",
+        "hint": "Mantén una ratxa de 365 dies."
+      },
+      "atzar-first": {
+        "name": "Probabilitat",
+        "hint": "Tira a l'ATZAR per primer cop."
+      },
+      "pi": {
+        "name": "Pi"
+      },
+      "prometo": {
+        "name": "Puc prometre i prometo"
+      },
+      "vap": {
+        "name": "Valor propi"
+      },
+      "vep": {
+        "name": "Vector propi"
+      },
+      "r3": {
+        "name": "Espai tridimensional"
+      },
+      "euler": {
+        "name": "Identitat d'Euler"
+      },
+      "infinity": {
+        "name": "Infinit"
+      },
+      "aleph": {
+        "name": "Àlef zero"
+      },
+      "epsilon": {
+        "name": "Sigui ε > 0"
+      },
+      "trivial": {
+        "name": "Trivial"
+      },
+      "nabla": {
+        "name": "Nabla"
+      },
+      "integral": {
+        "name": "Integral"
+      },
+      "phi": {
+        "name": "Nombre auri"
+      },
+      "sum": {
+        "name": "Sumatori"
+      },
+      "point-nine": {
+        "name": "0,999… = 1"
+      },
+      "exists-unique": {
+        "name": "Existeix un únic"
+      }
+    }
+  },
+  "lootbox": {
+    "eyebrow": "Ministeri de Proveïments",
+    "title": "Caixes de subministraments",
+    "intro": "Cada caixa conté un barret, repartit a l'atzar pel Ministeri. Els barrets no es troben enlloc més. Un barret que ja tens es retorna a l'Estat, que te'l paga segons la seva raresa.",
+    "balance": "El teu saldo: {coins}¤",
+    "open": "Obre una caixa · {price}¤",
+    "opening": "Obrint…",
+    "another": "Obre'n una altra · {price}¤",
+    "cannotAfford": "Falten monedes",
+    "loggedOut": "Només els ciutadans reben caixes.",
+    "login": "Entra",
+    "new": "Barret nou!",
+    "duplicate": "Repetit: l'Estat et paga {coins}¤",
+    "wear": "Posa-me'l",
+    "wearing": "El portes posat",
+    "duplicates": "Repetits",
+    "rarity": "Raresa",
+    "refund": "Repetit paga",
+    "collection": "Barrets",
+    "collected": "{owned} de {total} barrets",
+    "copies": "×{count}",
+    "unknown": "Encara no trobat",
+    "toProfile": "Tria el teu barret al teu expedient",
+    "errors": {
+      "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
+      "failed": "No s'ha pogut obrir la caixa. Torna-ho a provar."
+    },
+    "credits": "Dibuixos de barrets de Delapouite i Lorc, de game-icons.net, sota CC BY 3.0; acolorits de nou."
+  },
+  "hats": {
+    "names": {
+      "billed-cap": "Gorra",
+      "winter-hat": "Gorro de llana",
+      "party-hat": "Barret de festa",
+      "propeller-beanie": "Gorro d'hèlix",
+      "chef-toque": "Barret de xef",
+      "graduate-cap": "Birret",
+      "skimmer-hat": "Canotier",
+      "mining-helmet": "Casc de miner",
+      "ushanka": "Ushanka",
+      "phrygian-cap": "Barret frigi",
+      "fedora": "Fedora",
+      "western-hat": "Barret de cowboy",
+      "sombrero": "Sombrero mexicà",
+      "pirate-hat": "Barret pirata",
+      "santa-hat": "Barret de Pare Noel",
+      "top-hat": "Barret de copa",
+      "magic-hat": "Barret de mag",
+      "pointy-hat": "Barret de bruixot",
+      "viking-helmet": "Casc víking",
+      "jester-hat": "Barret de bufó",
+      "imperial-crown": "Corona imperial",
+      "laurel-crown": "Corona de llorer",
+      "astronaut-helmet": "Casc de cosmonauta"
+    },
+    "rarities": {
+      "common": "Comú",
+      "rare": "Rar",
+      "epic": "Èpic",
+      "legendary": "Llegendari"
+    }
   }
 }

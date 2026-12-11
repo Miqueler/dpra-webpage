@@ -136,6 +136,9 @@
     "event_grant": "Asignación de evento especial",
     "roll_purchase": "Compra de tirada",
     "game_reward": "Recompensa de juego diario",
-    "streak_bonus": "Premio de racha"
+    "streak_bonus": "Premio de racha",
+    "sticker_purchase": "Compra de pegatina",
+    "lootbox_purchase": "Compra de caja",
+    "hat_duplicate": "Sombrero repetido"
   }
 }

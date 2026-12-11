@@ -18,9 +18,11 @@ export type GameHandle<View> = {
   clearError: () => void;
   /** Practice only: deal a new puzzle. */
   restart: () => void;
+  /** Stickers the last move earned that the citizen did not have yet. */
+  newStickers: string[];
 };
 
-type Response<View> = GameState<View> & { error?: string; moves?: unknown[] };
+type Response<View> = GameState<View> & { error?: string; moves?: unknown[]; stickers?: string[] };
 
 /**
  * Plays a game through /api/games/<slug>. The daily game is kept by the
@@ -39,6 +41,7 @@ export function useGame<View>(
   const [state, setState] = useState(initial);
   const [practice, setPractice] = useState<{ id: string; moves: unknown[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [newStickers, setNewStickers] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
 
   const post = useCallback(
@@ -84,6 +87,7 @@ export function useGame<View>(
             resolve(false);
             return;
           }
+          if (data.stickers?.length) setNewStickers(data.stickers);
           if (mode === "practice" && practice && data.moves) {
             setPractice({ id: practice.id, moves: data.moves });
           }
@@ -95,5 +99,5 @@ export function useGame<View>(
     [post, mode, practice, router],
   );
 
-  return { state, pending, error, send, clearError: () => setError(null), restart };
+  return { state, pending, error, send, clearError: () => setError(null), restart, newStickers };
 }

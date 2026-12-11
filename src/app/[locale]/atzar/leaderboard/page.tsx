@@ -1,7 +1,8 @@
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
+import { Avatar } from "@/components/cosmetics/Avatar";
+import { wornHats } from "@/lib/cosmetics/worn";
 
 export default async function AtzarLeaderboardPage({
   params,
@@ -19,6 +20,7 @@ export default async function AtzarLeaderboardPage({
     .select("*")
     .order("best_score", { ascending: false })
     .limit(50);
+  const hats = await wornHats(supabase, (rows ?? []).map((row) => row.user_id));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-8">
@@ -50,15 +52,13 @@ export default async function AtzarLeaderboardPage({
                   </td>
                   <td className="px-4 py-3 sm:px-6">
                     <div className="flex items-center gap-3">
-                      {row.avatar_url && (
-                        <Image
-                          src={row.avatar_url}
-                          alt={row.username}
-                          width={28}
-                          height={28}
-                          className="h-7 w-7 border border-atzar-gold/30 object-cover"
-                        />
-                      )}
+                      <Avatar
+                        src={row.avatar_url}
+                        username={row.username}
+                        hat={hats.get(row.user_id)}
+                        size={28}
+                        className="mt-3"
+                      />
                       <div>
                         <p className="text-party-cream">{row.username}</p>
                         <p className="text-xs uppercase tracking-widest text-party-cream/40">
