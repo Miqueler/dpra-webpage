@@ -65,7 +65,8 @@
     "coins": "Concedeix monedes",
     "rolls": "Tirades",
     "delete": "Elimina el ciutadà",
-    "bulletin": "Butlletí de la setmana"
+    "bulletin": "Butlletí de la setmana",
+    "stickers": "Adhesius"
   },
   "empty": "No s'ha trobat cap ciutadà al registre.",
   "rankForm": {
@@ -140,5 +141,12 @@
     "sticker_purchase": "Compra d'adhesiu",
     "lootbox_purchase": "Compra de caixa",
     "hat_duplicate": "Barret repetit"
+  },
+  "stickers": {
+    "title": "Adhesius",
+    "hint": "Treure un adhesiu comprat a la botiga no en retorna les monedes.",
+    "empty": "Cap adhesiu.",
+    "remove": "Treu {name}",
+    "confirm": "Vols treure {name} de l'àlbum d'aquest ciutadà? Les monedes no es retornen."
   }
 }

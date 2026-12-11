@@ -143,7 +143,8 @@
       "inShop": "En la tienda · {price}¤",
       "toShop": "Ir a la tienda",
       "toAlbum": "Tu álbum",
-      "back": "Todos los juegos"
+      "back": "Todos los juegos",
+      "secret": "Secreta: verás cómo cuando la tengas."
     },
     "shop": {
       "eyebrow": "Ministerio del Recreo",

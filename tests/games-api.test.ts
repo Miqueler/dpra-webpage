@@ -92,19 +92,12 @@ describe("practice", () => {
     expect(body.view.guesses).toEqual([]);
   });
 
-  it("awards stickers to a citizen who practises, but not to a visitor", async () => {
-    const move = { kind: "combine", a: 0, op: "*", b: 1 };
-    await call("quota", { mode: "practice", practice: { id, moves: [] }, move });
-    expect(admin.rpc).not.toHaveBeenCalled();
-
+  it("gives no stickers for practice, even to a citizen", async () => {
     signIn("22222222-2222-2222-2222-222222222222");
-    admin.rpc.mockResolvedValue({ data: ["op-mul"], error: null } as never);
+    const move = { kind: "combine", a: 0, op: "*", b: 1 };
     const body = await (await call("quota", { mode: "practice", practice: { id, moves: [] }, move })).json();
-    expect(admin.rpc).toHaveBeenCalledWith("award_stickers", {
-      target_user: "22222222-2222-2222-2222-222222222222",
-      sticker_ids: ["op-mul"],
-    });
-    expect(body.stickers).toEqual(["op-mul"]);
+    expect(admin.rpc).not.toHaveBeenCalled();
+    expect(body.stickers).toBeUndefined();
   });
 
   it("refuses a made-up id or too many moves", async () => {

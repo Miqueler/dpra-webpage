@@ -59,7 +59,7 @@ describe("LootboxOpener", () => {
       data: [{ hat: "ushanka", rarity: "rare", duplicate: false, refund: 0 }],
       error: null,
     } as never);
-    renderWithIntl(<LootboxOpener affordable />);
+    renderWithIntl(<LootboxOpener affordable suspense={false} />);
     await userEvent.click(openButton());
 
     const reveal = await screen.findByRole("status");
@@ -79,7 +79,7 @@ describe("LootboxOpener", () => {
       data: [{ hat: "top-hat", rarity: "epic", duplicate: true, refund: 100 }],
       error: null,
     } as never);
-    renderWithIntl(<LootboxOpener affordable />);
+    renderWithIntl(<LootboxOpener affordable suspense={false} />);
     await userEvent.click(openButton());
     expect(await screen.findByRole("status")).toHaveTextContent(fill(lootbox("duplicate"), { coins: 100 }));
     expect(screen.queryByRole("button", { name: lootbox("wear") })).not.toBeInTheDocument();
@@ -88,10 +88,26 @@ describe("LootboxOpener", () => {
 
   it("explains a crate it could not pay for", async () => {
     supabase.rpc.mockResolvedValueOnce({ data: null, error: { message: "insufficient_coins" } } as never);
-    renderWithIntl(<LootboxOpener affordable />);
+    renderWithIntl(<LootboxOpener affordable suspense={false} />);
     await userEvent.click(openButton());
     expect(await screen.findByRole("alert")).toHaveTextContent(lootbox("errors.insufficient_coins"));
     expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it("shakes the crate a moment before showing the hat", async () => {
+    supabase.rpc.mockResolvedValueOnce({
+      data: [{ hat: "fedora", rarity: "common", duplicate: false, refund: 0 }],
+      error: null,
+    } as never);
+    renderWithIntl(<LootboxOpener affordable />);
+    await userEvent.click(openButton());
+
+    expect(screen.getByRole("button", { name: lootbox("opening") })).toBeDisabled();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(await screen.findByRole("status", undefined, { timeout: 3000 })).toHaveTextContent(
+      text("en", "games.hats.names.fedora"),
+    );
   });
 
   it("cannot be pressed without the coins", () => {
@@ -121,5 +137,35 @@ describe("HatWardrobe", () => {
       "href",
       "/games/lootbox",
     );
+  });
+});
+
+describe("CitizenStickers", () => {
+  it("removes a sticker once the admin confirms, and refreshes the file", async () => {
+    const { CitizenStickers } = await import("@/components/admin/CitizenStickers");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderWithIntl(<CitizenStickers userId="u1" stickers={["pi", "op-add"]} />);
+    const name = text("en", "games.stickers.items.pi.name");
+    await userEvent.click(
+      screen.getByRole("button", { name: text("en", "admin.stickers.remove").replace("{name}", name) }),
+    );
+    await waitFor(() =>
+      expect(supabase.rpc).toHaveBeenCalledWith("remove_sticker", { target_user: "u1", sticker_id: "pi" }),
+    );
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("removes nothing if the admin thinks better of it", async () => {
+    const { CitizenStickers } = await import("@/components/admin/CitizenStickers");
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderWithIntl(<CitizenStickers userId="u1" stickers={["pi"]} />);
+    await userEvent.click(screen.getByRole("button"));
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it("says when the album is empty", async () => {
+    const { CitizenStickers } = await import("@/components/admin/CitizenStickers");
+    renderWithIntl(<CitizenStickers userId="u1" stickers={[]} />);
+    expect(screen.getByText(text("en", "admin.stickers.empty"))).toBeVisible();
   });
 });

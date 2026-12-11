@@ -65,7 +65,8 @@
     "coins": "Conceder monedas",
     "rolls": "Tiradas",
     "delete": "Eliminar ciudadano",
-    "bulletin": "Boletín de la semana"
+    "bulletin": "Boletín de la semana",
+    "stickers": "Pegatinas"
   },
   "empty": "No se ha encontrado ningún ciudadano en el registro.",
   "rankForm": {
@@ -140,5 +141,12 @@
     "sticker_purchase": "Compra de pegatina",
     "lootbox_purchase": "Compra de caja",
     "hat_duplicate": "Sombrero repetido"
+  },
+  "stickers": {
+    "title": "Pegatinas",
+    "hint": "Quitar una pegatina comprada en la tienda no devuelve sus monedas.",
+    "empty": "Sin pegatinas.",
+    "remove": "Quitar {name}",
+    "confirm": "¿Quitar {name} del álbum de este ciudadano? Las monedas no se devuelven."
   }
 }

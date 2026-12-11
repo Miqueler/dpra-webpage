@@ -65,7 +65,8 @@
     "coins": "Grant coins",
     "rolls": "Rolls",
     "delete": "Delete citizen",
-    "bulletin": "Weekly bulletin"
+    "bulletin": "Weekly bulletin",
+    "stickers": "Stickers"
   },
   "empty": "No citizens found in the register.",
   "rankForm": {
@@ -140,5 +141,12 @@
     "sticker_purchase": "Sticker purchase",
     "lootbox_purchase": "Lootbox purchase",
     "hat_duplicate": "Duplicate hat"
+  },
+  "stickers": {
+    "title": "Stickers",
+    "hint": "Removing a sticker bought in the shop does not refund its coins.",
+    "empty": "No stickers.",
+    "remove": "Remove {name}",
+    "confirm": "Remove {name} from this citizen's album? Coins are not refunded."
   }
 }

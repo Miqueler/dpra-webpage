@@ -83,7 +83,9 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0019_lootboxes_and_hats.sql` (supply crates at
    `/games/lootbox` and the hats worn on profile pictures; the odds and the
    coins a duplicate pays are in `hat_rarities`, and must match
-   `src/lib/cosmetics/hats.ts`).
+   `src/lib/cosmetics/hats.ts`), then
+   `supabase/migrations/0020_admin_remove_stickers.sql` (admins see each
+   citizen's stickers in `/admin` and can remove them).
    Run the files in number order.
 
 ### Alternative: Supabase CLI
