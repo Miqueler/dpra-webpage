@@ -66,14 +66,16 @@ export default async function StickerAlbumPage({ params }: { params: Promise<{ l
                     <span className="font-display text-sm uppercase tracking-wide text-party-cream">
                       {name}
                     </span>
-                    {/* How an earned sticker is earned stays secret until it is. */}
-                    <span className="text-xs text-party-cream/50">
-                      {sticker.price !== undefined
-                        ? !has && t("album.inShop", { price: sticker.price })
-                        : has
-                          ? t(`items.${sticker.id}.hint`)
-                          : t("album.secret")}
-                    </span>
+                    {/* How an earned sticker is earned is told only once it is. */}
+                    {sticker.price !== undefined
+                      ? !has && (
+                          <span className="text-xs text-party-cream/50">
+                            {t("album.inShop", { price: sticker.price })}
+                          </span>
+                        )
+                      : has && (
+                          <span className="text-xs text-party-cream/50">{t(`items.${sticker.id}.hint`)}</span>
+                        )}
                   </li>
                 );
               })}
