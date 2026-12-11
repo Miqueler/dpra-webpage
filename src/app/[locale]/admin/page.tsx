@@ -12,6 +12,7 @@ import { DeleteCitizenButton } from "@/components/admin/DeleteCitizenButton";
 import { RollsTable } from "@/components/admin/RollsTable";
 import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
 import { CleanUnusedPhotosButton } from "@/components/admin/CleanUnusedPhotosButton";
+import { CitizenStickers } from "@/components/admin/CitizenStickers";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { STORAGE_QUOTA_BYTES, formatBytes } from "@/lib/stickers";
 
@@ -72,6 +73,7 @@ export default async function AdminPage({
     { data: authSettings },
     { data: editorRows },
     { data: storageRows },
+    { data: stickerRows },
   ] = await Promise.all([
       supabase.rpc("admin_citizens"),
       supabase
@@ -88,6 +90,7 @@ export default async function AdminPage({
       supabase.from("auth_settings").select("email_login_enabled").maybeSingle(),
       supabase.from("bulletin_editors").select("user_id"),
       supabase.rpc("sticker_storage_usage"),
+      supabase.from("citizen_stickers").select("user_id, sticker").order("acquired_at"),
     ]);
 
   const citizens = citizenRows ?? [];
@@ -96,6 +99,10 @@ export default async function AdminPage({
   const usernames = new Map(citizens.map((c) => [c.id, c.username]));
   const storage = storageRows?.[0] ?? null;
   const bulletinEditors = new Set((editorRows ?? []).map((row) => row.user_id));
+  const albums = new Map<string, string[]>();
+  for (const row of stickerRows ?? []) {
+    albums.set(row.user_id, [...(albums.get(row.user_id) ?? []), row.sticker]);
+  }
 
   const t = await getTranslations("admin");
   const tRanks = await getTranslations("common.ranks");
@@ -310,6 +317,12 @@ export default async function AdminPage({
                           enabled={bulletinEditors.has(citizen.id)}
                         />
                       )}
+                    </div>
+                    <div className="lg:col-span-2">
+                      <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">
+                        {t("actions.stickers")}
+                      </p>
+                      <CitizenStickers userId={citizen.id} stickers={albums.get(citizen.id) ?? []} />
                     </div>
                     <div className="min-w-0 lg:col-span-2">
                       <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">

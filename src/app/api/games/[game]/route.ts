@@ -104,10 +104,8 @@ async function practice(slug: GameSlug, locale: Locale, body: Body) {
   }
   const result = await playMove(slug, source, locale, moves, body.move);
   if (!result.ok) return fail(result.error, 400, result.state);
-  // Practice is open to visitors; citizens also earn stickers with it.
-  const { data: auth } = await (await createClient()).auth.getUser();
-  const stickers = auth.user ? await award(auth.user.id, slug, result.state, result.moves) : [];
-  return NextResponse.json({ ...result.state, moves: result.moves, stickers });
+  // Stickers are earned only in the daily game.
+  return NextResponse.json({ ...result.state, moves: result.moves });
 }
 
 async function daily(slug: GameSlug, requested: Locale, body: Body) {

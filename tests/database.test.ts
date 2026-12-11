@@ -1891,3 +1891,40 @@ describe("lootboxes and hats", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("remove_sticker", () => {
+  it("lets an admin see a citizen's album and take a sticker out, without refunding it", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await db.admin("update profiles set coins = 200 where id = $1", [me.id]);
+    await db.as(me.id, "select buy_sticker('pi')");
+    await db.admin("select award_stickers($1, array['op-add'])", [me.id]);
+
+    expect(
+      await db.as(admin.id, "select sticker from citizen_stickers where user_id = $1 order by sticker", [me.id]),
+    ).toEqual([{ sticker: "op-add" }, { sticker: "pi" }]);
+
+    await db.as(admin.id, "select remove_sticker($1, 'pi')", [me.id]);
+    expect(await db.as(me.id, "select sticker from citizen_stickers")).toEqual([{ sticker: "op-add" }]);
+    expect((await db.profile(me.id)).coins).toBe(120);
+
+    // It can be bought again.
+    await db.as(me.id, "select buy_sticker('pi')");
+    expect((await db.profile(me.id)).coins).toBe(40);
+  });
+
+  it("is refused to citizens who are not admins", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    await db.admin("select award_stickers($1, array['op-add'])", [other.id]);
+    await expect(db.as(me.id, "select remove_sticker($1, 'op-add')", [other.id])).rejects.toThrow(
+      /Only the Commissariat/,
+    );
+    await expect(db.as(me.id, "select remove_sticker($1, 'op-add')", [me.id])).rejects.toThrow(
+      /Only the Commissariat/,
+    );
+    expect(await db.admin("select sticker from citizen_stickers where user_id = $1", [other.id])).toEqual([
+      { sticker: "op-add" },
+    ]);
+  });
+});

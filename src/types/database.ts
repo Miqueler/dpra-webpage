@@ -425,6 +425,10 @@ export type Database = {
         Args: { hat_id: string | null };
         Returns: undefined;
       };
+      remove_sticker: {
+        Args: { target_user: string; sticker_id: string };
+        Returns: undefined;
+      };
       award_stickers: {
         Args: { target_user: string; sticker_ids: string[] };
         Returns: string[];

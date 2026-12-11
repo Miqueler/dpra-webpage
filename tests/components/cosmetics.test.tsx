@@ -123,3 +123,33 @@ describe("HatWardrobe", () => {
     );
   });
 });
+
+describe("CitizenStickers", () => {
+  it("removes a sticker once the admin confirms, and refreshes the file", async () => {
+    const { CitizenStickers } = await import("@/components/admin/CitizenStickers");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderWithIntl(<CitizenStickers userId="u1" stickers={["pi", "op-add"]} />);
+    const name = text("en", "games.stickers.items.pi.name");
+    await userEvent.click(
+      screen.getByRole("button", { name: text("en", "admin.stickers.remove").replace("{name}", name) }),
+    );
+    await waitFor(() =>
+      expect(supabase.rpc).toHaveBeenCalledWith("remove_sticker", { target_user: "u1", sticker_id: "pi" }),
+    );
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("removes nothing if the admin thinks better of it", async () => {
+    const { CitizenStickers } = await import("@/components/admin/CitizenStickers");
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderWithIntl(<CitizenStickers userId="u1" stickers={["pi"]} />);
+    await userEvent.click(screen.getByRole("button"));
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it("says when the album is empty", async () => {
+    const { CitizenStickers } = await import("@/components/admin/CitizenStickers");
+    renderWithIntl(<CitizenStickers userId="u1" stickers={[]} />);
+    expect(screen.getByText(text("en", "admin.stickers.empty"))).toBeVisible();
+  });
+});
