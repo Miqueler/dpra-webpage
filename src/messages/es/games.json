@@ -199,7 +199,8 @@
       "shop": "Tienda de logros",
       "shopBody": "Gasta monedas DPRA en logros matemáticos.",
       "crates": "Cajas de suministros",
-      "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio."
+      "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio.",
+      "cratesGifts": "{count, plural, one {# caja regalada por abrir} other {# cajas regaladas por abrir}}"
     },
     "items": {
       "op-add": {

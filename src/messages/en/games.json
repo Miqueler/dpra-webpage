@@ -199,7 +199,8 @@
       "shop": "Achievement shop",
       "shopBody": "Spend DPRA coins on mathematical achievements.",
       "crates": "Supply crates",
-      "cratesBody": "100¤ a crate, one random hat inside. Hats are found nowhere else."
+      "cratesBody": "100¤ a crate, one random hat inside. Hats are found nowhere else.",
+      "cratesGifts": "{count, plural, one {# gifted crate to open} other {# gifted crates to open}}"
     },
     "items": {
       "op-add": {

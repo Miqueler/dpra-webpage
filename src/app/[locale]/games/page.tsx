@@ -44,6 +44,17 @@ export default async function GamesPage({
     rows = (data ?? []) as Row[];
   }
 
+  // Crates gifted to this citizen and not opened yet, flagged on the Supply crates card.
+  let gifts = 0;
+  if (auth.user) {
+    const { count } = await supabase
+      .from("lootbox_gifts")
+      .select("id", { count: "exact", head: true })
+      .eq("recipient", auth.user.id)
+      .is("opened_at", null);
+    gifts = count ?? 0;
+  }
+
   function status(slug: GameSlug) {
     const today = rows.find((r) => r.game === slug && r.day === day);
     if (!auth.user) return null;
@@ -108,8 +119,21 @@ export default async function GamesPage({
           <li key={page}>
             <Link
               href={`/games/${page}`}
-              className={`${card} border-atzar-gold/30 hover:border-atzar-gold`}
+              className={`${card} ${
+                page === "lootbox" && gifts > 0
+                  ? "border-party-red"
+                  : "border-atzar-gold/30 hover:border-atzar-gold"
+              }`}
             >
+              {page === "lootbox" && gifts > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -right-2 -top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-party-red px-2 font-display text-sm text-party-cream shadow-lg"
+                >
+                  <span className="absolute inset-0 animate-ping rounded-full bg-party-red opacity-60" />
+                  <span className="relative">{gifts}</span>
+                </span>
+              )}
               <span className="flex items-center gap-3">
                 {page === "lootbox" ? (
                   <Image src={hatImage("ushanka")} alt="" width={40} height={40} unoptimized className="h-10 w-10" />
@@ -124,6 +148,11 @@ export default async function GamesPage({
                 </span>
               </span>
               <span className="flex-1 text-sm text-party-cream/70">{t(HUB[page].body)}</span>
+              {page === "lootbox" && gifts > 0 && (
+                <span className="border-t border-party-cream/10 pt-3 text-xs uppercase tracking-widest text-party-red">
+                  {t("stickers.hub.cratesGifts", { count: gifts })}
+                </span>
+              )}
             </Link>
           </li>
         ))}

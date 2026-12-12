@@ -199,7 +199,8 @@
       "shop": "Botiga d'assoliments",
       "shopBody": "Gasta monedes DPRA en assoliments matemàtics.",
       "crates": "Caixes de subministraments",
-      "cratesBody": "100¤ la caixa, amb un barret a l'atzar a dins. Els barrets no es troben enlloc més."
+      "cratesBody": "100¤ la caixa, amb un barret a l'atzar a dins. Els barrets no es troben enlloc més.",
+      "cratesGifts": "{count, plural, one {# caixa regalada per obrir} other {# caixes regalades per obrir}}"
     },
     "items": {
       "op-add": {
