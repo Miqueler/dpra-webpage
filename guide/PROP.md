@@ -414,6 +414,289 @@ against other citizens, and games that happen in the real faculty.
 
 ---
 
+## 8. Original games with no general solution
+
+The daily games so far are puzzles a program could solve perfectly, and so
+could a patient citizen with the right trick. The games in this section are
+built so that **no fixed strategy always wins**. They resist a general
+solution in one of four ways:
+
+- **Open problems.** The puzzle is an instance of a problem with no known fast
+  algorithm (NP-hard, or even undecidable in general). Nobody knows the best
+  answer, the Ministry included. The server only *checks* answers, which is
+  cheap, and keeps the best one so far as the record to beat.
+- **Metagames.** The best move depends on what the other citizens do, so the
+  winning strategy changes as the community learns.
+- **Hidden information against people.** Puzzles are written by citizens and
+  scored so that making them impossible doesn't pay.
+- **New abstract games.** Rules invented here, so there is no theory or
+  solver to look up.
+
+Using a program is allowed in every one of them, and in the open problems it's
+expected: "the Ministry rewards ingenuity". These are games for maths
+students.
+
+### 8.1 How they fit the free plans
+
+The current limits, from the Supabase and Vercel docs (December 2026):
+
+| Service | Limit that matters | What it means for these games |
+|---------|--------------------|-------------------------------|
+| Vercel Hobby, cron jobs | At most once a day, at some point within the scheduled hour | Fine for one nightly job; anything that has to happen at an exact time uses Supabase instead |
+| Supabase, `pg_cron` | Available on the free plan | Resolves rounds at exact times (midnight, Sunday 20:00) inside Postgres, at no cost |
+| Supabase Realtime | 200 concurrent connections, 100 messages/s, 2 million messages/month | One broadcast to N players counts as N messages, so live rooms stay small (≤ 12) or slow (one update every few seconds) |
+| Supabase Realtime, Presence | 20 presence messages/s for the project | Presence for "who's in the room" only, never for game moves |
+| Supabase database | 500 MB size quota | Store moves and answers as compact JSON or integers, never images |
+| Supabase, free projects | Paused after a week of low activity | Not a risk while the daily games are played; the nightly jobs don't count as user activity |
+
+Rules of thumb that follow from these limits:
+
+1. **Compute in the browser, check on the server.** Search, simulation and
+   AI opponents run on the citizen's device. A Postgres function (or a short
+   Vercel route) only verifies the result, which for every game here takes
+   milliseconds.
+2. **Turn-based and asynchronous by default.** A move is a row in a table, and
+   the opponent sees it on the next page load or through a single Postgres
+   changes subscription. Live Realtime play is kept for the few event games.
+3. **Hide answers with RLS until the round closes.** Simultaneous-move games
+   (bids, allocations) are stored in tables nobody can read until the
+   `pg_cron` job resolves the round.
+4. **Commit and reveal.** When the server picks something secret in advance
+   (a hidden time, a hidden seed), it publishes its SHA-256 hash first, so
+   anyone can check afterwards that it wasn't changed.
+
+### 8.2 Open problems: nobody knows the best answer
+
+**The Planning Bureau** (M, then S per new problem)
+: Every week the Bureau publishes one instance of a hard planning problem,
+  generated from a seed. Citizens submit plans all week. The best plan so far
+  is shown as the record (without the plan itself), and at the end of the week
+  the record holder gets the title "Hero of Planning" and coins. Anyone within
+  2% of the record gets a smaller reward, so second-best still matters. The
+  problems rotate:
+  - **Seating the Congress** (graph colouring). Seat 60 delegates at 8 tables
+    so that no two rivals share a table, and as few allies as possible are
+    split up.
+  - **Railway of the Republic** (Steiner tree). Connect every faculty on the
+    campus map with the least track, adding junctions anywhere.
+  - **Total Surveillance** (dominating set). Put cameras on corridor
+    junctions so that every junction is watched, using as few cameras as
+    possible.
+  - **Exam Timetable** (scheduling). Fit 30 exams into 10 slots without clashes
+    for any student, keeping each student's exams as far apart as possible.
+  - **Electoral Map** (partitioning, a gerrymander). Split a grid of voters
+    into 7 connected districts of equal size so the Party wins as many as
+    possible.
+
+  *Why there's no general solution*: all five are NP-hard. The best known
+  method for each is "work hard and be clever", which is the game.
+  *Free plan*: the instance is regenerated from the seed in the browser and
+  on the server. Checking a plan is linear in its size, and one row is
+  stored per citizen per week.
+
+**Rewrite the Truth** (M)
+: The Ministry of Truth rewrites history with rules. Each puzzle gives an
+  alphabet of three Party symbols, four rewriting rules (such as `☭★ → ★`,
+  `★▲ → ▲▲☭`) and a start record. Rewrite the start record, one rule at a
+  time and at any position, until it reads as the target record. You're scored
+  on the number of steps, and the shortest known rewrite is the record.
+  *Why there's no general solution*: deciding whether one string can be
+  rewritten into another by such rules is undecidable in general (semi-Thue
+  systems), and finding the shortest rewrite is at least as hard. Every
+  puzzle is generated by a random forward walk, so it has a solution, but
+  nobody knows the shortest.
+  *Extra*: citizens can submit their own systems with a solution attached,
+  and a system scores for each day it stays unbeaten.
+  *Free plan*: the server replays the list of steps to check it.
+
+**Loyal Automaton** (M)
+: A cellular automaton on a 24×24 torus, with a new rule each week (which
+  numbers of neighbours bring a cell to life and which keep it alive). You
+  place 12 loyal cells, and the simulation runs 100 generations. Each week has
+  a goal, such as the most cells alive at the end, reaching the far edge
+  first, or spelling a target shape at generation 50.
+  *Why there's no general solution*: the weekly rule is new, and predicting
+  such automata generally means simulating them. Search is the only
+  approach, and the search space is huge (576 choose 12).
+  *Free plan*: the browser simulates while you edit, and the server simulates
+  the submission once (about 60,000 cell updates).
+
+### 8.3 Metagames: the best move depends on everyone else
+
+**Campaign of the Day** (S)
+: Each day you share 100 agitators among the 7 faculties. Every faculty is
+  worth different seats, and the values change each day. At midnight your
+  allocation is played against **every other citizen's**: in each match,
+  whoever sends more agitators to a faculty takes its seats, and the player
+  with more seats wins. Your score is the share of matches you won.
+  *Why there's no general solution*: this is a Colonel Blotto game, which has
+  no winning pure strategy. Whatever beats yesterday's crowd is what
+  tomorrow's crowd will prepare against.
+  *Free plan*: `pg_cron` runs one round-robin at midnight. Even 300 entries
+  are 45,000 matches of 7 comparisons, done in well under a second.
+  Allocations stay hidden by RLS until then.
+
+**Lowest Unique Ration** (S)
+: Each day you name a positive whole number. The citizen with the **lowest
+  number that nobody else chose** wins the day's pot (everyone pays 5¤ to
+  enter). For 20¤ you can bribe an informant before the deadline, who tells
+  you how many citizens chose one number you name.
+  *Why there's no general solution*: picking 1 only wins if you're the only
+  one with that idea. The balance between low and safe depends on how many
+  play and how they think, and the informant adds an information market on
+  top.
+  *Free plan*: one `pg_cron` query with `group by` and `having count(*) = 1`.
+
+**Three Queues** (S)
+: Every morning there's bread at three shops, and you choose a queue. The
+  shops serve a fixed number of loaves, so the less crowded queue does better
+  and the crowded one goes home hungry. Points add up over a "five-year" season
+  of 5 weeks.
+  *Why there's no general solution*: it's a minority game. If everyone
+  reasons the same way, everyone loses, so successful habits stop working
+  once they spread.
+
+**The Ration Table** (M)
+: A tournament of bots. Citizens design a strategy for a repeated game where
+  two citizens meet over and over, and each round both choose **Share**,
+  **Hoard** or **Denounce** at the same time. Denouncing a hoarder pays,
+  and denouncing a sharer backfires. Strategies are written in a small
+  table-based language: for each combination of the last two rounds, pick a
+  move (or a probability of each move). There are no programs to run, so
+  there's nothing to secure. Every night the strategies play each other, and
+  a short evolutionary run shows which ones would take over the Republic.
+  *Why there's no general solution*: how good a strategy is depends on the
+  population. The best answer to this week's bots is next week's prey.
+  *Free plan*: the nightly Vercel cron runs the tournament in TypeScript
+  (200 strategies × 200 opponents × 100 rounds is 4 million rounds, well under
+  a second) and writes the results in one insert.
+
+**The Black Market** (M)
+: A weekly market in ration coupons between citizens, with a real order book
+  (bids and asks, matched in a Postgres function). Coupons are paid out on
+  Sunday at a value nobody knows in advance. Part of it is set by what the
+  Republic did that week (stickers stuck, games played), and part by a hidden
+  draw committed with a hash on Monday. Everyone starts each week with the
+  same play money, and the best traders earn coins.
+  *Why there's no general solution*: prices come from the other traders, who
+  are guessing too, and citizens can change part of the payout by playing
+  other games.
+
+**The Prediction Bureau** (M)
+: Markets on the life of the association, such as "Will the Leader attend
+  Thursday's meeting?" or "More than 40 sticker spots this month?", opened
+  and resolved by admins. Prices are set by an automated market maker (LMSR),
+  which works with few traders. It uses play money that resets each term, and
+  the most accurate forecasters get a title.
+
+### 8.4 Hidden information against people
+
+**The Unwritten Law** (M)
+: Every week a citizen in turn becomes Minister of Law and writes a secret
+  rule about sequences of numbers, in a small expression language
+  (`sum(x) % 3 == 0 and x[0] < x[2]`). Everyone else submits sequences and
+  is told "lawful" or "unlawful" for each, then tries to state the law. The
+  Minister scores **most when between 20% and 60% of the players crack it**,
+  so an impossible law scores as little as an obvious one.
+  *Why there's no general solution*: the rules are written by people trying
+  to sit exactly at the edge of what the others can find.
+  *Free plan*: a small parser in TypeScript (no `eval`) runs each law on a
+  submitted sequence. Two laws count as the same when they agree on a
+  thousand random sequences, which the server checks once.
+
+**Cipher Duel** (M)
+: Citizens build a cipher from blocks (substitution, transposition, a short
+  Vigenère key, a reversal, an XOR with a number), encrypt a Party slogan with
+  it, and publish the ciphertext. Breaking someone's cipher scores, and a
+  cipher scores for each day it survives. Making the slogan longer makes it
+  easier to break, so the designer has to trade security for a bigger reward.
+  *Why there's no general solution*: every cipher is a new design, and
+  breaking classical ciphers is a skill, not an algorithm.
+  *Free plan*: the key is kept in a column only the cipher's owner and the
+  check function can read.
+
+**The Mole** (L)
+: A week-long hidden-role game for groups of 6 to 10. Each day the group
+  solves a shared Five-Year Plan puzzle, where each member adds one operation
+  in turn. One of them, the Mole, wins if the quota fails. Every evening the
+  group sees the report (target missed, and which steps "look suspicious",
+  which can be ambiguous) and votes to purge one member.
+  *Why there's no general solution*: you're reading people, not a puzzle.
+  *Free plan*: turns are rows in a table, and `pg_cron` closes the vote each
+  evening.
+
+**Doublespeak Chain** (S)
+: A chain of translations through the Republic's three languages. The first
+  citizen writes a slogan in Catalan, the next translates it into Spanish
+  without using a list of banned words, the next into English with another
+  list, and so on for 6 steps. At the end, everyone sees how far the slogan
+  drifted and votes for the best line.
+  *Free plan*: short text rows, one per step.
+
+### 8.5 New abstract games for two
+
+**Purge** (M)
+: An original game played on a random graph of 15 to 25 citizens, each red or
+  cream. Red plays the red citizens and Cream the cream ones. On your turn,
+  you purge one of your own citizens: it's removed, and **all its neighbours
+  change colour**. A player who has no citizens left to purge on their turn
+  loses. Every game is played on a new graph, against a friend (asynchronous,
+  one move whenever you like) or against an AI that runs a tree search in the
+  browser.
+  *Why there's no general solution*: positions are new every game, purges
+  have chain effects, and the game has no published theory. Games of this
+  family are often PSPACE-hard.
+
+### 8.6 Live events within the message budget
+
+**The Bread Queue** (S)
+: A live event announced in the bulletin, for whoever is online. Everyone
+  joins the queue, and the coins in the pot grow every second. Leave the queue
+  whenever you like to take your share. If the bread runs out while you're
+  still in line, you get nothing. The moment the bread runs out is fixed in
+  advance and its hash is published, so everyone can check afterwards that the
+  Ministry didn't cheat.
+  *Why there's no general solution*: how long to wait depends on how long the
+  others wait, since your share of the pot grows as they leave.
+  *Free plan*: clients run the clock themselves. Leaving is an RPC call that
+  sends one small broadcast ("comrade X left with 34¤"), so 100 players
+  cost a few thousand messages per event.
+
+### 8.7 Long games for the whole Republic
+
+**The Great Decryption** (M)
+: An alternate reality game spanning several weeks. Admins publish the first
+  layer of a puzzle (a cipher, a sound file, a photo of a sticker with a
+  pattern on it), and each solved layer unlocks lore and the next layer. The
+  answer for each layer is stored as a hash, so the answers aren't in the
+  code, and the first three solvers of each layer get a unique hat.
+  *Why there's no general solution*: each layer is a new, hand-made puzzle.
+
+**The Supreme Soviet** (M)
+: Every week citizens propose and vote on amendments to the rules of one
+  weekly game, such as the Black Market tax, the Ration Table payoffs or the
+  size of the Bread Queue pot. Amendments are picked from a menu of
+  parameters, so the server always knows how to apply them. Winning means
+  both playing the game and lobbying for rules that suit your strategy.
+  *Why there's no general solution*: the rules themselves move.
+
+**Palimpsest** (S)
+: The Republic's manifesto, written by everyone. Each citizen can replace one
+  word per day, and words that survive longest earn their author points. The
+  Ministry archives a version every night, and the history page shows the
+  rewrites.
+
+**Dead Drops** (M)
+: Real-world hide-and-seek. A citizen hides a sticker with a code somewhere
+  in the university and posts a riddle (with a cropped photo if they want).
+  Finders type in the code. The hider scores most if the drop is found after
+  between two and seven days, so neither an obvious nor an impossible spot
+  pays.
+  *Free plan*: codes are stored as hashes, and any photo uses the existing
+  sticker photo storage.
+
+---
+
 ## TLDR
 
 **Best next steps** (cheap, and build on what already exists):
@@ -453,3 +736,24 @@ against other citizens, and games that happen in the real faculty.
   statistics dashboard.
 - **Platform:** PWA and push notifications, email digests, accessibility,
   light theme, end-to-end tests, a group chat bot.
+
+**Original games with no general solution** (section 8):
+
+| Game | Why no strategy always wins | Effort |
+|------|-----------------------------|--------|
+| Campaign of the Day | A Blotto game against every other citizen's allocation | S |
+| Lowest Unique Ration | The best number depends on what the others pick | S |
+| The Planning Bureau | Weekly NP-hard problems; the best answer is unknown to everyone | M |
+| Rewrite the Truth | String rewriting, undecidable in general | M |
+| The Unwritten Law | Rules written by citizens, scored for being hard but not impossible | M |
+| The Ration Table | A bot tournament; the best bot depends on the others | M |
+| Purge | A new two-player graph game with no theory | M |
+
+Also: Three Queues, Loyal Automaton, Black Market, Prediction Bureau, Cipher
+Duel, The Mole, Doublespeak Chain, Bread Queue, Great Decryption, Supreme
+Soviet, Palimpsest, Dead Drops.
+
+**Free plans, in short:** compute in the browser and check on the server;
+resolve rounds with Supabase `pg_cron` (Vercel Hobby crons run at most once a
+day); keep Realtime for small rooms, since one broadcast to N players counts
+N messages; hide simultaneous moves with RLS until the round closes.
