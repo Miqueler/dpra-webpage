@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { Avatar } from "@/components/cosmetics/Avatar";
 import { formatCoins } from "@/lib/market/format";
 import { sellQuote } from "@/lib/market/quote";
 import type { MarketLeaderboardRow } from "@/types/database";
@@ -61,7 +62,15 @@ export function Portfolio({ lines }: { lines: PortfolioLine[] }) {
   );
 }
 
-export function MarketLeaderboard({ rows }: { rows: MarketLeaderboardRow[] }) {
+/** The best traders, each with their picture and the hat they wear. */
+export function MarketLeaderboard({
+  rows,
+  hats,
+}: {
+  rows: MarketLeaderboardRow[];
+  /** The hat each trader wears, by their id. */
+  hats?: Map<string, string>;
+}) {
   const t = useTranslations("market.leaderboard");
   const locale = useLocale();
   if (rows.length === 0) return <p className="text-sm text-party-cream/60">{t("empty")}</p>;
@@ -77,9 +86,21 @@ export function MarketLeaderboard({ rows }: { rows: MarketLeaderboardRow[] }) {
       </thead>
       <tbody>
         {rows.map((row, index) => (
-          <tr key={row.username} className="border-t border-party-cream/10">
+          <tr key={row.user_id} className="border-t border-party-cream/10">
             <td className="py-2 text-party-cream/50">{index + 1}</td>
-            <td className="py-2 text-party-cream">{row.username}</td>
+            <td className="py-2">
+              <span className="flex items-center gap-3">
+                {/* Room above the picture for a hat. */}
+                <Avatar
+                  src={row.avatar_url}
+                  username={row.username}
+                  hat={hats?.get(row.user_id)}
+                  size={28}
+                  className="mt-3"
+                />
+                <span className="text-party-cream">{row.username}</span>
+              </span>
+            </td>
             <td className={`py-2 text-right tabular-nums ${row.profit >= 0 ? "text-atzar-gold-bright" : "text-party-red"}`}>
               {row.profit > 0 ? "+" : row.profit < 0 ? "−" : ""}
               {formatCoins(Math.abs(row.profit), locale)}¤

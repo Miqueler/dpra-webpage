@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TradeForm } from "@/components/market/TradeForm";
 import { MarketNewsList } from "@/components/market/MarketParts";
 import { PriceChart } from "@/components/market/PriceChart";
-import { Portfolio } from "@/components/market/Portfolio";
+import { MarketLeaderboard, Portfolio } from "@/components/market/Portfolio";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { buyQuote, sellQuote } from "@/lib/market/quote";
@@ -22,6 +22,10 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
+vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
+  default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
+}));
 
 let supabase: FakeSupabase;
 let router: FakeRouter;
@@ -141,5 +145,23 @@ describe("Portfolio", () => {
     expect(worth).toBeLessThan(1200);
     expect(screen.getAllByText(`${worth.toLocaleString("en")}¤`)).toHaveLength(2);
     expect(screen.getAllByText(`−${1300 - worth}¤`)).toHaveLength(2);
+  });
+});
+
+describe("MarketLeaderboard", () => {
+  it("shows each trader's picture and hat, or their initial", () => {
+    const { container } = renderWithIntl(
+      <MarketLeaderboard
+        rows={[
+          { user_id: "a", username: "winston", avatar_url: "https://example.com/w.png", profit: 120, holdings: 0, trades: 4 },
+          { user_id: "b", username: "julia", avatar_url: null, profit: -30, holdings: 50, trades: 2 },
+        ]}
+        hats={new Map([["a", "ushanka"]])}
+      />,
+    );
+    expect(screen.getByRole("img", { name: "winston" })).toHaveAttribute("src", "https://example.com/w.png");
+    expect(screen.getByRole("img", { name: "julia" })).toHaveTextContent("j");
+    expect(container.querySelector('[data-hat="ushanka"]')).not.toBeNull();
+    expect(screen.getByText("−30¤")).toBeVisible();
   });
 });

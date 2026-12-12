@@ -710,9 +710,11 @@ grant execute on function public.market_sell(text, integer) to authenticated;
 -- Profit: coins from sales, minus coins spent on purchases, plus what selling
 -- the shares still held would bring in now. Valuing them at the price instead
 -- would let a citizen look rich by pushing up a price with their own purchase.
--- Balances stay private.
+-- Balances stay private. The id is there to find the hat each trader wears.
+-- Dropped first: an earlier draft of this file returned other columns.
+drop function if exists public.market_leaderboard(integer);
 create or replace function public.market_leaderboard(how_many integer default 10)
-returns table (username text, avatar_url text, profit integer, holdings integer, trades integer)
+returns table (user_id uuid, username text, avatar_url text, profit integer, holdings integer, trades integer)
 language sql
 stable
 security definer
@@ -730,7 +732,7 @@ as $$
     join public.market_companies c on c.symbol = h.symbol
     group by h.user_id
   )
-  select p.username, p.avatar_url,
+  select p.id, p.username, p.avatar_url,
          round(traded.flow + coalesce(held.worth, 0))::integer as profit,
          round(coalesce(held.worth, 0))::integer as holdings,
          traded.trades::integer

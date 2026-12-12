@@ -2644,6 +2644,7 @@ describe("the stock market", () => {
     expect(mine.profit).toBeLessThan(0);
     expect(mine.profit).toBeGreaterThan(-paid * 0.03);
     expect(Object.keys(mine)).not.toContain("coins");
+    expect(mine).toMatchObject({ user_id: me.id, avatar_url: null });
   });
 
   it("gives the pages a day of each company, and a company's history in at most ~480 points", async () => {

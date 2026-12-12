@@ -6,6 +6,7 @@ import { featureOpen } from "@/lib/features";
 import { toQuote } from "@/lib/market/format";
 import { MarketBoard, NEWS_LIMIT } from "@/components/market/MarketBoard";
 import { MarketLeaderboard, Portfolio } from "@/components/market/Portfolio";
+import { wornHats } from "@/lib/cosmetics/worn";
 import { citizenAccount, eventReferences } from "./data";
 
 export default async function MarketPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -31,7 +32,10 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
     eventReferences(supabase),
     supabase.rpc("market_leaderboard", { how_many: 10 }),
   ]);
-  const account = await citizenAccount(supabase, auth.user?.id);
+  const [account, hats] = await Promise.all([
+    citizenAccount(supabase, auth.user?.id),
+    wornHats(supabase, (leaders.data ?? []).map((row) => row.user_id)),
+  ]);
   const quotes = (overview.data ?? []).map(toQuote);
   const quoteOf = new Map(quotes.map((quote) => [quote.symbol, quote]));
 
@@ -101,7 +105,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
             {t("leaderboard.title")}
           </h2>
           <p className="mb-3 text-xs text-party-cream/50">{t("leaderboard.hint")}</p>
-          <MarketLeaderboard rows={leaders.data ?? []} />
+          <MarketLeaderboard rows={leaders.data ?? []} hats={hats} />
         </section>
       </div>
     </div>

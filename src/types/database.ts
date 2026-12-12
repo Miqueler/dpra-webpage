@@ -304,6 +304,7 @@ export type MarketOverviewRow = {
 };
 
 export type MarketLeaderboardRow = {
+  user_id: string;
   username: string;
   avatar_url: string | null;
   profit: number;
