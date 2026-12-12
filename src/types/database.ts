@@ -186,7 +186,9 @@ export type OpenedLootbox = {
 };
 
 export type DailyGameResult = {
+  user_id: string;
   username: string;
+  avatar_url: string | null;
   status: "won" | "lost";
   score: number | null;
   finished_at: string;

@@ -93,7 +93,9 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0023_atzar_tier_achievements.sql` (an achievement for
    each tier an ATZAR roll can land in, given for past rolls too), then
    `supabase/migrations/0024_badge_proposals.sql` (citizens propose badges at
-   `/atzar/badges`, and admins review them in `/admin`).
+   `/atzar/badges`, and admins review them in `/admin`), then
+   `supabase/migrations/0025_daily_results_with_avatars.sql` (each game's
+   results of the day show every citizen's picture and hat).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

@@ -2102,3 +2102,34 @@ describe("badge proposals", () => {
     expect(await db.as(me.id, "select * from badge_proposals")).toEqual([]);
   });
 });
+
+describe("daily_game_results", () => {
+  const TODAY = "(now() at time zone 'Europe/Madrid')::date";
+
+  it("names each citizen and their picture, for the page to draw with their hat", async () => {
+    const username = unique("pictured");
+    const pictured = await db.signUp({ metadata: { username, avatar_url: "https://lh3.example/p.png" } });
+    const plain = await citizen();
+    for (const [id, status] of [
+      [pictured, "won"],
+      [plain.id, "lost"],
+    ]) {
+      await db.admin(
+        `insert into game_sessions (user_id, game, day, locale, moves, move_count, status, finished_at)
+         values ($1, 'interrogation', ${TODAY}, 'en', '[]', 0, $2, now())`,
+        [id, status],
+      );
+    }
+    const rows = await db.as<{ user_id: string; username: string; avatar_url: string | null; status: string }>(
+      plain.id,
+      `select user_id, username, avatar_url, status from daily_game_results('interrogation', ${TODAY})
+       where user_id = any ($1)`,
+      [[pictured, plain.id]],
+    );
+    expect(rows).toEqual([
+      { user_id: pictured, username, avatar_url: "https://lh3.example/p.png", status: "won" },
+      { user_id: plain.id, username: plain.username, avatar_url: null, status: "lost" },
+    ]);
+    await expect(db.as(null, `select * from daily_game_results('interrogation', ${TODAY})`)).rejects.toThrow();
+  });
+});
