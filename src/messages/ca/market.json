@@ -1,0 +1,460 @@
+{
+  "hub": {
+    "title": "Borsa",
+    "body": "Compra i ven accions de les empreses de la República. Els preus es mouen cada minut, i les notícies també."
+  },
+  "eyebrow": "Ministeri de l'Abundància",
+  "title": "La Borsa del Poble",
+  "intro": "Setze empreses de la República, que es compren amb les teves monedes. Els preus canvien cada minut i, de tant en tant, una notícia colpeja una empresa: un escàndol, una retirada, una bombolla. Cada titular es basa en una cosa que li va passar de debò a una empresa real.",
+  "rules": {
+    "title": "Com funciona la borsa",
+    "drift": "Cada empresa té un valor real que ningú no veu. El preu es mou al seu voltant i sempre acaba tornant-hi.",
+    "impact": "Comprar apuja el preu i vendre l'abaixa: com més mous de cop, pitjor és el teu preu mitjà.",
+    "bubbles": "Quan una multitud es llança sobre una empresa, el seu preu puja per sobre del seu valor real i torna a baixar les hores següents. Qui arriba tard es crema.",
+    "levy": "El Ministeri de l'Abundància es queda un 1% de cada operació."
+  },
+  "closed": "El Comissariat ha tancat la borsa de moment. Els preus continuen movent-se i les teves accions estan a recer; es podrà comprar i vendre quan torni a obrir.",
+  "loggedOut": "Inicia sessió per operar. Tothom pot mirar el mercat.",
+  "login": "Inicia sessió",
+  "balance": "{coins}¤ per invertir",
+  "updated": "Preus actualitzats a les {time}",
+  "sectors": {
+    "tech": "Tecnologia",
+    "consumer": "Consum",
+    "food": "Alimentació",
+    "transport": "Transport",
+    "defence": "Defensa",
+    "media": "Mitjans",
+    "finance": "Finances",
+    "energy": "Energia i residus"
+  },
+  "board": {
+    "title": "Empreses cotitzades",
+    "company": "Empresa",
+    "sector": "Sector",
+    "price": "Preu",
+    "day": "24 h",
+    "week": "7 dies",
+    "trend": "Últimes 24 hores",
+    "open": "Obre {company}"
+  },
+  "change": {
+    "up": "Puja {percent}",
+    "down": "Baixa {percent}",
+    "flat": "Sense canvis"
+  },
+  "news": {
+    "title": "Notícies del mercat",
+    "empty": "Encara no hi ha notícies. Dona-li unes hores.",
+    "whole": "Tot el mercat",
+    "real": "Basat en",
+    "source": "font",
+    "moved": "Preu {shock} de cop"
+  },
+  "portfolio": {
+    "title": "La teva cartera",
+    "empty": "Encara no tens accions. Tria una empresa i compra'n.",
+    "company": "Empresa",
+    "shares": "Accions",
+    "value": "Es venen per",
+    "paid": "Pagat",
+    "result": "Resultat",
+    "total": "Total"
+  },
+  "leaderboard": {
+    "title": "Millors inversors",
+    "hint": "Monedes guanyades al mercat: vendes, menys compres, més el que es trauria avui venent les accions que encara es tenen.",
+    "empty": "Ningú no ha operat encara.",
+    "citizen": "Ciutadà",
+    "profit": "Resultat",
+    "trades": "Operacions"
+  },
+  "company": {
+    "back": "Totes les empreses",
+    "price": "Preu",
+    "day": "Últimes 24 hores",
+    "week": "Últims 7 dies",
+    "held": "Tens",
+    "heldValue": "{shares, plural, one {# acció} other {# accions}} · es venen per {value}¤",
+    "none": "Cap",
+    "news": "Notícies de {company}",
+    "noNews": "A {company} encara no li ha passat res."
+  },
+  "chart": {
+    "title": "Preu de {company}",
+    "range": "Període",
+    "ranges": {
+      "1": "1 hora",
+      "24": "1 dia",
+      "168": "1 setmana",
+      "720": "1 mes",
+      "8760": "1 any"
+    },
+    "showTable": "Mostra com a taula",
+    "showChart": "Mostra com a gràfic",
+    "time": "Hora",
+    "price": "Preu",
+    "empty": "Encara no hi ha preus en aquest període.",
+    "summary": "De {from}¤ a {to}¤, mínim {low}¤, màxim {high}¤."
+  },
+  "trade": {
+    "title": "Operar",
+    "buy": "Compra",
+    "sell": "Ven",
+    "shares": "Accions",
+    "max": "Màx. ({count})",
+    "buyQuote": "Unes {coins}¤ per {shares, plural, one {# acció} other {# accions}}. El preu pujarà a {after}¤.",
+    "sellQuote": "Unes {coins}¤ per {shares, plural, one {# acció} other {# accions}}. El preu baixarà a {after}¤.",
+    "limit": "Una sola operació pot moure com a màxim {count} accions d'aquesta empresa.",
+    "confirmBuy": "Vols comprar {shares} accions de {company} per unes {coins}¤?",
+    "confirmSell": "Vols vendre {shares} accions de {company} per unes {coins}¤?",
+    "pending": "Enviant l'ordre…",
+    "bought": "Has comprat {shares, plural, one {# acció} other {# accions}} per {coins}¤.",
+    "sold": "Has venut {shares, plural, one {# acció} other {# accions}} per {coins}¤.",
+    "errors": {
+      "insufficient_coins": "No tens prou monedes: potser el preu s'ha mogut.",
+      "not_enough_shares": "No tens tantes accions.",
+      "too_large": "És més del que admet una sola operació. Divideix-la en ordres més petites.",
+      "invalid_shares": "Escriu un nombre enter d'accions.",
+      "unknown_company": "Aquesta empresa no cotitza.",
+      "feature_disabled": "La borsa és tancada ara mateix.",
+      "failed": "No s'ha pogut fer l'ordre. Torna-ho a provar."
+    }
+  },
+  "companies": {
+    "TLSC": {
+      "name": "Indústries Tel·lepantalla",
+      "about": "Fabrica la tel·lepantalla de cada llar. Bidireccional, per llei."
+    },
+    "SPKW": {
+      "name": "Sistemes Parlescriu",
+      "about": "Màquines de dictat que ara acaben les frases per tu."
+    },
+    "ATZR": {
+      "name": "Màquines ATZAR",
+      "about": "Les màquines aleatòries de la República. Ningú sap què faran, ni elles mateixes."
+    },
+    "VGIN": {
+      "name": "Ginebra Victòria",
+      "about": "Oliosa, embafadora, obligatòria."
+    },
+    "VCIG": {
+      "name": "Cigarrets Victòria",
+      "about": "Aguanta'ls drets o cau el tabac."
+    },
+    "RAZR": {
+      "name": "Fulles d'Afaitar S. A.",
+      "about": "Fa mesos que no hi ha fulles d'afaitar. Les seves accions són més fàcils de trobar."
+    },
+    "PLTY": {
+      "name": "Col·lectiu de Gra Abundància",
+      "about": "Supera la seva quota cada trimestre, segons els seus propis comptes."
+    },
+    "CHOC": {
+      "name": "Companyia de la Ració de Xocolata",
+      "about": "Vint grams a la setmana, més que els trenta d'abans."
+    },
+    "PIGS": {
+      "name": "Revolta a la Granja Holding",
+      "about": "Tots els accionistes són iguals, però alguns són més iguals que els altres."
+    },
+    "AIR1": {
+      "name": "Ferrocarrils de la Franja Aèria U",
+      "about": "Puntuals, si les bombes coet ho permeten."
+    },
+    "FORT": {
+      "name": "Drassanes Fortalesa Flotant",
+      "about": "Construeix un vaixell de guerra enorme l'any, per a una guerra que no s'acaba mai."
+    },
+    "HATE": {
+      "name": "Mitjans Dos Minuts d'Odi",
+      "about": "Dos minuts d'emissió al dia, i els especials de la Setmana de l'Odi."
+    },
+    "NWSP": {
+      "name": "Editorial Novaparla",
+      "about": "Cada edició del diccionari és més prima que l'anterior."
+    },
+    "TWO2": {
+      "name": "Comptabilitat Dos Més Dos",
+      "about": "2 + 2 = 5. Auditat."
+    },
+    "LOTT": {
+      "name": "Loteria Prole",
+      "about": "Enormes premis setmanals, pagats sobretot a gent que no existeix."
+    },
+    "MHOL": {
+      "name": "Forat de la Memòria S. L.",
+      "about": "Crema el passat. El negoci sempre va bé."
+    }
+  },
+  "events": {
+    "ceo_affair": {
+      "headline": "El director general de {company} dimiteix per una relació amb una subordinada.",
+      "real": "Intel, 2018: el CEO Brian Krzanich va dimitir per una relació amb una empleada."
+    },
+    "ceo_funding_secured": {
+      "headline": "El cap de {company} anuncia a la tel·lepantalla que recomprarà l'empresa. «Finançament assegurat». No ho estava.",
+      "real": "Tesla, 2018: Elon Musk va tuitejar «funding secured» per una compra que no existia; la SEC el va multar amb 20 milions de dòlars."
+    },
+    "ceo_podcast": {
+      "headline": "El cap de {company} fuma una cosa sense llicència en una emissió de dues hores i mitja.",
+      "real": "Tesla, 2018: les accions van caure després que Elon Musk fumés un porro al pòdcast de Joe Rogan."
+    },
+    "ceo_flees": {
+      "headline": "L'expresident de {company}, pendent de judici, fuig del país dins d'una caixa d'altaveus.",
+      "real": "Nissan, 2019: l'expresident Carlos Ghosn va fugir del Japó amagat en una caixa d'equip de so."
+    },
+    "cfo_detained": {
+      "headline": "La directora financera de {company} és detinguda a l'estranger a petició d'Àsia Oriental.",
+      "real": "Huawei, 2018: la directora financera Meng Wanzhou va ser detinguda al Canadà a petició dels Estats Units."
+    },
+    "ceo_takes_passwords": {
+      "headline": "Mor el fundador de {company}. Era l'únic que sabia les contrasenyes de les cambres.",
+      "real": "QuadrigaCX, 2019: va morir el fundador i uns 190 milions de dòlars canadencs van quedar en carteres que només ell podia obrir."
+    },
+    "ceo_insults_product": {
+      "headline": "El president de {company} diu en un sopar d'empresaris que els seus productes són «una autèntica porqueria».",
+      "real": "Ratners, 1991: Gerald Ratner va dir «total crap» de les seves pròpies joies i l'empresa va perdre uns 500 milions de lliures."
+    },
+    "ceo_fired_relationship": {
+      "headline": "Acomiaden el director general de {company}; mesos després el consell troba les fotos que va esborrar.",
+      "real": "McDonald's, 2019: van acomiadar el CEO Steve Easterbrook per una relació amb una empleada; després l'empresa el va demandar."
+    },
+    "fake_account": {
+      "headline": "Un impostor verificat anuncia que {company} ho regalarà tot a partir d'ara.",
+      "real": "Eli Lilly, 2022: un impostor amb el check blau de pagament va tuitejar «la insulina ara és gratis» i l'acció va caure."
+    },
+    "star_snub": {
+      "headline": "El futbolista estrella del Partit aparta les ampolles de {company} en una roda de premsa i aixeca una aigua.",
+      "real": "Coca-Cola, 2021: Cristiano Ronaldo va apartar dues ampolles de Coca-Cola i va dir «Água!»; se'n van anar uns 4.000 milions de dòlars de valor."
+    },
+    "tv_death": {
+      "headline": "Un personatge estimat del nou serial del Ministeri mor just després de fer servir un producte de {company}.",
+      "real": "Peloton, 2021: Mr. Big va morir després d'entrenar en una Peloton a «And Just Like That…» i l'acció va caure un 11%."
+    },
+    "boycott": {
+      "headline": "Mig Partit Exterior boicoteja {company} per un anunci. Les vendes s'enfonsen i no tornen.",
+      "real": "Bud Light, 2023: un boicot per una sola promoció va enfonsar les vendes prop d'un quart durant mesos."
+    },
+    "viral_hit": {
+      "headline": "Tots els proles de la Franja Aèria U són al carrer perseguint el nou joc de {company}.",
+      "real": "Nintendo, 2016: Pokémon Go gairebé va duplicar el valor de Nintendo en dues setmanes."
+    },
+    "iconic_ad": {
+      "headline": "El nou anunci de {company}, en què una dona llança un martell contra una tel·lepantalla gegant, ho guanya tot.",
+      "real": "Apple, 1984: l'anunci «1984» del Macintosh, emès un sol cop a la Super Bowl, es va convertir en el més famós de la història."
+    },
+    "demo_fail": {
+      "headline": "A la presentació de {company}, la finestra irrompible es trenca. Dues vegades.",
+      "real": "Tesla, 2019: el «vidre blindat» del Cybertruck es va trencar a l'escenari i l'acció va caure un 6%."
+    },
+    "ai_wrong_answer": {
+      "headline": "La màquina pensant de {company} s'equivoca en una dada al seu propi anunci.",
+      "real": "Google, 2023: Bard va respondre malament sobre el telescopi James Webb al seu anunci de llançament; Alphabet va perdre 100.000 milions de dòlars."
+    },
+    "faulty_update": {
+      "headline": "Una actualització rutinària de {company} apaga totes les tel·lepantalles d'Oceania alhora.",
+      "real": "CrowdStrike, 2024: una sola actualització defectuosa va penjar uns 8,5 milions d'ordinadors Windows a tot el món."
+    },
+    "exploding_product": {
+      "headline": "El nou aparell de {company} no para d'encendre's. El Ministeri el prohibeix a tots els dirigibles.",
+      "real": "Samsung, 2016: les bateries del Galaxy Note 7 s'incendiaven; es va retirar i es va prohibir als vols."
+    },
+    "grounded": {
+      "headline": "Tots els vehicles del nou model de {company} queden a terra després de dos accidents.",
+      "real": "Boeing, 2019: el 737 MAX va quedar a terra a tot el món 20 mesos després de dos accidents."
+    },
+    "airbag_recall": {
+      "headline": "{company} retira cent milions de seients: la peça de seguretat és la perillosa.",
+      "real": "Takata, 2013–2017: la retirada més gran de la història, d'airbags que explotaven, va portar l'empresa a la fallida."
+    },
+    "tampering": {
+      "headline": "Algú ha manipulat productes de {company} als prestatges. Es retira tot.",
+      "real": "Johnson & Johnson, 1982: set morts per Tylenol enverinat van portar a una retirada nacional i als precintes de seguretat."
+    },
+    "horsemeat": {
+      "headline": "Els inspectors descobreixen que la ració de vedella de {company} és sobretot cavall.",
+      "real": "Tesco i altres, 2013: productes de «vedella» de tot Europa resultaven contenir carn de cavall."
+    },
+    "new_formula": {
+      "headline": "{company} canvia la seva recepta secreta. Els proles s'amotinen. La vella torna com a «Clàssica».",
+      "real": "Coca-Cola, 1985: la New Coke va ser tan odiada que l'original va tornar 79 dies després."
+    },
+    "appetite_drug": {
+      "headline": "Una nova pastilla treu la gana als ciutadans. Les comandes de racions de {company} s'encongeixen.",
+      "real": "Alimentació, 2023: les accions van caure pel temor que fàrmacs com Ozempic reduïssin la venda de snacks."
+    },
+    "missing_billions": {
+      "headline": "Els auditors no troben la caixa de {company}. L'empresa admet que probablement no va existir mai.",
+      "real": "Wirecard, 2020: 1.900 milions d'euros «probablement no existien»; l'empresa va fer fallida una setmana després."
+    },
+    "enron": {
+      "headline": "Els beneficis de {company} resulten estar amagats en societats amb noms de personatges de cinema.",
+      "real": "Enron, 2001: deutes amagats en societats amb noms de La guerra de les galàxies; fallida en setmanes."
+    },
+    "short_report": {
+      "headline": "Un baixista publica que el vehicle de demostració de {company} simplement rodolava pendent avall.",
+      "real": "Nikola, 2020: Hindenburg Research va demostrar que el camió del vídeo promocional rodolava pendent avall."
+    },
+    "blood_test": {
+      "headline": "La màquina revolucionària de {company}, es descobreix, no ha funcionat mai. Els resultats sortien de la d'un competidor.",
+      "real": "Theranos, 2015: la màquina d'anàlisis de sang no funcionava; la fundadora Elizabeth Holmes va acabar a la presó per frau."
+    },
+    "emissions": {
+      "headline": "Els motors de {company} detecten quan miren els inspectors i només llavors es porten bé.",
+      "real": "Volkswagen, 2015: un programari trucava les proves d'emissions d'11 milions de cotxes."
+    },
+    "coffee_fraud": {
+      "headline": "{company} admet que un alt càrrec es va inventar un any de vendes.",
+      "real": "Luckin Coffee, 2020: es van inventar uns 300 milions de dòlars en vendes; l'acció va caure un 80%."
+    },
+    "fake_accounts": {
+      "headline": "Els empleats de {company} van obrir milions de comptes a ciutadans que no els havien demanat mai.",
+      "real": "Wells Fargo, 2016: la plantilla va obrir milions de comptes sense permís per complir objectius."
+    },
+    "data_breach": {
+      "headline": "Hackegen {company}. Surt l'expedient de cada ciutadà. El pegat feia mesos que estava disponible.",
+      "real": "Equifax, 2017: van robar les dades de 147 milions de persones per una errada que ja tenia pegat."
+    },
+    "privacy_scandal": {
+      "headline": "Es descobreix que {company} va donar els arxius privats dels seus usuaris a una consultora política.",
+      "real": "Facebook, 2018: Cambridge Analytica va obtenir dades de fins a 87 milions d'usuaris."
+    },
+    "spill": {
+      "headline": "Una plataforma de {company} esclata i aboca al mar durant 87 dies.",
+      "real": "BP, 2010: la Deepwater Horizon va abocar petroli al golf de Mèxic durant 87 dies."
+    },
+    "ship_stuck": {
+      "headline": "Un carguer de {company} es travessa al canal i el bloqueja sis dies.",
+      "real": "Ever Given, 2021: un sol vaixell va bloquejar el canal de Suez sis dies i va retenir 9.000 milions de dòlars de comerç al dia."
+    },
+    "strike": {
+      "headline": "Els treballadors de {company} fan vaga. Les fàbriques callen.",
+      "real": "Ford, GM i Stellantis, 2023: el sindicat UAW va fer vaga a les tres alhora durant sis setmanes."
+    },
+    "bank_run": {
+      "headline": "Un rumor sobre {company} corre per les tel·lepantalles. Els dipositants fan cua per treure-ho tot.",
+      "real": "Silicon Valley Bank, 2023: es van retirar 42.000 milions de dòlars en un sol dia i el banc va caure."
+    },
+    "exchange_collapse": {
+      "headline": "{company} prestava les monedes dels seus clients a l'altra empresa del seu fundador.",
+      "real": "FTX, 2022: els dipòsits dels clients anaven a l'empresa germana Alameda Research; l'exchange va caure en dies."
+    },
+    "ipo_flop": {
+      "headline": "La gran sortida a borsa de {company} es cancel·la quan els inversors llegeixen el fullet.",
+      "real": "WeWork, 2019: es va cancel·lar la sortida a borsa i la valoració va passar de 47.000 a menys de 10.000 milions de dòlars."
+    },
+    "blockchain_rename": {
+      "headline": "{company} afegeix «Blockchain» al seu nom. No canvia res més. Les accions es tripliquen.",
+      "real": "Long Island Iced Tea, 2017: es va rebatejar Long Blockchain i l'acció va pujar prop d'un 200%."
+    },
+    "ticker_confusion": {
+      "headline": "Els ciutadans es llancen a comprar {company} per error: volien una altra empresa amb un nom semblant.",
+      "real": "Zoom, 2019–2020: els inversors compraven Zoom Technologies (ZOOM) creient que era Zoom Video (ZM)."
+    },
+    "wrong_signal": {
+      "headline": "Un ciutadà famós diu a la tel·lepantalla que fem servir una app de missatgeria. La multitud compra {company}, que no hi té res a veure.",
+      "real": "Signal Advance, 2021: després que Musk tuitegés «Use Signal», una empresa sense relació va pujar més d'un 5.000%."
+    },
+    "meme_squeeze": {
+      "headline": "Un fòrum de proles decideix, pel meme, que {company} se'n va a la Lluna.",
+      "real": "GameStop, 2021: r/wallstreetbets va fer pujar l'acció prop d'un 1.500% en dues setmanes contra els baixistes."
+    },
+    "guidance_miss": {
+      "headline": "{company} avisa que el pròxim trimestre serà pitjor del que va predir el Ministeri de l'Abundància.",
+      "real": "Meta, 2022: una previsió fluixa va enfonsar l'acció un 26%, la pèrdua de valor en un dia més gran de la història fins llavors."
+    },
+    "guidance_blowout": {
+      "headline": "{company} preveu vendes un 50% per sobre del que s'esperava. La producció torna a pujar un 98%.",
+      "real": "Nvidia, 2023: una previsió d'11.000 milions davant dels 7.000 esperats va disparar l'acció prop d'un 25% en un dia."
+    },
+    "cheap_rival": {
+      "headline": "Àsia Oriental llança un rival de les màquines de {company} que va costar una fracció construir.",
+      "real": "Nvidia, 2025: el model barat de DeepSeek va esborrar 589.000 milions de dòlars de Nvidia en un dia, un rècord."
+    },
+    "acquired": {
+      "headline": "Un conglomerat més gran ofereix comprar {company} amb una bona prima.",
+      "real": "Activision Blizzard, 2022: Microsoft va oferir 68.700 milions de dòlars, un 45% sobre el preu de l'acció."
+    },
+    "bailout": {
+      "headline": "El Ministeri de l'Abundància declara {company} massa gran per caure i la rescata.",
+      "real": "Bancs i fabricants de cotxes dels EUA, 2008: el rescat TARP hi va posar 700.000 milions de dòlars al darrere."
+    },
+    "antitrust": {
+      "headline": "El Ministeri de Justícia demana trossejar {company}.",
+      "real": "Microsoft, 2000: un jutge va ordenar partir l'empresa en dues; l'ordre es va anul·lar en apel·lació."
+    },
+    "missed_revolution": {
+      "headline": "Es descobreix que {company} va inventar la pròxima gran cosa fa anys i la va desar per protegir la vella.",
+      "real": "Kodak, 1975–2012: va construir la primera càmera digital, la va desar i va fer fallida a l'era digital."
+    },
+    "turned_down": {
+      "headline": "Unes velles actes mostren que {company} va rebutjar comprar el seu rival més gran per menys d'un mes de beneficis.",
+      "real": "Blockbuster, 2000: va rebutjar comprar Netflix per 50 milions de dòlars."
+    },
+    "price_gouging": {
+      "headline": "{company} apuja d'un dia per l'altre un 5.000% el preu d'una ració essencial. El seu cap somriu a la comissió.",
+      "real": "Turing Pharmaceuticals, 2015: Martin Shkreli va apujar el Daraprim de 13,50 a 750 dòlars la pastilla."
+    },
+    "division_bug": {
+      "headline": "Un professor de matemàtiques descobreix que els processadors de {company} divideixen malament, al quart decimal.",
+      "real": "Intel, 1994: Thomas Nicely va descobrir l'errada de divisió del Pentium; la retirada va costar 475 milions de dòlars."
+    },
+    "truncated_index": {
+      "headline": "Els auditors de {company} descobreixen que les seves xifres es van truncar en lloc d'arrodonir-se durant dos anys. Valia més des del principi.",
+      "real": "Borsa de Vancouver, 1983: truncar en lloc d'arrodonir havia enfonsat el seu índex a 524; el valor real era 1098."
+    },
+    "nobel_model": {
+      "headline": "El fons de {company}, dirigit per dos premis Nobel, es troba amb una cosa que les seves equacions deien impossible.",
+      "real": "LTCM, 1998: el fons de Merton i Scholes va perdre 4.600 milions de dòlars en quatre mesos i va caldre rescatar-lo."
+    },
+    "spreadsheet_error": {
+      "headline": "El model de risc de {company} dividia per una suma en lloc d'una mitjana. Ningú va revisar el full de càlcul.",
+      "real": "JPMorgan, 2012: la «Balena de Londres» va perdre 6.200 milions de dòlars; el seu model de risc es copiava a mà entre fulls de càlcul."
+    },
+    "algorithm_glitch": {
+      "headline": "Un codi vell es desperta a la màquina de trading de {company} i ho compra tot durant 45 minuts.",
+      "real": "Knight Capital, 2012: un desplegament mal fet va reactivar codi vell i va perdre 440 milions de dòlars en 45 minuts."
+    },
+    "unit_mixup": {
+      "headline": "Es perd la sonda de {company}: un equip treballava en lliures i l'altre en newtons.",
+      "real": "Lockheed Martin i la NASA, 1999: la Mars Climate Orbiter es va desintegrar per confondre lliures-força amb newtons."
+    },
+    "integer_overflow": {
+      "headline": "El nou coet de {company} esclata 37 segons després del llançament: un nombre de 64 bits no cabia en 16.",
+      "real": "Ariane 5, 1996: convertir un real de 64 bits en un enter de 16 va desbordar i va destruir el coet."
+    },
+    "excel_economics": {
+      "headline": "Un estudiant repeteix el famós estudi de {company} i descobreix que el full de càlcul deixava fora cinc països.",
+      "real": "Reinhart i Rogoff, 2013: un estudiant de doctorat va trobar un error d'Excel a l'article que justificava l'austeritat."
+    },
+    "gaussian_copula": {
+      "headline": "L'elegant fórmula de {company} per valorar el risc suposava que res no surt malament alhora.",
+      "real": "2008: la còpula gaussiana de David X. Li valorava el risc hipotecari a Wall Street i se la va culpar de la crisi."
+    },
+    "key_factored": {
+      "headline": "Uns matemàtics factoritzen el nombre que protegeix les cambres de {company}.",
+      "real": "RSA-768, 2009: uns investigadors van factoritzar un nombre RSA de 232 xifres després de dos anys de càlcul."
+    },
+    "quants_hired": {
+      "headline": "{company} fitxa un equip de criptògrafs i geòmetres, i comencen a guanyar el mercat.",
+      "real": "Renaissance Technologies: el fons de matemàtics de Jim Simons va guanyar de mitjana un 66% anual abans de comissions."
+    },
+    "two_digit_year": {
+      "headline": "{company} descobreix que les seves màquines guarden l'any amb dues xifres. L'any 2000 serà el 1900.",
+      "real": "Efecte 2000, 1999: les empreses van gastar centenars de milers de milions arreglant anys de dues xifres."
+    },
+    "flash_crash": {
+      "headline": "Flash crash: tot el mercat cau en minuts, sense cap raó que ningú trobi.",
+      "real": "2010: el Dow va perdre prop d'un 9% en minuts i ho va recuperar gairebé tot en una hora."
+    },
+    "bank_failure": {
+      "headline": "Un gran banc d'Oceania fa fallida durant el cap de setmana. Dilluns cauen totes les accions.",
+      "real": "Lehman Brothers, 2008: la fallida més gran de la història dels EUA va desencadenar la crisi financera mundial."
+    },
+    "chocolate_ration": {
+      "headline": "El Ministeri de l'Abundància anuncia que la ració de xocolata ha pujat a vint grams. Els mercats ho celebren.",
+      "real": "1984: en realitat, la ració s'havia reduït de trenta grams a vint."
+    }
+  }
+}

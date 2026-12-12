@@ -12,7 +12,9 @@ export type CoinReason =
   | "sticker_purchase"
   | "lootbox_purchase"
   | "hat_duplicate"
-  | "lootbox_gift";
+  | "lootbox_gift"
+  | "stock_purchase"
+  | "stock_sale";
 
 export type Profile = {
   id: string;
@@ -234,13 +236,79 @@ export type Feature =
   | "shop"
   | "lootboxes"
   | "gifting"
-  | "daily_bonus";
+  | "daily_bonus"
+  | "market";
 
 export type FeatureSwitch = {
   feature: Feature;
   enabled: boolean;
   updated_at: string;
   updated_by: string | null;
+};
+
+/** The stock market (migration 0029). Prices come back from Postgres as strings. */
+export type MarketCompany = {
+  symbol: string;
+  sector: string;
+  price: number | string;
+  fair_value: number | string;
+  listing_price: number | string;
+  volatility: number | string;
+  depth: number;
+  position: number;
+};
+
+export type MarketPrice = { symbol: string; recorded_at: string; price: number | string };
+
+export type MarketEventKind = {
+  id: string;
+  scope: "company" | "market";
+  sectors: string[] | null;
+  weight: number;
+  shock_min: number | string;
+  shock_max: number | string;
+  fair_min: number | string;
+  fair_max: number | string;
+  reference: string;
+};
+
+export type MarketNews = {
+  id: number;
+  kind: string;
+  symbol: string | null;
+  shock: number | string;
+  fair: number | string;
+  published_at: string;
+};
+
+export type MarketHolding = { user_id: string; symbol: string; shares: number; cost: number | string };
+
+export type MarketTrade = {
+  id: number;
+  user_id: string;
+  symbol: string;
+  shares: number;
+  coins: number;
+  price: number | string;
+  traded_at: string;
+};
+
+export type MarketOverviewRow = {
+  symbol: string;
+  sector: string;
+  price: number | string;
+  liquidity: number | string;
+  day_ago: number | string | null;
+  week_ago: number | string | null;
+  spark: (number | string)[];
+};
+
+export type MarketLeaderboardRow = {
+  username: string;
+  avatar_url: string | null;
+  profit: number;
+  holdings: number;
+  trades: number;
 };
 
 export type BulkGiftAudience = "everyone" | "active" | "list";
@@ -405,6 +473,48 @@ export type Database = {
         Update: Partial<FeatureSwitch>;
         Relationships: [];
       };
+      market_companies: {
+        Row: MarketCompany;
+        Insert: MarketCompany;
+        Update: Partial<MarketCompany>;
+        Relationships: [];
+      };
+      market_state: {
+        Row: { id: boolean; last_tick: string };
+        Insert: { id?: boolean; last_tick: string };
+        Update: { last_tick?: string };
+        Relationships: [];
+      };
+      market_prices: {
+        Row: MarketPrice;
+        Insert: MarketPrice;
+        Update: Partial<MarketPrice>;
+        Relationships: [];
+      };
+      market_event_kinds: {
+        Row: MarketEventKind;
+        Insert: MarketEventKind;
+        Update: Partial<MarketEventKind>;
+        Relationships: [];
+      };
+      market_news: {
+        Row: MarketNews;
+        Insert: Omit<MarketNews, "id">;
+        Update: Partial<MarketNews>;
+        Relationships: [];
+      };
+      market_holdings: {
+        Row: MarketHolding;
+        Insert: MarketHolding;
+        Update: Partial<MarketHolding>;
+        Relationships: [];
+      };
+      market_trades: {
+        Row: MarketTrade;
+        Insert: Omit<MarketTrade, "id" | "traded_at">;
+        Update: Partial<MarketTrade>;
+        Relationships: [];
+      };
       lootbox_gifts: {
         Row: LootboxGift;
         Insert: Pick<LootboxGift, "recipient"> & Partial<LootboxGift>;
@@ -565,6 +675,30 @@ export type Database = {
       admin_give_sticker: {
         Args: { target_user: string; sticker_id: string };
         Returns: undefined;
+      };
+      market_advance: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      market_buy: {
+        Args: { company: string; shares: number };
+        Returns: { bought: number; paid: number; price: number | string }[];
+      };
+      market_sell: {
+        Args: { company: string; shares: number };
+        Returns: { sold: number; received: number; price: number | string }[];
+      };
+      market_overview: {
+        Args: Record<string, never>;
+        Returns: MarketOverviewRow[];
+      };
+      market_history: {
+        Args: { company: string; hours?: number };
+        Returns: { recorded_at: string; price: number | string }[];
+      };
+      market_leaderboard: {
+        Args: { how_many?: number };
+        Returns: MarketLeaderboardRow[];
       };
       feature_enabled: {
         Args: { feature_name: Feature };

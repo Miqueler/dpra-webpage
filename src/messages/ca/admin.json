@@ -138,7 +138,9 @@
     "sticker_purchase": "Compra d'assoliment",
     "lootbox_purchase": "Compra de caixa",
     "hat_duplicate": "Barret repetit",
-    "lootbox_gift": "Regal de caixa"
+    "lootbox_gift": "Regal de caixa",
+    "stock_purchase": "Compra d'accions",
+    "stock_sale": "Venda d'accions"
   },
   "stickers": {
     "title": "Assoliments",
@@ -330,7 +332,8 @@
       "shop": "Botiga d'assoliments",
       "lootboxes": "Caixes de subministraments",
       "gifting": "Regalar caixes",
-      "daily_bonus": "Ració diària"
+      "daily_bonus": "Ració diària",
+      "market": "Borsa"
     },
     "hints": {
       "newspeak": "El repte diari i la pràctica.",
@@ -339,7 +342,8 @@
       "shop": "Comprar assoliments amb monedes.",
       "lootboxes": "Comprar i obrir caixes, també les regalades. Les caixes regalades esperen que es reobri.",
       "gifting": "Ciutadans que es compren caixes entre ells. Els regals de la Comissaria no en queden afectats.",
-      "daily_bonus": "La ració diària de 10¤ de la pàgina de perfil."
+      "daily_bonus": "La ració diària de 10¤ de la pàgina de perfil.",
+      "market": "Comprar i vendre accions. El mercat continua movent-se mentre és tancat; els ciutadans conserven les seves accions."
     },
     "open": "Obert",
     "closed": "Tancat",

@@ -78,6 +78,7 @@ useful during exams, or while something is broken:
 | Supply crates | Crates can't be bought or opened, including gifted ones, which wait until crates reopen. |
 | Gifting crates | Citizens can't buy crates for each other. The Commissariat's gifts are unaffected. |
 | Daily ration | The 10¤ daily bonus can't be claimed. |
+| Stock market | Shares can't be bought or sold. Prices and news keep moving, and everyone keeps their shares (see [10-stock-market.md](./10-stock-market.md)). |
 
 Closing a feature takes nothing away from anyone. The check is in the
 database (a trigger on the coin ledger, plus one on gifted crates), so a

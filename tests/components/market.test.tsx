@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TradeForm } from "@/components/market/TradeForm";
+import { MarketNewsList } from "@/components/market/MarketParts";
+import { PriceChart } from "@/components/market/PriceChart";
+import { Portfolio } from "@/components/market/Portfolio";
+import { useRouter } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { buyQuote, sellQuote } from "@/lib/market/quote";
+import { text } from "../helpers/messages";
+import { fakeRouter, renderWithIntl, type FakeRouter } from "../helpers/render";
+import { fakeSupabase, type FakeSupabase } from "../helpers/supabase";
+
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: vi.fn(),
+  Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
+
+let supabase: FakeSupabase;
+let router: FakeRouter;
+
+beforeEach(() => {
+  supabase = fakeSupabase();
+  router = fakeRouter();
+  vi.mocked(createClient).mockReturnValue(supabase as never);
+  vi.mocked(useRouter).mockReturnValue(router as never);
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+});
+
+describe("TradeForm", () => {
+  const form = (props: Partial<Parameters<typeof TradeForm>[0]> = {}) =>
+    renderWithIntl(
+      <TradeForm symbol="LOTT" company="Prole Lottery" price={12} liquidity={1000} coins={500} held={3} {...props} />,
+    );
+  const shares = () => screen.getByLabelText(text("en", "market.trade.shares"));
+
+  it("quotes a purchase, buys, and refreshes the balance", async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ bought: 10, paid: 122, price: 12.1 }], error: null });
+    form();
+    await userEvent.clear(shares());
+    await userEvent.type(shares(), "10");
+    const quote = buyQuote(12, 1000, 10)!;
+    expect(screen.getByText(new RegExp(`About ${quote.coins}¤ for 10 shares`))).toBeVisible();
+
+    const submit = screen.getAllByRole("button", { name: text("en", "market.trade.buy") }).at(-1)!;
+    await userEvent.click(submit);
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Bought 10 shares for 122¤.");
+    expect(supabase.rpc).toHaveBeenCalledWith("market_buy", { company: "LOTT", shares: 10 });
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("will not sell more than the citizen owns", async () => {
+    form();
+    await userEvent.click(screen.getByRole("button", { name: text("en", "market.trade.sell") }));
+    await userEvent.clear(shares());
+    await userEvent.type(shares(), "4");
+    expect(screen.getByText(text("en", "market.trade.errors.not_enough_shares"))).toBeVisible();
+    const submit = screen.getAllByRole("button", { name: text("en", "market.trade.sell") }).at(-1)!;
+    expect(submit).toBeDisabled();
+  });
+
+  it("fills in the most the balance can buy", async () => {
+    form({ coins: 0 });
+    expect(screen.getByRole("button", { name: /Max \(0\)/ })).toBeDisabled();
+  });
+
+  it("says why the exchange refused an order", async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: "feature_disabled" } });
+    form();
+    const submit = screen.getAllByRole("button", { name: text("en", "market.trade.buy") }).at(-1)!;
+    await userEvent.click(submit);
+    expect(await screen.findByRole("alert")).toHaveTextContent(text("en", "market.trade.errors.feature_disabled"));
+    expect(router.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("MarketNewsList", () => {
+  it("names the company in the headline and links the real case", () => {
+    renderWithIntl(
+      <MarketNewsList
+        items={[
+          { id: 1, kind: "division_bug", symbol: "TLSC", shock: "-4.2", published_at: "2026-12-12T10:00:00Z" },
+          { id: 2, kind: "flash_crash", symbol: null, shock: "-6", published_at: "2026-12-12T09:00:00Z" },
+          { id: 3, kind: "no_such_event", symbol: "TLSC", shock: "1", published_at: "2026-12-12T08:00:00Z" },
+        ]}
+        references={{ division_bug: "https://en.wikipedia.org/wiki/Pentium_FDIV_bug" }}
+        emptyText="Nothing"
+      />,
+    );
+    expect(screen.getByText(/Telescreen Industries's processors divide wrongly/)).toBeVisible();
+    expect(screen.getByText(/Flash crash/)).toBeVisible();
+    expect(screen.getByRole("link", { name: /source/ })).toHaveAttribute(
+      "href",
+      "https://en.wikipedia.org/wiki/Pentium_FDIV_bug",
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByText("Down 4.2%")).toBeInTheDocument();
+  });
+});
+
+describe("PriceChart", () => {
+  const points = [
+    { at: "2026-12-12T10:00:00Z", price: 10 },
+    { at: "2026-12-12T10:01:00Z", price: 12.5 },
+    { at: "2026-12-12T10:02:00Z", price: 11 },
+  ];
+
+  it("describes the line, and shows the same prices as a table", async () => {
+    const onRange = vi.fn();
+    renderWithIntl(<PriceChart company="Victory Gin" points={points} range={24} onRange={onRange} />);
+    expect(screen.getByRole("img")).toHaveAccessibleName(/From 10\.00¤ to 11\.00¤, low 10\.00¤, high 12\.50¤/);
+
+    await userEvent.click(screen.getByRole("button", { name: text("en", "market.chart.ranges.168") }));
+    expect(onRange).toHaveBeenCalledWith(168);
+
+    await userEvent.click(screen.getByRole("button", { name: text("en", "market.chart.showTable") }));
+    expect(screen.getAllByRole("row")).toHaveLength(4);
+  });
+
+  it("follows the arrow keys with a tooltip", async () => {
+    renderWithIntl(<PriceChart company="Victory Gin" points={points} range={24} onRange={() => {}} />);
+    screen.getByRole("img").focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("12.50¤"));
+  });
+});
+
+describe("Portfolio", () => {
+  it("values shares at what selling them would bring in", () => {
+    renderWithIntl(<Portfolio lines={[{ symbol: "LOTT", shares: 100, cost: 1300, price: 12, liquidity: 1000 }]} />);
+    // 100 shares at 12¤ would be 1,200¤, but selling them pushes the price down.
+    const worth = sellQuote(12, 1000, 100)!.coins;
+    expect(worth).toBeLessThan(1200);
+    expect(screen.getAllByText(`${worth.toLocaleString("en")}¤`)).toHaveLength(2);
+    expect(screen.getAllByText(`−${1300 - worth}¤`)).toHaveLength(2);
+  });
+});

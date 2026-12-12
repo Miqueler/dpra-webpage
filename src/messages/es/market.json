@@ -1,0 +1,460 @@
+{
+  "hub": {
+    "title": "Bolsa",
+    "body": "Compra y vende acciones de las empresas de la República. Los precios se mueven cada minuto, y las noticias también."
+  },
+  "eyebrow": "Ministerio de la Abundancia",
+  "title": "La Bolsa del Pueblo",
+  "intro": "Dieciséis empresas de la República, que se compran con tus monedas. Los precios cambian cada minuto y, de vez en cuando, una noticia golpea a una empresa: un escándalo, una retirada, una burbuja. Cada titular se basa en algo que le pasó de verdad a una empresa real.",
+  "rules": {
+    "title": "Cómo funciona la bolsa",
+    "drift": "Cada empresa tiene un valor real que nadie ve. El precio se mueve a su alrededor y siempre acaba volviendo.",
+    "impact": "Comprar sube el precio y vender lo baja: cuanto más mueves de golpe, peor es tu precio medio.",
+    "bubbles": "Cuando una multitud se lanza sobre una empresa, su precio sube por encima de su valor real y vuelve a bajar en las horas siguientes. Quien llega tarde se quema.",
+    "levy": "El Ministerio de la Abundancia se queda un 1% de cada operación."
+  },
+  "closed": "El Comisariado ha cerrado la bolsa de momento. Los precios siguen moviéndose y tus acciones están a salvo; se podrá comprar y vender cuando reabra.",
+  "loggedOut": "Inicia sesión para operar. Cualquiera puede mirar el mercado.",
+  "login": "Iniciar sesión",
+  "balance": "{coins}¤ para invertir",
+  "updated": "Precios actualizados a las {time}",
+  "sectors": {
+    "tech": "Tecnología",
+    "consumer": "Consumo",
+    "food": "Alimentación",
+    "transport": "Transporte",
+    "defence": "Defensa",
+    "media": "Medios",
+    "finance": "Finanzas",
+    "energy": "Energía y residuos"
+  },
+  "board": {
+    "title": "Empresas cotizadas",
+    "company": "Empresa",
+    "sector": "Sector",
+    "price": "Precio",
+    "day": "24 h",
+    "week": "7 días",
+    "trend": "Últimas 24 horas",
+    "open": "Abrir {company}"
+  },
+  "change": {
+    "up": "Sube {percent}",
+    "down": "Baja {percent}",
+    "flat": "Sin cambios"
+  },
+  "news": {
+    "title": "Noticias del mercado",
+    "empty": "Aún no hay noticias. Dale unas horas.",
+    "whole": "Todo el mercado",
+    "real": "Basado en",
+    "source": "fuente",
+    "moved": "Precio {shock} de golpe"
+  },
+  "portfolio": {
+    "title": "Tu cartera",
+    "empty": "Aún no tienes acciones. Elige una empresa y compra.",
+    "company": "Empresa",
+    "shares": "Acciones",
+    "value": "Se venden por",
+    "paid": "Pagado",
+    "result": "Resultado",
+    "total": "Total"
+  },
+  "leaderboard": {
+    "title": "Mejores inversores",
+    "hint": "Monedas ganadas en el mercado: ventas, menos compras, más lo que se sacaría hoy vendiendo las acciones que aún se tienen.",
+    "empty": "Nadie ha operado todavía.",
+    "citizen": "Ciudadano",
+    "profit": "Resultado",
+    "trades": "Operaciones"
+  },
+  "company": {
+    "back": "Todas las empresas",
+    "price": "Precio",
+    "day": "Últimas 24 horas",
+    "week": "Últimos 7 días",
+    "held": "Tienes",
+    "heldValue": "{shares, plural, one {# acción} other {# acciones}} · se venden por {value}¤",
+    "none": "Ninguna",
+    "news": "Noticias de {company}",
+    "noNews": "A {company} todavía no le ha pasado nada."
+  },
+  "chart": {
+    "title": "Precio de {company}",
+    "range": "Periodo",
+    "ranges": {
+      "1": "1 hora",
+      "24": "1 día",
+      "168": "1 semana",
+      "720": "1 mes",
+      "8760": "1 año"
+    },
+    "showTable": "Ver como tabla",
+    "showChart": "Ver como gráfico",
+    "time": "Hora",
+    "price": "Precio",
+    "empty": "Aún no hay precios en este periodo.",
+    "summary": "De {from}¤ a {to}¤, mínimo {low}¤, máximo {high}¤."
+  },
+  "trade": {
+    "title": "Operar",
+    "buy": "Comprar",
+    "sell": "Vender",
+    "shares": "Acciones",
+    "max": "Máx. ({count})",
+    "buyQuote": "Unas {coins}¤ por {shares, plural, one {# acción} other {# acciones}}. El precio subirá a {after}¤.",
+    "sellQuote": "Unas {coins}¤ por {shares, plural, one {# acción} other {# acciones}}. El precio bajará a {after}¤.",
+    "limit": "Una sola operación puede mover como mucho {count} acciones de esta empresa.",
+    "confirmBuy": "¿Comprar {shares} acciones de {company} por unas {coins}¤?",
+    "confirmSell": "¿Vender {shares} acciones de {company} por unas {coins}¤?",
+    "pending": "Enviando la orden…",
+    "bought": "Has comprado {shares, plural, one {# acción} other {# acciones}} por {coins}¤.",
+    "sold": "Has vendido {shares, plural, one {# acción} other {# acciones}} por {coins}¤.",
+    "errors": {
+      "insufficient_coins": "No tienes suficientes monedas: puede que el precio se haya movido.",
+      "not_enough_shares": "No tienes tantas acciones.",
+      "too_large": "Es más de lo que admite una sola operación. Divídela en órdenes más pequeñas.",
+      "invalid_shares": "Escribe un número entero de acciones.",
+      "unknown_company": "Esa empresa no cotiza.",
+      "feature_disabled": "La bolsa está cerrada ahora mismo.",
+      "failed": "No se ha podido hacer la orden. Inténtalo de nuevo."
+    }
+  },
+  "companies": {
+    "TLSC": {
+      "name": "Industrias Telepantalla",
+      "about": "Fabrica la telepantalla de cada hogar. Bidireccional, por ley."
+    },
+    "SPKW": {
+      "name": "Sistemas Hablescribe",
+      "about": "Máquinas de dictado que ahora terminan las frases por ti."
+    },
+    "ATZR": {
+      "name": "Máquinas ATZAR",
+      "about": "Las máquinas aleatorias de la República. Nadie sabe qué harán, ni ellas mismas."
+    },
+    "VGIN": {
+      "name": "Ginebra Victoria",
+      "about": "Aceitosa, empalagosa, obligatoria."
+    },
+    "VCIG": {
+      "name": "Cigarrillos Victoria",
+      "about": "Sostenlos rectos o se cae el tabaco."
+    },
+    "RAZR": {
+      "name": "Cuchillas de Afeitar S. A.",
+      "about": "Hace meses que no hay cuchillas de afeitar. Sus acciones son más fáciles de encontrar."
+    },
+    "PLTY": {
+      "name": "Colectivo de Grano Abundancia",
+      "about": "Supera su cuota cada trimestre, según sus propias cuentas."
+    },
+    "CHOC": {
+      "name": "Compañía de la Ración de Chocolate",
+      "about": "Veinte gramos a la semana, más que los treinta de antes."
+    },
+    "PIGS": {
+      "name": "Rebelión en la Granja Holding",
+      "about": "Todos los accionistas son iguales, pero algunos son más iguales que otros."
+    },
+    "AIR1": {
+      "name": "Ferrocarriles de la Franja Aérea Uno",
+      "about": "Puntuales, si las bombas cohete lo permiten."
+    },
+    "FORT": {
+      "name": "Astilleros Fortaleza Flotante",
+      "about": "Construye un buque de guerra enorme al año, para una guerra que nunca acaba."
+    },
+    "HATE": {
+      "name": "Medios Dos Minutos de Odio",
+      "about": "Dos minutos de emisión al día, y los especiales de la Semana del Odio."
+    },
+    "NWSP": {
+      "name": "Editorial Neolengua",
+      "about": "Cada edición del diccionario es más delgada que la anterior."
+    },
+    "TWO2": {
+      "name": "Contabilidad Dos Más Dos",
+      "about": "2 + 2 = 5. Auditado."
+    },
+    "LOTT": {
+      "name": "Lotería Prole",
+      "about": "Enormes premios semanales, pagados sobre todo a gente que no existe."
+    },
+    "MHOL": {
+      "name": "Agujero de la Memoria S. L.",
+      "about": "Quema el pasado. El negocio siempre va bien."
+    }
+  },
+  "events": {
+    "ceo_affair": {
+      "headline": "El director general de {company} dimite por una relación con una subordinada.",
+      "real": "Intel, 2018: el CEO Brian Krzanich dimitió por una relación con una empleada."
+    },
+    "ceo_funding_secured": {
+      "headline": "El jefe de {company} anuncia en la telepantalla que recomprará la empresa. «Financiación asegurada». No lo estaba.",
+      "real": "Tesla, 2018: Elon Musk tuiteó «funding secured» para una compra que no existía; la SEC lo multó con 20 millones de dólares."
+    },
+    "ceo_podcast": {
+      "headline": "El jefe de {company} fuma algo sin licencia en una emisión de dos horas y media.",
+      "real": "Tesla, 2018: las acciones cayeron después de que Elon Musk fumara un porro en el pódcast de Joe Rogan."
+    },
+    "ceo_flees": {
+      "headline": "El expresidente de {company}, pendiente de juicio, huye del país dentro de una caja de altavoces.",
+      "real": "Nissan, 2019: el expresidente Carlos Ghosn huyó de Japón escondido en una caja de equipo de sonido."
+    },
+    "cfo_detained": {
+      "headline": "La directora financiera de {company} es detenida en el extranjero a petición de Asia Oriental.",
+      "real": "Huawei, 2018: la directora financiera Meng Wanzhou fue detenida en Canadá a petición de Estados Unidos."
+    },
+    "ceo_takes_passwords": {
+      "headline": "Muere el fundador de {company}. Era el único que sabía las contraseñas de las cámaras.",
+      "real": "QuadrigaCX, 2019: murió el fundador y unos 190 millones de dólares canadienses quedaron en carteras que solo él podía abrir."
+    },
+    "ceo_insults_product": {
+      "headline": "El presidente de {company} dice en una cena de empresarios que sus productos son «una auténtica porquería».",
+      "real": "Ratners, 1991: Gerald Ratner llamó «total crap» a sus propias joyas y la empresa perdió unos 500 millones de libras."
+    },
+    "ceo_fired_relationship": {
+      "headline": "Despiden al director general de {company}; meses después el consejo encuentra las fotos que borró.",
+      "real": "McDonald's, 2019: despidieron al CEO Steve Easterbrook por una relación con una empleada; después la empresa lo demandó."
+    },
+    "fake_account": {
+      "headline": "Un impostor verificado anuncia que {company} lo regalará todo a partir de ahora.",
+      "real": "Eli Lilly, 2022: un impostor con el check azul de pago tuiteó «la insulina ahora es gratis» y la acción cayó."
+    },
+    "star_snub": {
+      "headline": "El futbolista estrella del Partido aparta las botellas de {company} en una rueda de prensa y levanta un agua.",
+      "real": "Coca-Cola, 2021: Cristiano Ronaldo apartó dos botellas de Coca-Cola y dijo «Água!»; se fueron unos 4.000 millones de dólares de valor."
+    },
+    "tv_death": {
+      "headline": "Un personaje querido del nuevo serial del Ministerio muere justo después de usar un producto de {company}.",
+      "real": "Peloton, 2021: Mr. Big murió tras entrenar en una Peloton en «And Just Like That…» y la acción cayó un 11%."
+    },
+    "boycott": {
+      "headline": "Medio Partido Exterior boicotea a {company} por un anuncio. Las ventas se hunden y no vuelven.",
+      "real": "Bud Light, 2023: un boicot por una sola promoción hundió las ventas cerca de un cuarto durante meses."
+    },
+    "viral_hit": {
+      "headline": "Todos los proles de la Franja Aérea Uno están en la calle persiguiendo el nuevo juego de {company}.",
+      "real": "Nintendo, 2016: Pokémon Go casi duplicó el valor de Nintendo en dos semanas."
+    },
+    "iconic_ad": {
+      "headline": "El nuevo anuncio de {company}, en el que una mujer lanza un martillo contra una telepantalla gigante, lo gana todo.",
+      "real": "Apple, 1984: el anuncio «1984» del Macintosh, emitido una sola vez en la Super Bowl, se convirtió en el más famoso de la historia."
+    },
+    "demo_fail": {
+      "headline": "En la presentación de {company}, la ventana irrompible se rompe. Dos veces.",
+      "real": "Tesla, 2019: el «cristal blindado» del Cybertruck se rompió en el escenario y la acción cayó un 6%."
+    },
+    "ai_wrong_answer": {
+      "headline": "La máquina pensante de {company} se equivoca en un dato en su propio anuncio.",
+      "real": "Google, 2023: Bard respondió mal sobre el telescopio James Webb en su anuncio de lanzamiento; Alphabet perdió 100.000 millones de dólares."
+    },
+    "faulty_update": {
+      "headline": "Una actualización rutinaria de {company} apaga todas las telepantallas de Oceanía a la vez.",
+      "real": "CrowdStrike, 2024: una sola actualización defectuosa colgó unos 8,5 millones de ordenadores Windows en todo el mundo."
+    },
+    "exploding_product": {
+      "headline": "El nuevo aparato de {company} no para de incendiarse. El Ministerio lo prohíbe en todos los dirigibles.",
+      "real": "Samsung, 2016: las baterías del Galaxy Note 7 se incendiaban; se retiró y se prohibió en los vuelos."
+    },
+    "grounded": {
+      "headline": "Todos los vehículos del nuevo modelo de {company} quedan en tierra tras dos accidentes.",
+      "real": "Boeing, 2019: el 737 MAX quedó en tierra en todo el mundo 20 meses después de dos accidentes."
+    },
+    "airbag_recall": {
+      "headline": "{company} retira cien millones de asientos: la pieza de seguridad es la peligrosa.",
+      "real": "Takata, 2013–2017: la mayor retirada de la historia, de airbags que explotaban, llevó la empresa a la quiebra."
+    },
+    "tampering": {
+      "headline": "Alguien ha manipulado productos de {company} en las estanterías. Se retira todo.",
+      "real": "Johnson & Johnson, 1982: siete muertes por Tylenol envenenado llevaron a una retirada nacional y a los precintos de seguridad."
+    },
+    "horsemeat": {
+      "headline": "Los inspectores descubren que la ración de ternera de {company} es sobre todo caballo.",
+      "real": "Tesco y otros, 2013: productos de «ternera» de toda Europa resultaron contener carne de caballo."
+    },
+    "new_formula": {
+      "headline": "{company} cambia su receta secreta. Los proles se amotinan. La vieja vuelve como «Clásica».",
+      "real": "Coca-Cola, 1985: la New Coke fue tan odiada que la original volvió 79 días después."
+    },
+    "appetite_drug": {
+      "headline": "Una nueva pastilla quita el hambre a los ciudadanos. Los pedidos de raciones de {company} menguan.",
+      "real": "Alimentación, 2023: las acciones cayeron por el temor a que fármacos como Ozempic redujeran la venta de snacks."
+    },
+    "missing_billions": {
+      "headline": "Los auditores no encuentran la caja de {company}. La empresa admite que probablemente nunca existió.",
+      "real": "Wirecard, 2020: 1.900 millones de euros «probablemente no existían»; la empresa quebró una semana después."
+    },
+    "enron": {
+      "headline": "Los beneficios de {company} resultan estar escondidos en sociedades con nombres de personajes de cine.",
+      "real": "Enron, 2001: deudas escondidas en sociedades con nombres de La guerra de las galaxias; quiebra en semanas."
+    },
+    "short_report": {
+      "headline": "Un bajista publica que el vehículo de demostración de {company} simplemente rodaba cuesta abajo.",
+      "real": "Nikola, 2020: Hindenburg Research demostró que el camión del vídeo promocional rodaba cuesta abajo."
+    },
+    "blood_test": {
+      "headline": "La máquina revolucionaria de {company}, se descubre, nunca funcionó. Los resultados salían de la de un competidor.",
+      "real": "Theranos, 2015: la máquina de análisis de sangre no funcionaba; la fundadora Elizabeth Holmes acabó en prisión por fraude."
+    },
+    "emissions": {
+      "headline": "Los motores de {company} detectan cuándo miran los inspectores y solo entonces se portan bien.",
+      "real": "Volkswagen, 2015: un software trucaba las pruebas de emisiones de 11 millones de coches."
+    },
+    "coffee_fraud": {
+      "headline": "{company} admite que un alto cargo se inventó un año de ventas.",
+      "real": "Luckin Coffee, 2020: se inventaron unos 300 millones de dólares en ventas; la acción cayó un 80%."
+    },
+    "fake_accounts": {
+      "headline": "Los empleados de {company} abrieron millones de cuentas a ciudadanos que nunca las pidieron.",
+      "real": "Wells Fargo, 2016: la plantilla abrió millones de cuentas sin permiso para cumplir objetivos."
+    },
+    "data_breach": {
+      "headline": "Hackean a {company}. Sale el expediente de cada ciudadano. El parche llevaba meses disponible.",
+      "real": "Equifax, 2017: robaron los datos de 147 millones de personas por un fallo que ya tenía parche."
+    },
+    "privacy_scandal": {
+      "headline": "Se descubre que {company} entregó los archivos privados de sus usuarios a una consultora política.",
+      "real": "Facebook, 2018: Cambridge Analytica obtuvo datos de hasta 87 millones de usuarios."
+    },
+    "spill": {
+      "headline": "Una plataforma de {company} explota y vierte al mar durante 87 días.",
+      "real": "BP, 2010: la Deepwater Horizon vertió petróleo en el golfo de México durante 87 días."
+    },
+    "ship_stuck": {
+      "headline": "Un carguero de {company} se cruza en el canal y lo bloquea seis días.",
+      "real": "Ever Given, 2021: un solo barco bloqueó el canal de Suez seis días y retuvo 9.000 millones de dólares de comercio al día."
+    },
+    "strike": {
+      "headline": "Los trabajadores de {company} van a la huelga. Las fábricas callan.",
+      "real": "Ford, GM y Stellantis, 2023: el sindicato UAW hizo huelga en las tres a la vez durante seis semanas."
+    },
+    "bank_run": {
+      "headline": "Un rumor sobre {company} corre por las telepantallas. Los depositantes hacen cola para sacarlo todo.",
+      "real": "Silicon Valley Bank, 2023: se retiraron 42.000 millones de dólares en un solo día y el banco cayó."
+    },
+    "exchange_collapse": {
+      "headline": "{company} prestaba las monedas de sus clientes a la otra empresa de su fundador.",
+      "real": "FTX, 2022: los depósitos de los clientes iban a la empresa hermana Alameda Research; el exchange cayó en días."
+    },
+    "ipo_flop": {
+      "headline": "La gran salida a bolsa de {company} se cancela cuando los inversores leen el folleto.",
+      "real": "WeWork, 2019: se canceló la salida a bolsa y la valoración pasó de 47.000 a menos de 10.000 millones de dólares."
+    },
+    "blockchain_rename": {
+      "headline": "{company} añade «Blockchain» a su nombre. No cambia nada más. Las acciones se triplican.",
+      "real": "Long Island Iced Tea, 2017: se rebautizó Long Blockchain y la acción subió cerca de un 200%."
+    },
+    "ticker_confusion": {
+      "headline": "Los ciudadanos se lanzan a comprar {company} por error: querían otra empresa con un nombre parecido.",
+      "real": "Zoom, 2019–2020: los inversores compraban Zoom Technologies (ZOOM) creyendo que era Zoom Video (ZM)."
+    },
+    "wrong_signal": {
+      "headline": "Un ciudadano famoso dice en la telepantalla que usemos una app de mensajería. La multitud compra {company}, que no tiene nada que ver.",
+      "real": "Signal Advance, 2021: después de que Musk tuiteara «Use Signal», una empresa sin relación subió más de un 5.000%."
+    },
+    "meme_squeeze": {
+      "headline": "Un foro de proles decide, por el meme, que {company} se va a la Luna.",
+      "real": "GameStop, 2021: r/wallstreetbets hizo subir la acción cerca de un 1.500% en dos semanas contra los bajistas."
+    },
+    "guidance_miss": {
+      "headline": "{company} avisa de que el próximo trimestre será peor de lo que predijo el Ministerio de la Abundancia.",
+      "real": "Meta, 2022: una previsión floja hundió la acción un 26%, la mayor pérdida de valor en un día de la historia hasta entonces."
+    },
+    "guidance_blowout": {
+      "headline": "{company} prevé ventas un 50% por encima de lo esperado. La producción vuelve a subir un 98%.",
+      "real": "Nvidia, 2023: una previsión de 11.000 millones frente a los 7.000 esperados disparó la acción cerca de un 25% en un día."
+    },
+    "cheap_rival": {
+      "headline": "Asia Oriental lanza un rival de las máquinas de {company} que costó una fracción construir.",
+      "real": "Nvidia, 2025: el modelo barato de DeepSeek borró 589.000 millones de dólares de Nvidia en un día, un récord."
+    },
+    "acquired": {
+      "headline": "Un conglomerado mayor ofrece comprar {company} con una buena prima.",
+      "real": "Activision Blizzard, 2022: Microsoft ofreció 68.700 millones de dólares, un 45% sobre el precio de la acción."
+    },
+    "bailout": {
+      "headline": "El Ministerio de la Abundancia declara a {company} demasiado grande para caer y la rescata.",
+      "real": "Bancos y fabricantes de coches de EE. UU., 2008: el rescate TARP puso 700.000 millones de dólares detrás de ellos."
+    },
+    "antitrust": {
+      "headline": "El Ministerio de Justicia pide trocear {company}.",
+      "real": "Microsoft, 2000: un juez ordenó partir la empresa en dos; la orden se anuló en apelación."
+    },
+    "missed_revolution": {
+      "headline": "Se descubre que {company} inventó la próxima gran cosa hace años y la guardó para proteger la vieja.",
+      "real": "Kodak, 1975–2012: construyó la primera cámara digital, la guardó y quebró en la era digital."
+    },
+    "turned_down": {
+      "headline": "Unas viejas actas muestran que {company} rechazó comprar a su mayor rival por menos de un mes de beneficios.",
+      "real": "Blockbuster, 2000: rechazó comprar Netflix por 50 millones de dólares."
+    },
+    "price_gouging": {
+      "headline": "{company} sube de la noche a la mañana un 5.000% el precio de una ración esencial. Su jefe sonríe en la comisión.",
+      "real": "Turing Pharmaceuticals, 2015: Martin Shkreli subió el Daraprim de 13,50 a 750 dólares la pastilla."
+    },
+    "division_bug": {
+      "headline": "Un profesor de matemáticas descubre que los procesadores de {company} dividen mal, en el cuarto decimal.",
+      "real": "Intel, 1994: Thomas Nicely descubrió el fallo de división del Pentium; la retirada costó 475 millones de dólares."
+    },
+    "truncated_index": {
+      "headline": "Los auditores de {company} descubren que sus cifras se truncaron en vez de redondearse durante dos años. Valía más desde el principio.",
+      "real": "Bolsa de Vancouver, 1983: truncar en vez de redondear había hundido su índice a 524; el valor real era 1098."
+    },
+    "nobel_model": {
+      "headline": "El fondo de {company}, dirigido por dos premios Nobel, se topa con algo que sus ecuaciones decían imposible.",
+      "real": "LTCM, 1998: el fondo de Merton y Scholes perdió 4.600 millones de dólares en cuatro meses y hubo que rescatarlo."
+    },
+    "spreadsheet_error": {
+      "headline": "El modelo de riesgo de {company} dividía por una suma en vez de por una media. Nadie revisó la hoja de cálculo.",
+      "real": "JPMorgan, 2012: la «Ballena de Londres» perdió 6.200 millones de dólares; su modelo de riesgo se copiaba a mano entre hojas de cálculo."
+    },
+    "algorithm_glitch": {
+      "headline": "Un código viejo despierta en la máquina de trading de {company} y lo compra todo durante 45 minutos.",
+      "real": "Knight Capital, 2012: un despliegue mal hecho reactivó código viejo y perdió 440 millones de dólares en 45 minutos."
+    },
+    "unit_mixup": {
+      "headline": "Se pierde la sonda de {company}: un equipo trabajaba en libras y el otro en newtons.",
+      "real": "Lockheed Martin y la NASA, 1999: la Mars Climate Orbiter se desintegró por confundir libras-fuerza con newtons."
+    },
+    "integer_overflow": {
+      "headline": "El nuevo cohete de {company} explota 37 segundos después del lanzamiento: un número de 64 bits no cabía en 16.",
+      "real": "Ariane 5, 1996: convertir un real de 64 bits en un entero de 16 desbordó y destruyó el cohete."
+    },
+    "excel_economics": {
+      "headline": "Un estudiante repite el famoso estudio de {company} y descubre que la hoja de cálculo dejaba fuera cinco países.",
+      "real": "Reinhart y Rogoff, 2013: un estudiante de doctorado encontró un error de Excel en el artículo que justificaba la austeridad."
+    },
+    "gaussian_copula": {
+      "headline": "La elegante fórmula de {company} para valorar el riesgo suponía que nada sale mal a la vez.",
+      "real": "2008: la cópula gaussiana de David X. Li valoraba el riesgo hipotecario en Wall Street y se le culpó de la crisis."
+    },
+    "key_factored": {
+      "headline": "Unos matemáticos factorizan el número que protege las cámaras de {company}.",
+      "real": "RSA-768, 2009: unos investigadores factorizaron un número RSA de 232 cifras tras dos años de cálculo."
+    },
+    "quants_hired": {
+      "headline": "{company} ficha a un equipo de criptógrafos y geómetras, y empiezan a ganar al mercado.",
+      "real": "Renaissance Technologies: el fondo de matemáticos de Jim Simons ganó de media un 66% anual antes de comisiones."
+    },
+    "two_digit_year": {
+      "headline": "{company} descubre que sus máquinas guardan el año con dos cifras. El año 2000 será el 1900.",
+      "real": "Efecto 2000, 1999: las empresas gastaron cientos de miles de millones arreglando años de dos cifras."
+    },
+    "flash_crash": {
+      "headline": "Flash crash: todo el mercado cae en minutos, sin ninguna razón que nadie encuentre.",
+      "real": "2010: el Dow perdió cerca de un 9% en minutos y recuperó casi todo en una hora."
+    },
+    "bank_failure": {
+      "headline": "Un gran banco de Oceanía quiebra durante el fin de semana. El lunes caen todas las acciones.",
+      "real": "Lehman Brothers, 2008: la mayor quiebra de la historia de EE. UU. desató la crisis financiera mundial."
+    },
+    "chocolate_ration": {
+      "headline": "El Ministerio de la Abundancia anuncia que la ración de chocolate ha subido a veinte gramos. Los mercados lo celebran.",
+      "real": "1984: en realidad, la ración se había reducido de treinta gramos a veinte."
+    }
+  }
+}
