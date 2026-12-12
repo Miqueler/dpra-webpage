@@ -7,6 +7,7 @@ import { HATS, LOOTBOX_PRICE, RARITIES, RARITY_ORDER, hatImage } from "@/lib/cos
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LootboxOpener } from "@/components/cosmetics/LootboxOpener";
 import { GiftLootboxForm } from "@/components/cosmetics/GiftLootboxForm";
+import { closedFeatures } from "@/lib/features";
 
 export default async function LootboxPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -16,7 +17,7 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
   const tHats = await getTranslations("games.hats");
   const tBack = await getTranslations("games.stickers.album");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const [{ data: auth }, closed] = await Promise.all([supabase.auth.getUser(), closedFeatures(supabase)]);
 
   let coins: number | null = null;
   let copies = new Map<string, number>();
@@ -87,7 +88,11 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
                 <p className="text-xs text-party-cream/60">{t("giftsFrom", { names: givers.join(", ") })}</p>
               </div>
             )}
-            <LootboxOpener affordable={coins >= LOOTBOX_PRICE} gifts={gifts} />
+            {closed.has("lootboxes") ? (
+              <p className="max-w-md text-center text-sm text-party-red">{t("closed")}</p>
+            ) : (
+              <LootboxOpener affordable={coins >= LOOTBOX_PRICE} gifts={gifts} />
+            )}
             <Link
               href="/profile"
               className="text-xs uppercase tracking-widest text-party-cream/50 underline underline-offset-4 hover:text-party-cream"
@@ -100,7 +105,11 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
 
       {coins !== null && (
         <PosterCard className="mb-8 flex justify-center">
-          <GiftLootboxForm affordable={coins >= LOOTBOX_PRICE} friends={friends} sent={sent} />
+          {closed.has("gifting") ? (
+            <p className="text-sm text-party-red">{t("giftingClosed")}</p>
+          ) : (
+            <GiftLootboxForm affordable={coins >= LOOTBOX_PRICE} friends={friends} sent={sent} />
+          )}
         </PosterCard>
       )}
 

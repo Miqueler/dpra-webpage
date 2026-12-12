@@ -8,6 +8,7 @@ import { MoveError, type PuzzleSource } from "@/lib/games/types";
 import { stickersEarned } from "@/lib/cosmetics/earn";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { featureOpen } from "@/lib/features";
 
 type Body = {
   mode?: unknown;
@@ -38,6 +39,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const body = (await request.json().catch(() => null)) as Body | null;
   if (!body) return fail("invalid", 400);
   const locale: Locale = routing.locales.find((l) => l === body.locale) ?? routing.defaultLocale;
+
+  // The Commissariat can close a game, practice included, from the admin page.
+  if (!(await featureOpen(await createClient(), game))) return fail("closed", 403);
 
   if (body.mode === "practice") return practice(game, locale, body);
   if (body.mode === "daily") return daily(game, locale, body);

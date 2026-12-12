@@ -4,10 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/[locale]/page";
 import RecruitmentPage from "@/app/[locale]/recruitment/page";
 import { Header } from "@/components/layout/Header";
-import { excerpt } from "@/lib/bulletin";
+import { NextIntlClientProvider } from "next-intl";
+import { excerpt } from "@/lib/news";
 import { createClient } from "@/lib/supabase/server";
 import type { Bulletin, Profile, StickerSpot } from "@/types/database";
-import { text } from "../helpers/messages";
+import { messages, text } from "../helpers/messages";
 import { fakeQuery, fakeSupabase, routeTables, type FakeSupabase } from "../helpers/supabase";
 
 vi.mock("next-intl/server", async () => {
@@ -56,6 +57,7 @@ const profile: Profile = {
 
 const bulletin: Bulletin = {
   id: "b1",
+  kind: "bulletin",
   week_of: "2026-12-07",
   title: "Harvest exceeds plan",
   body: "The wheat came in early.\n\nThe Party takes credit.",
@@ -90,22 +92,46 @@ beforeEach(() => {
   vi.mocked(createClient).mockResolvedValue(supabase as never);
 });
 
+const update: Bulletin = {
+  ...bulletin,
+  id: "n2",
+  kind: "update",
+  title: "The admin console has tabs",
+  body: "Splendid.",
+  created_at: "2026-12-12T10:00:00Z",
+};
+
+/** Renders a page with the messages its synchronous parts read through next-intl's hooks. */
+async function show(page: Promise<React.ReactNode> | React.ReactNode) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={messages.en}>
+      {await page}
+    </NextIntlClientProvider>,
+  );
+}
+
 function links() {
   return screen.getAllByRole("link").map((link) => link.getAttribute("href"));
 }
 
 describe("the home page for visitors", () => {
-  it("invites them to enlist and shows the teasers", async () => {
+  it("invites them to enlist, and shows the latest news and the teasers", async () => {
     signIn(null);
-    render(await HomePage({ params }));
+    const news = fakeQuery({ data: [update, bulletin] });
+    routeTables(supabase, { bulletins: news });
+    await show(HomePage({ params }));
 
     expect(screen.getByRole("link", { name: home("hero.ctaPrimary") })).toHaveAttribute(
       "href",
       "/recruitment",
     );
     expect(screen.getByRole("heading", { name: home("teasers.party.title") })).toBeVisible();
-    expect(screen.getByRole("heading", { name: home("teasers.bulletin.title") })).toBeVisible();
-    expect(supabase.from).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: home("teasers.news.title") })).toBeVisible();
+    expect(screen.getByRole("heading", { name: home("news.title") })).toBeVisible();
+    expect(screen.getByRole("link", { name: update.title })).toHaveAttribute("href", "/news/n2");
+    expect(screen.getByRole("link", { name: bulletin.title })).toHaveAttribute("href", "/news/b1");
+    expect(news.limit).toHaveBeenCalledWith(3);
+    expect(supabase.from).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -123,7 +149,7 @@ describe("the home page for citizens", () => {
   });
 
   it("greets them and offers no enlist button", async () => {
-    render(await HomePage({ params }));
+    await show(HomePage({ params }));
 
     expect(
       screen.getByRole("heading", { name: `Welcome back, ${profile.username}` }),
@@ -133,15 +159,33 @@ describe("the home page for citizens", () => {
   });
 
   it("shows the latest bulletin", async () => {
-    render(await HomePage({ params }));
+    await show(HomePage({ params }));
 
     expect(screen.getByRole("heading", { name: bulletin.title })).toBeVisible();
     expect(screen.getByText("The wheat came in early. The Party takes credit.")).toBeVisible();
     expect(screen.getByText("By editor")).toBeVisible();
   });
 
+  it("lists the other news under the bulletin", async () => {
+    const latest = fakeQuery({ data: [update, bulletin] });
+    supabase.from.mockImplementation((table: string) => {
+      if (table === "profiles") return fakeQuery({ data: profile });
+      if (table === "sticker_spots") return fakeQuery({ data: [] });
+      // The bulletin is asked for by kind; the rest of the news is not.
+      return supabase.from.mock.calls.filter(([t]) => t === "bulletins").length === 1
+        ? fakeQuery({ data: [bulletin] })
+        : latest;
+    });
+    await show(HomePage({ params }));
+
+    expect(screen.getByText(home("citizen.news.latest"))).toBeVisible();
+    expect(screen.getByRole("link", { name: update.title })).toHaveAttribute("href", "/news/n2");
+    // The bulletin is shown once, above the list.
+    expect(screen.getAllByRole("link", { name: bulletin.title })).toHaveLength(1);
+  });
+
   it("shows the three most recent sticker photos, however old", async () => {
-    render(await HomePage({ params }));
+    await show(HomePage({ params }));
 
     const photos = screen.getAllByRole("img", { name: /A sticker spot reported by/ });
     expect(photos.map((img) => img.getAttribute("src"))).toEqual([
@@ -156,8 +200,8 @@ describe("the home page for citizens", () => {
   });
 
   it("leads to every section, and to the Commissariat only for admins", async () => {
-    render(await HomePage({ params }));
-    for (const href of ["/projects", "/bulletin", "/stickers", "/games", "/profile"]) {
+    await show(HomePage({ params }));
+    for (const href of ["/projects", "/news", "/stickers", "/games", "/profile"]) {
       expect(links()).toContain(href);
     }
     expect(links()).not.toContain("/admin");
@@ -169,10 +213,10 @@ describe("the home page for citizens", () => {
       bulletins: fakeQuery({ data: [] }),
       sticker_spots: fakeQuery({ data: [] }),
     });
-    render(await HomePage({ params }));
+    await show(HomePage({ params }));
 
     expect(links()).toContain("/admin");
-    expect(screen.getByText(home("citizen.bulletin.empty"))).toBeVisible();
+    expect(screen.getByText(home("citizen.news.empty"))).toBeVisible();
     expect(screen.getByText(home("citizen.stickers.empty"))).toBeVisible();
   });
 });
@@ -186,7 +230,7 @@ describe("the top bar", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
 
-    expect(hrefs).toEqual(["/projects", "/bulletin", "/stickers", "/games"]);
+    expect(hrefs).toEqual(["/projects", "/news", "/stickers", "/games"]);
     // The logo still leads home.
     expect(screen.getByRole("link", { name: /DPRA/ })).toHaveAttribute("href", "/");
   });

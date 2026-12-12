@@ -3,8 +3,8 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
-import { BulletinActions } from "@/components/bulletin/BulletinActions";
-import { BulletinForm } from "@/components/bulletin/BulletinForm";
+import { NewsActions } from "@/components/news/NewsActions";
+import { NewsForm } from "@/components/news/NewsForm";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { text } from "../helpers/messages";
@@ -24,12 +24,12 @@ beforeEach(() => {
   vi.mocked(useRouter).mockReturnValue(router as never);
 });
 
-const t = (key: string) => text("en", `bulletin.${key}`);
-const issue = { id: "b1", title: "Harvest", body: "Exceeds plan." };
+const t = (key: string) => text("en", `news.${key}`);
+const issue = { id: "b1", title: "Harvest", body: "Exceeds plan.", kind: "bulletin" as const };
 
-describe("BulletinForm", () => {
+describe("NewsForm", () => {
   it("publishes a new issue, clears the form and refreshes", async () => {
-    renderWithIntl(<BulletinForm />);
+    renderWithIntl(<NewsForm />);
     await userEvent.type(screen.getByLabelText(t("form.title")), "Harvest");
     await userEvent.type(screen.getByLabelText(t("form.body")), "Exceeds plan.");
     await userEvent.click(screen.getByRole("button", { name: t("form.publish") }));
@@ -38,13 +38,30 @@ describe("BulletinForm", () => {
     expect(supabase.rpc).toHaveBeenCalledWith("post_bulletin", {
       bulletin_title: "Harvest",
       bulletin_body: "Exceeds plan.",
+      bulletin_kind: "bulletin",
     });
     expect(router.refresh).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText(t("form.title"))).toHaveValue("");
   });
 
+  it("publishes a website update when told it is one", async () => {
+    renderWithIntl(<NewsForm />);
+    await userEvent.click(screen.getByLabelText(t("kinds.update")));
+    expect(screen.getByText(t("form.kindHints.update"))).toBeVisible();
+    await userEvent.type(screen.getByLabelText(t("form.title")), "New admin console");
+    await userEvent.type(screen.getByLabelText(t("form.body")), "Tabs.");
+    await userEvent.click(screen.getByRole("button", { name: t("form.publish") }));
+
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
+    expect(supabase.rpc).toHaveBeenCalledWith("post_bulletin", {
+      bulletin_title: "New admin console",
+      bulletin_body: "Tabs.",
+      bulletin_kind: "update",
+    });
+  });
+
   it("does not send an empty issue", async () => {
-    renderWithIntl(<BulletinForm />);
+    renderWithIntl(<NewsForm />);
     await userEvent.type(screen.getByLabelText(t("form.title")), "Only a headline");
     await userEvent.click(screen.getByRole("button", { name: t("form.publish") }));
 
@@ -56,7 +73,7 @@ describe("BulletinForm", () => {
     supabase.rpc.mockResolvedValue({
       error: { message: "Only bulletin editors may post the bulletin." },
     });
-    renderWithIntl(<BulletinForm />);
+    renderWithIntl(<NewsForm />);
     await userEvent.type(screen.getByLabelText(t("form.title")), "Harvest");
     await userEvent.type(screen.getByLabelText(t("form.body")), "Exceeds plan.");
     await userEvent.click(screen.getByRole("button", { name: t("form.publish") }));
@@ -69,9 +86,9 @@ describe("BulletinForm", () => {
   });
 });
 
-describe("BulletinActions", () => {
+describe("NewsActions", () => {
   it("edits an issue in place", async () => {
-    renderWithIntl(<BulletinActions bulletin={issue} />);
+    renderWithIntl(<NewsActions bulletin={issue} />);
     await userEvent.click(screen.getByRole("button", { name: t("actions.edit") }));
 
     const title = screen.getByLabelText(t("form.title"));
@@ -85,12 +102,13 @@ describe("BulletinActions", () => {
       bulletin_id: "b1",
       bulletin_title: "Record harvest",
       bulletin_body: "Exceeds plan.",
+      bulletin_kind: "bulletin",
     });
     expect(screen.queryByLabelText(t("form.title"))).toBeNull();
   });
 
   it("deletes an issue only after confirmation", async () => {
-    renderWithIntl(<BulletinActions bulletin={issue} />);
+    renderWithIntl(<NewsActions bulletin={issue} />);
     await userEvent.click(screen.getByRole("button", { name: t("actions.delete") }));
     expect(supabase.rpc).not.toHaveBeenCalled();
     expect(screen.getByText(t("actions.confirm"))).toBeVisible();
@@ -98,6 +116,14 @@ describe("BulletinActions", () => {
     await userEvent.click(screen.getByRole("button", { name: t("actions.confirmButton") }));
     await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
     expect(supabase.rpc).toHaveBeenCalledWith("delete_bulletin", { bulletin_id: "b1" });
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("leaves the post's own page once it is deleted", async () => {
+    renderWithIntl(<NewsActions bulletin={issue} afterDelete="/news" />);
+    await userEvent.click(screen.getByRole("button", { name: t("actions.delete") }));
+    await userEvent.click(screen.getByRole("button", { name: t("actions.confirmButton") }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/news"));
   });
 });
 

@@ -8,7 +8,8 @@
     "inProgress": "En curso",
     "won": "Resuelto",
     "done": "Terminado",
-    "rewards": "Terminar un acertijo diario paga monedas DPRA: 15¤ por resolverlo, 5¤ por intentarlo. Cada juego paga una vez al día, y cada día que juegas mantiene tu racha."
+    "rewards": "Terminar un acertijo diario paga monedas DPRA: 15¤ por resolverlo, 5¤ por intentarlo. Cada juego paga una vez al día, y cada día que juegas mantiene tu racha.",
+    "closed": "Cerrado por el Ministerio"
   },
   "screen": {
     "daily": "Hoy · n.º {number}",
@@ -44,7 +45,8 @@
     "unknown_game": "Ese juego no existe.",
     "not_real": "Eso no tiene resultado real, ciudadano.",
     "too_large": "Una cifra demasiado grande incluso para el Plan.",
-    "factorial": "Solo factoriales de números enteros del 0 al 20."
+    "factorial": "Solo factoriales de números enteros del 0 al 20.",
+    "closed": "El Ministerio ha cerrado este juego por ahora."
   },
   "atzar": {
     "name": "ATZAR",
@@ -189,8 +191,10 @@
         "insufficient_coins": "No tienes suficientes monedas DPRA, ciudadano.",
         "already_owned": "Ya tienes este logro.",
         "not_for_sale": "Este logro no está a la venta.",
-        "failed": "La compra ha fallado. Vuelve a intentarlo."
-      }
+        "failed": "La compra ha fallado. Vuelve a intentarlo.",
+        "feature_disabled": "La tienda está cerrada por orden del Ministerio."
+      },
+      "closed": "La tienda está cerrada por orden del Ministerio. Vuelve más tarde, ciudadano."
     },
     "earned": "{count, plural, one {# logro nuevo} other {# logros nuevos}}:",
     "hub": {
@@ -199,7 +203,8 @@
       "shop": "Tienda de logros",
       "shopBody": "Gasta monedas DPRA en logros matemáticos.",
       "crates": "Cajas de suministros",
-      "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio."
+      "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio.",
+      "cratesGifts": "{count, plural, one {# caja regalada por abrir} other {# cajas regaladas por abrir}}"
     },
     "items": {
       "op-add": {
@@ -397,8 +402,11 @@
       "failed": "No se ha podido abrir la caja. Vuelve a intentarlo.",
       "unknown_citizen": "Ningún ciudadano se llama así.",
       "gift_to_self": "Regalarse a uno mismo es burgués, ciudadano.",
-      "no_gift": "No te quedan cajas regaladas."
-    }
+      "no_gift": "No te quedan cajas regaladas.",
+      "feature_disabled": "Cerrado por orden del Ministerio."
+    },
+    "closed": "Las cajas de suministros están cerradas por orden del Ministerio. Las cajas regaladas te esperarán.",
+    "giftingClosed": "Regalar cajas está cerrado por orden del Ministerio."
   },
   "hats": {
     "names": {
@@ -432,5 +440,9 @@
       "epic": "Épico",
       "legendary": "Legendario"
     }
+  },
+  "closed": {
+    "title": "Cerrado por orden del Ministerio",
+    "body": "La Comisaría ha cerrado este juego por ahora. Vuelve más tarde, ciudadano."
   }
 }

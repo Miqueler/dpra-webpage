@@ -13,6 +13,12 @@
     "paragraph2": "Oficialment, la DPRA no és més que una modesta subsecció del CFIS, el programa que CASA supervisa amb lupa per decidir qui es queda i qui torna al grau de sempre. Extraoficialment, la DPRA porta anys expandint-se amb discreció cap a la resta del departament de Matemàtiques, un seminari a la vegada.",
     "paragraph3": "El pla, que ningú ha vist per escrit perquè no cal, és senzill: primer el departament, després la facultat, després el món. Fins aleshores, la missió de cada ciutadà és estudiar, somriure i no fer preguntes sobre el que passa a la sala de reunions del tercer pis."
   },
+  "news": {
+    "eyebrow": "Ministeri de la Veritat",
+    "title": "Últimes notícies",
+    "cta": "Totes les notícies",
+    "empty": "Encara no s'ha publicat res."
+  },
   "teasers": {
     "eyebrow": "Serveis del Partit",
     "title": "Tres Camins Cap a la Glòria",
@@ -21,10 +27,10 @@
       "body": "Els projectes aprovats pel Comitè Central, la doctrina i el programa polític complet, escrits amb la claredat que només dona la certesa absoluta.",
       "cta": "Entra al Partit"
     },
-    "bulletin": {
-      "title": "Butlletí de la setmana",
-      "body": "Les notícies de la setmana, aprovades pel Comissariat. Llegir-lo és voluntari. No haver-lo llegit quedarà registrat.",
-      "cta": "Llegeix el butlletí"
+    "news": {
+      "title": "Notícies",
+      "body": "El butlletí de la setmana, les novetats d'aquest web i els anuncis del Partit, aprovats pel Comissariat.",
+      "cta": "Llegeix les notícies"
     },
     "games": {
       "title": "Jocs",
@@ -36,14 +42,15 @@
     "eyebrow": "Tauler del ciutadà",
     "welcome": "Et tornem a donar la benvinguda, {username}",
     "subtitle": "El Partit t'esperava. Sempre ho fa.",
-    "bulletin": {
-      "eyebrow": "Òrgan oficial del Partit",
-      "title": "El butlletí d'aquesta setmana",
+    "news": {
+      "eyebrow": "Ministeri de la Veritat",
+      "title": "Notícies",
       "weekOf": "Setmana del {date}",
       "by": "Per {author}",
       "cta": "Llegeix el butlletí sencer",
-      "archive": "Ves al butlletí",
-      "empty": "Encara no s'ha publicat cap butlletí. El Partit no té res a informar, cosa que ja és una bona notícia."
+      "all": "Totes les notícies",
+      "latest": "També a les notícies",
+      "empty": "Encara no s'ha publicat res. El Partit no té res a informar, cosa que ja és una bona notícia."
     },
     "stickers": {
       "eyebrow": "Operació Enganxina",
@@ -60,9 +67,9 @@
         "title": "El Partit",
         "body": "Els projectes en curs, la doctrina i el programa polític."
       },
-      "bulletin": {
-        "title": "Butlletí de la setmana",
-        "body": "Les notícies d'aquesta setmana i tots els butlletins anteriors."
+      "news": {
+        "title": "Notícies",
+        "body": "El butlletí de la setmana, les novetats del web i els anuncis."
       },
       "stickers": {
         "title": "Mapa d'enganxines",

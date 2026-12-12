@@ -80,8 +80,13 @@ export type AuthSettings = {
   updated_by: string | null;
 };
 
+/** What a post in News is: an issue of the weekly bulletin, a website update or an announcement. */
+export type NewsKind = "bulletin" | "update" | "announcement";
+
+/** A post in News (the `bulletins` table keeps its first name). */
 export type Bulletin = {
   id: string;
+  kind: NewsKind;
   /** The Monday of the week the issue was posted in (YYYY-MM-DD). */
   week_of: string;
   title: string;
@@ -221,6 +226,60 @@ export type LeaderboardRow = {
   plays: number;
 };
 
+/** A part of the site the Commissariat can close (migration 0027). */
+export type Feature =
+  | "newspeak"
+  | "interrogation"
+  | "quota"
+  | "shop"
+  | "lootboxes"
+  | "gifting"
+  | "daily_bonus";
+
+export type FeatureSwitch = {
+  feature: Feature;
+  enabled: boolean;
+  updated_at: string;
+  updated_by: string | null;
+};
+
+export type BulkGiftAudience = "everyone" | "active" | "list";
+
+/** What admin_statistics() answers. */
+export type AdminStatistics = {
+  window_days: number;
+  totals: {
+    citizens: number;
+    admins: number;
+    new_citizens: number;
+    coins: number;
+    active_today: number;
+    active_week: number;
+    active_window: number;
+    games: number;
+    rolls: number;
+    crates_opened: number;
+    crates_waiting: number;
+    gifts_sent: number;
+    stickers_stuck: number;
+    proposals_pending: number;
+  };
+  daily: {
+    day: string;
+    active: number;
+    new_citizens: number;
+    games: number;
+    rolls: number;
+    coins_in: number;
+    coins_out: number;
+  }[];
+  coins_by_reason: { reason: CoinReason; created: number; destroyed: number; movements: number }[];
+  games_by_kind: { game: string; won: number; lost: number; playing: number; players: number }[];
+  hats_by_rarity: { rarity: string; kinds: number; owners: number; copies: number }[];
+  most_active: { username: string; days: number }[];
+  richest: { username: string; coins: number }[];
+};
+
 export type AdminCitizen = {
   id: string;
   username: string;
@@ -340,6 +399,12 @@ export type Database = {
         Update: Partial<StickerLike>;
         Relationships: [];
       };
+      feature_switches: {
+        Row: FeatureSwitch;
+        Insert: Pick<FeatureSwitch, "feature"> & Partial<FeatureSwitch>;
+        Update: Partial<FeatureSwitch>;
+        Relationships: [];
+      };
       lootbox_gifts: {
         Row: LootboxGift;
         Insert: Pick<LootboxGift, "recipient"> & Partial<LootboxGift>;
@@ -436,11 +501,11 @@ export type Database = {
         Returns: undefined;
       };
       post_bulletin: {
-        Args: { bulletin_title: string; bulletin_body: string };
+        Args: { bulletin_title: string; bulletin_body: string; bulletin_kind?: NewsKind };
         Returns: string;
       };
       update_bulletin: {
-        Args: { bulletin_id: string; bulletin_title: string; bulletin_body: string };
+        Args: { bulletin_id: string; bulletin_title: string; bulletin_body: string; bulletin_kind?: NewsKind | null };
         Returns: undefined;
       };
       delete_bulletin: {
@@ -500,6 +565,30 @@ export type Database = {
       admin_give_sticker: {
         Args: { target_user: string; sticker_id: string };
         Returns: undefined;
+      };
+      feature_enabled: {
+        Args: { feature_name: Feature };
+        Returns: boolean;
+      };
+      set_feature: {
+        Args: { feature_name: Feature; enabled: boolean };
+        Returns: undefined;
+      };
+      admin_bulk_gift: {
+        Args: {
+          audience: BulkGiftAudience;
+          coins?: number;
+          crates?: number;
+          active_days?: number;
+          usernames?: string[] | null;
+          gift_note?: string | null;
+          dry_run?: boolean;
+        };
+        Returns: number;
+      };
+      admin_statistics: {
+        Args: { window_days?: number };
+        Returns: AdminStatistics;
       };
       equip_hat: {
         Args: { hat_id: string | null };

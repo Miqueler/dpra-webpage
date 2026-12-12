@@ -128,13 +128,14 @@ describe("DeleteCitizenButton", () => {
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
 
-  it("deletes the citizen once confirmed and refreshes the register", async () => {
+  it("deletes the citizen once confirmed and goes back to the register", async () => {
     renderWithIntl(<DeleteCitizenButton userId="u1" username="great_abril" />);
     await userEvent.click(start());
     await userEvent.click(confirm());
 
     expect(supabase.rpc).toHaveBeenCalledWith("delete_citizen", { target_user: "u1" });
-    await vi.waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/citizens"));
+    expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("shows the error and does not refresh when the deletion is refused", async () => {

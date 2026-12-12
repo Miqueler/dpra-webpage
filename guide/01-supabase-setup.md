@@ -95,7 +95,16 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0024_badge_proposals.sql` (citizens propose badges at
    `/atzar/badges`, and admins review them in `/admin`), then
    `supabase/migrations/0025_daily_results_with_avatars.sql` (each game's
-   results of the day show every citizen's picture and hat).
+   results of the day show every citizen's picture and hat), then
+   `supabase/migrations/0026_gifts.sql` (citizens gift supply crates to each
+   other, and admins gift crates, hats and achievements), then
+   `supabase/migrations/0027_admin_console.sql` (the admin console's
+   statistics, bulk gifts and feature switches — see
+   [09-admin-console.md](./09-admin-console.md)), then
+   `supabase/migrations/0028_news.sql` (the bulletin becomes News at
+   `/news`: each post is a weekly bulletin, a website update or an
+   announcement; existing issues become weekly bulletins, and `/bulletin`
+   now leads to them).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

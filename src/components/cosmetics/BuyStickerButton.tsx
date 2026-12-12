@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-const ERRORS = ["insufficient_coins", "already_owned", "not_for_sale"];
+const ERRORS = ["insufficient_coins", "already_owned", "not_for_sale", "feature_disabled"];
 
 export function BuyStickerButton({
   sticker,

@@ -1209,7 +1209,7 @@ describe("the rolls an admin sees", () => {
   });
 });
 
-describe("the weekly bulletin", () => {
+describe("news, and the weekly bulletin", () => {
   async function post(userId: string, title = "Harvest exceeds plan", body = "Again.") {
     const [{ id }] = await db.as<{ id: string }>(userId, "select post_bulletin($1, $2) as id", [
       title,
@@ -1249,7 +1249,7 @@ describe("the weekly bulletin", () => {
     const admin = await commissar();
     const me = await citizen("reporter");
 
-    await expect(post(me.id)).rejects.toThrow(/Only bulletin editors/);
+    await expect(post(me.id)).rejects.toThrow(/Only news writers/);
     await expect(db.as(null, "select post_bulletin('a', 'b')")).rejects.toThrow();
     await expect(
       db.as(
@@ -1266,7 +1266,7 @@ describe("the weekly bulletin", () => {
     expect((await issue(id)).author_username).toBe(me.username);
 
     await db.as(admin.id, "select set_bulletin_editor($1, false)", [me.id]);
-    await expect(post(me.id)).rejects.toThrow(/Only bulletin editors/);
+    await expect(post(me.id)).rejects.toThrow(/Only news writers/);
   });
 
   it("has editors appointed only by admins", async () => {
@@ -1311,6 +1311,33 @@ describe("the weekly bulletin", () => {
 
     await db.as(admin.id, "select delete_bulletin($1)", [id]);
     expect(await issue(id)).toBeUndefined();
+  });
+
+  it("files a post under the weekly bulletin unless it says otherwise", async () => {
+    const admin = await commissar();
+    const issueId = await post(admin.id);
+    const [{ id: updateId }] = await db.as<{ id: string }>(
+      admin.id,
+      "select post_bulletin('New admin console', 'Tabs!', 'update') as id",
+    );
+    const kinds = await db.as<{ id: string; kind: string }>(
+      null,
+      "select id, kind from bulletins where id = any($1)",
+      [[issueId, updateId]],
+    );
+    expect(Object.fromEntries(kinds.map((r) => [r.id, r.kind]))).toEqual({
+      [issueId]: "bulletin",
+      [updateId]: "update",
+    });
+
+    // Editing keeps the kind unless a new one is given.
+    await db.as(admin.id, "select update_bulletin($1, 'Console', 'Tabs.')", [updateId]);
+    await db.as(admin.id, "select update_bulletin($1, 'Party', 'Friday.', 'announcement')", [issueId]);
+    expect(
+      await db.admin("select kind from bulletins where id = any($1) order by title", [[updateId, issueId]]),
+    ).toEqual([{ kind: "update" }, { kind: "announcement" }]);
+
+    await expect(db.as(admin.id, "select post_bulletin('a', 'b', 'gossip')")).rejects.toThrow(/known kind/);
   });
 
   it("needs a headline and a body", async () => {
@@ -2241,5 +2268,162 @@ describe("daily_game_results", () => {
       { user_id: plain.id, username: plain.username, avatar_url: null, status: "lost" },
     ]);
     await expect(db.as(null, `select * from daily_game_results('interrogation', ${TODAY})`)).rejects.toThrow();
+  });
+});
+
+describe("feature switches", () => {
+  // The switches are shared by every test: each test opens what it closed.
+  async function close(admin: { id: string }, feature: string, run: () => Promise<void>) {
+    await db.as(admin.id, "select set_feature($1, false)", [feature]);
+    try {
+      await run();
+    } finally {
+      await db.as(admin.id, "select set_feature($1, true)", [feature]);
+    }
+  }
+
+  it("are all open to begin with, and anyone can read them", async () => {
+    const rows = await db.as<{ feature: string; enabled: boolean }>(
+      null,
+      "select feature, enabled from feature_switches order by feature",
+    );
+    expect(rows.map((r) => r.feature)).toEqual(
+      ["daily_bonus", "gifting", "interrogation", "lootboxes", "newspeak", "quota", "shop"],
+    );
+    expect(rows.every((r) => r.enabled)).toBe(true);
+    expect(await db.as(null, "select feature_enabled('quota') as open")).toEqual([{ open: true }]);
+  });
+
+  it("can only be changed by an admin", async () => {
+    const me = await citizen();
+    await expect(db.as(me.id, "select set_feature('shop', false)")).rejects.toThrow(/Commissariat/);
+    await expect(db.as(null, "select set_feature('shop', false)")).rejects.toThrow();
+    const admin = await commissar();
+    await expect(db.as(admin.id, "select set_feature('casino', false)")).rejects.toThrow(/unknown_feature/);
+  });
+
+  it("close the daily bonus, the crates and gifting without moving a coin", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    const friend = await citizen();
+    await db.admin("update profiles set coins = 1000 where id = $1", [me.id]);
+
+    await close(admin, "daily_bonus", async () => {
+      await expect(db.as(me.id, "select claim_daily_bonus()")).rejects.toThrow(/feature_disabled/);
+    });
+    await close(admin, "lootboxes", async () => {
+      await expect(db.as(me.id, "select * from open_lootbox()")).rejects.toThrow(/feature_disabled/);
+      // An admin can still give crates, but they wait until crates reopen.
+      await db.as(admin.id, "select admin_gift_lootboxes($1, 1)", [me.id]);
+      await expect(db.as(me.id, "select * from open_gift_lootbox()")).rejects.toThrow(/feature_disabled/);
+    });
+    await close(admin, "gifting", async () => {
+      await expect(db.as(me.id, "select gift_lootbox($1)", [friend.username])).rejects.toThrow(/feature_disabled/);
+    });
+    expect((await db.profile(me.id)).coins).toBe(1000);
+
+    // Open again, everything works.
+    await db.as(me.id, "select * from open_gift_lootbox()");
+    await db.as(me.id, "select gift_lootbox($1)", [friend.username]);
+  });
+
+  it("close the shop", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await db.admin("update profiles set coins = 10000 where id = $1", [me.id]);
+    const [{ id }] = await db.admin<{ id: string }>("select id from stickers where price is not null limit 1");
+    await close(admin, "shop", async () => {
+      await expect(db.as(me.id, "select buy_sticker($1)", [id])).rejects.toThrow(/feature_disabled/);
+    });
+    await db.as(me.id, "select buy_sticker($1)", [id]);
+  });
+});
+
+describe("admin_bulk_gift", () => {
+  it("counts the audience without giving anything on a dry run", async () => {
+    const admin = await commissar();
+    const one = await citizen();
+    const two = await citizen();
+    const [{ admin_bulk_gift: count }] = await db.as<{ admin_bulk_gift: number }>(
+      admin.id,
+      "select admin_bulk_gift('list', 50, 0, 7, $1, null, true)",
+      [[one.username, two.username.toUpperCase(), "nobody-at-all"]],
+    );
+    expect(count).toBe(2);
+    expect((await db.profile(one.id)).coins).toBe(50);
+  });
+
+  it("gives coins and crates to the citizens named, recorded as an event grant", async () => {
+    const admin = await commissar();
+    const one = await citizen();
+    const two = await citizen();
+    const left = await citizen();
+    await db.as(admin.id, "select admin_bulk_gift('list', 30, 2, 7, $1, 'Congress')", [[one.username, two.username]]);
+
+    for (const who of [one, two]) {
+      expect((await db.profile(who.id)).coins).toBe(80);
+      expect(await db.admin("select count(*)::int as n from lootbox_gifts where recipient = $1 and from_admin", [who.id]))
+        .toEqual([{ n: 2 }]);
+    }
+    expect((await db.profile(left.id)).coins).toBe(50);
+    expect(
+      await db.admin("select amount, note, created_by from coin_transactions where user_id = $1 and reason = 'event_grant'", [one.id]),
+    ).toEqual([{ amount: 30, note: "Congress", created_by: admin.id }]);
+  });
+
+  it("finds the citizens active in the last days", async () => {
+    const admin = await commissar();
+    const active = await citizen();
+    const idle = await citizen();
+    await db.admin(
+      "insert into activity_days (user_id, day) values ($1, (now() at time zone 'Europe/Madrid')::date), ($2, (now() at time zone 'Europe/Madrid')::date - 30)",
+      [active.id, idle.id],
+    );
+    const ids = await db.admin<{ user_id: string }>(
+      "select distinct user_id from activity_days where day > (now() at time zone 'Europe/Madrid')::date - 7",
+    );
+    const [{ admin_bulk_gift: count }] = await db.as<{ admin_bulk_gift: number }>(
+      admin.id,
+      "select admin_bulk_gift('active', 0, 1, 7, null, null, true)",
+    );
+    expect(count).toBe(ids.length);
+    expect(ids.map((r) => r.user_id)).toContain(active.id);
+    expect(ids.map((r) => r.user_id)).not.toContain(idle.id);
+  });
+
+  it("refuses empty or oversized gifts, unknown audiences and anyone but an admin", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await expect(db.as(admin.id, "select admin_bulk_gift('everyone', 0, 0)")).rejects.toThrow(/empty_gift/);
+    await expect(db.as(admin.id, "select admin_bulk_gift('everyone', 20000, 0)")).rejects.toThrow(/invalid_coins/);
+    await expect(db.as(admin.id, "select admin_bulk_gift('everyone', 0, 11)")).rejects.toThrow(/invalid_crates/);
+    await expect(db.as(admin.id, "select admin_bulk_gift('martians', 5, 0)")).rejects.toThrow(/invalid_audience/);
+    await expect(db.as(me.id, "select admin_bulk_gift('everyone', 5, 0)")).rejects.toThrow(/Commissariat/);
+    await expect(db.as(null, "select admin_bulk_gift('everyone', 5, 0)")).rejects.toThrow();
+  });
+});
+
+describe("admin_statistics", () => {
+  it("adds up the Republic for an admin, with one entry per day", async () => {
+    const admin = await commissar();
+    const [{ admin_statistics: stats }] = await db.as<{ admin_statistics: Record<string, any> }>(
+      admin.id,
+      "select admin_statistics(14)",
+    );
+    const [{ n }] = await db.admin<{ n: number }>("select count(*)::int as n from profiles");
+    expect(stats.window_days).toBe(14);
+    expect(stats.totals.citizens).toBe(n);
+    expect(stats.totals.admins).toBeGreaterThanOrEqual(1);
+    expect(stats.daily).toHaveLength(14);
+    expect(stats.daily.at(-1).new_citizens).toBeGreaterThanOrEqual(1);
+    expect(stats.coins_by_reason.map((r: { reason: string }) => r.reason)).toContain("signup_bonus");
+    expect(stats.hats_by_rarity.length).toBeGreaterThan(0);
+    expect(stats.richest.length).toBeLessThanOrEqual(5);
+  });
+
+  it("is for admins only", async () => {
+    const me = await citizen();
+    await expect(db.as(me.id, "select admin_statistics(30)")).rejects.toThrow(/Commissariat/);
+    await expect(db.as(null, "select admin_statistics(30)")).rejects.toThrow();
   });
 });

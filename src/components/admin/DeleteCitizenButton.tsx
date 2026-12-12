@@ -28,6 +28,8 @@ export function DeleteCitizenButton({
       if (error) {
         setError(error.message);
       } else {
+        // Their file no longer exists: back to the register.
+        router.replace("/admin/citizens");
         router.refresh();
       }
     });

@@ -259,3 +259,16 @@ describe("the daily game", () => {
     expect(write.update).not.toHaveBeenCalled();
   });
 });
+
+describe("a game the Commissariat has closed", () => {
+  it("cannot be played, daily or practice", async () => {
+    session.rpc.mockResolvedValue({ data: false, error: null });
+    signIn("u1");
+    const practice = await call("quota", { mode: "practice", practice: { id: "practice-123", moves: [] } });
+    expect(practice.status).toBe(403);
+    expect((await practice.json()).error).toBe("closed");
+    expect((await call("quota", { mode: "daily" })).status).toBe(403);
+    expect(session.rpc).toHaveBeenCalledWith("feature_enabled", { feature_name: "quota" });
+    expect(admin.from).not.toHaveBeenCalled();
+  });
+});

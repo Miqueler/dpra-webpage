@@ -19,8 +19,8 @@ Run `supabase/migrations/0007_online_machine.sql` and then
 `0008_online_machine_switch_fix.sql` once (see
 [01-supabase-setup.md](./01-supabase-setup.md)). The machine starts **off**.
 
-An admin switches it from the **Online ATZAR machine** card at the top of
-`/admin`. While it is off, `/atzar` hides the "Play online" card and
+An admin switches it from the **Online ATZAR machine** card under the
+**Switches** tab of `/admin`. While it is off, `/atzar` hides the "Play online" card and
 `/atzar/play` says the machine is switched off. A roll sent at the very
 moment it is switched off is refused and costs nothing.
 
@@ -46,7 +46,7 @@ worked out by trying every possible roll and are saved in
 
 Citizens propose badges at `/atzar/badges`, with a title and a description,
 and follow there what became of them. Each may have five waiting at once.
-Admins see every proposal under **Badge proposals** in `/admin`, waiting ones
+Admins see every proposal under the **Proposals** tab of `/admin`, waiting ones
 first, and approve, reject, put back under review or delete each one.
 
 Approving a proposal only tells its author it was approved: the machine does

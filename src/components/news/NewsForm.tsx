@@ -4,24 +4,28 @@ import { useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { NEWS_KINDS } from "@/lib/news";
+import type { NewsKind } from "@/types/database";
 
 export const TITLE_MAX = 120;
 export const BODY_MAX = 20000;
 
 /**
- * Posts a new issue of the bulletin, or edits one when `bulletin` is given.
+ * Posts something new in News, or edits a post when `bulletin` is given.
  */
-export function BulletinForm({
+export function NewsForm({
   bulletin,
   onDone,
 }: {
-  bulletin?: { id: string; title: string; body: string };
+  bulletin?: { id: string; title: string; body: string; kind: NewsKind };
   onDone?: () => void;
 }) {
-  const t = useTranslations("bulletin.form");
+  const t = useTranslations("news.form");
+  const tKinds = useTranslations("news.kinds");
   const router = useRouter();
   const [title, setTitle] = useState(bulletin?.title ?? "");
   const [body, setBody] = useState(bulletin?.body ?? "");
+  const [kind, setKind] = useState<NewsKind>(bulletin?.kind ?? "bulletin");
   const [status, setStatus] = useState<"idle" | "done" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -47,10 +51,12 @@ export function BulletinForm({
             bulletin_id: bulletin.id,
             bulletin_title: title,
             bulletin_body: body,
+            bulletin_kind: kind,
           })
         : await supabase.rpc("post_bulletin", {
             bulletin_title: title,
             bulletin_body: body,
+            bulletin_kind: kind,
           });
 
       if (error) {
@@ -72,6 +78,35 @@ export function BulletinForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-1 text-xs uppercase tracking-widest text-party-cream/50">{t("kind")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {NEWS_KINDS.map((option) => (
+            <label
+              key={option}
+              className={
+                kind === option
+                  ? "font-display cursor-pointer border border-party-red bg-party-red px-3 py-1.5 text-xs uppercase tracking-widest text-party-cream"
+                  : "font-display cursor-pointer border border-party-cream/25 px-3 py-1.5 text-xs uppercase tracking-widest text-party-cream/60 hover:text-party-cream"
+              }
+            >
+              <input
+                type="radio"
+                name={`kind-${bulletin?.id ?? "new"}`}
+                value={option}
+                checked={kind === option}
+                onChange={() => {
+                  setKind(option);
+                  setStatus("idle");
+                }}
+                className="sr-only"
+              />
+              {tKinds(option)}
+            </label>
+          ))}
+        </div>
+        <span className="text-xs text-party-cream/40">{t(`kindHints.${kind}`)}</span>
+      </fieldset>
       <label className="flex flex-col gap-1">
         <span className="text-xs uppercase tracking-widest text-party-cream/50">
           {t("title")}

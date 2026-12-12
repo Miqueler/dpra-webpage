@@ -18,7 +18,8 @@ export function DailyBonusButton({ alreadyClaimed }: { alreadyClaimed: boolean }
       const supabase = createClient();
       const { error } = await supabase.rpc("claim_daily_bonus");
       if (error) {
-        setError(error.message);
+        // The Commissariat can suspend the daily ration from the admin page.
+        setError(error.message.includes("feature_disabled") ? t("dailyBonusClosed") : error.message);
       } else {
         setClaimed(true);
         router.refresh();

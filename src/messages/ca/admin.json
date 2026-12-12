@@ -1,13 +1,6 @@
 {
   "eyebrow": "Accés restringit",
   "title": "Comissariat",
-  "description": "Registre complet dels ciutadans de la República. Des d'aquí el Comissariat pot consultar l'expedient de cada ciutadà, assignar rangs i concedir monedes DPRA com a recompensa per mèrits o lleialtat demostrada.",
-  "stats": {
-    "citizens": "Ciutadans",
-    "admins": "Comissaris",
-    "coins": "Monedes en circulació",
-    "plays": "Partides d'ATZAR"
-  },
   "onlineMachine": {
     "title": "Màquina ATZAR en línia",
     "on": "Encesa",
@@ -42,7 +35,7 @@
   },
   "register": {
     "title": "Registre",
-    "hint": "Obre l'expedient d'un ciutadà per veure'n les dades i les tirades, assignar-li un rang, concedir-li monedes, permetre-li publicar el butlletí de la setmana o eliminar-lo.",
+    "hint": "Tots els ciutadans de la República. Obre un expedient per veure'n les dades, assignar-li un rang, concedir-li monedes, fer-li regals, permetre-li escriure a Notícies o eliminar-lo.",
     "loadError": "No s'ha pogut carregar el registre."
   },
   "adminBadge": "Comissari",
@@ -58,14 +51,17 @@
     "friends": "Amics",
     "lastDailyBonus": "Últim bo diari",
     "bestScore": "Millor puntuació",
-    "lastPlayed": "Última partida"
+    "lastPlayed": "Última partida",
+    "plays": "Tirades d'ATZAR",
+    "hats": "Barrets",
+    "achievements": "Assoliments"
   },
   "actions": {
     "rank": "Assigna un rang",
     "coins": "Concedeix monedes",
     "rolls": "Tirades",
     "delete": "Elimina el ciutadà",
-    "bulletin": "Butlletí de la setmana",
+    "bulletin": "Notícies",
     "stickers": "Assoliments",
     "gifts": "Regalar"
   },
@@ -95,12 +91,12 @@
     "protected": "Els comissaris no es poden eliminar des d'aquí."
   },
   "bulletinEditor": {
-    "badge": "Editor",
-    "onHint": "Pot publicar, editar i eliminar els seus propis butlletins.",
-    "offHint": "No pot publicar el butlletí de la setmana.",
-    "adminHint": "Els comissaris sempre poden publicar el butlletí de la setmana.",
+    "badge": "Redactor",
+    "onHint": "Pot publicar a Notícies, i editar i eliminar les seves pròpies publicacions.",
+    "offHint": "No pot publicar a Notícies.",
+    "adminHint": "Els comissaris sempre poden publicar a Notícies.",
     "grant": "Permet publicar",
-    "revoke": "Retira el permís",
+    "revoke": "Deixa de publicar",
     "pending": "Processant…"
   },
   "ledger": {
@@ -191,5 +187,170 @@
       "already_owned": "El ciutadà ja el té.",
       "invalid_amount": "Entre 1 i 100 caixes."
     }
+  },
+  "nav": {
+    "label": "Seccions de la Comissaria",
+    "overview": "Resum",
+    "citizens": "Ciutadans",
+    "gifts": "Regals",
+    "switches": "Interruptors",
+    "proposals": "Propostes",
+    "activity": "Activitat",
+    "pending": "{count, plural, one {# proposta pendent} other {# propostes pendents}}"
+  },
+  "overview": {
+    "hint": "L'estat de la República d'un cop d'ull. Els dies es compten a Barcelona.",
+    "window": "Període",
+    "days": "{count} dies",
+    "loadError": "No s'han pogut carregar les estadístiques.",
+    "tiles": {
+      "citizens": "Ciutadans",
+      "citizensHint": "{count, plural, one {# de nou en aquest període} other {# de nous en aquest període}}",
+      "active": "Actius avui",
+      "activeHint": "{week} aquesta setmana · {window} en aquest període",
+      "coins": "Monedes en circulació",
+      "coinsHint": "{net}¤ en aquest període",
+      "games": "Jocs diaris acabats",
+      "rolls": "Tirades d'ATZAR",
+      "inWindow": "En aquest període",
+      "crates": "Caixes obertes",
+      "cratesHint": "{waiting} per obrir · {gifts} regalades per ciutadans",
+      "stickers": "Adhesius enganxats",
+      "proposals": "Propostes pendents",
+      "proposalsHint": "Propostes d'insígnies per revisar"
+    },
+    "activity": "Activitat",
+    "activityHint": "Un ciutadà està actiu el dia que acaba un joc, tira a l'ATZAR o reclama la ració diària.",
+    "economy": "Economia",
+    "economyHint": "Monedes creades i destruïdes cada dia, i per què.",
+    "charts": {
+      "active": "Ciutadans actius",
+      "newCitizens": "Ciutadans nous",
+      "games": "Jocs diaris acabats",
+      "rolls": "Tirades d'ATZAR",
+      "coinsIn": "Monedes creades",
+      "coinsOut": "Monedes destruïdes"
+    },
+    "chartSummary": "Total {total} · dia amb més {peak}",
+    "showTable": "Mostra com a taula",
+    "day": "Dia",
+    "value": "Valor",
+    "coins": {
+      "reason": "Motiu",
+      "created": "Creades",
+      "destroyed": "Destruïdes",
+      "movements": "Moviments",
+      "empty": "No s'han mogut monedes en aquest període."
+    },
+    "games": {
+      "title": "Jocs diaris",
+      "game": "Joc",
+      "players": "Jugadors",
+      "won": "Resolts",
+      "winRate": "Taxa de resolució",
+      "empty": "No s'han jugat jocs diaris en aquest període."
+    },
+    "hats": {
+      "title": "Barrets",
+      "hint": "Tots els barrets trobats, per raresa.",
+      "rarity": "Raresa",
+      "kinds": "Barrets",
+      "owners": "Propietaris",
+      "copies": "Còpies"
+    },
+    "mostActive": "Més actius",
+    "mostActiveHint": "Dies actius en aquest període.",
+    "activeDays": "{count, plural, one {# dia} other {# dies}}",
+    "richest": "Ciutadans més rics",
+    "nobody": "Ningú encara."
+  },
+  "citizens": {
+    "search": "Cerca per nom d'usuari o correu",
+    "sort": "Ordena per",
+    "sorts": {
+      "username": "Nom d'usuari",
+      "coins": "Monedes",
+      "joined": "Més recents",
+      "lastSeen": "Últim accés",
+      "plays": "Tirades d'ATZAR"
+    },
+    "count": "{shown} de {total}",
+    "seen": "Vist el {date}",
+    "back": "Registre",
+    "file": "Expedient",
+    "recentCoins": "Moviments de monedes recents"
+  },
+  "bulk": {
+    "title": "Regals en bloc",
+    "hint": "Dona monedes, caixes o totes dues coses a molts ciutadans alhora: a tothom, als actius o a una llista. Veuràs a quants ciutadans arriba abans de donar res.",
+    "audience": "A qui",
+    "audiences": {
+      "everyone": "Tothom",
+      "active": "Ciutadans actius",
+      "list": "Una llista"
+    },
+    "audienceHints": {
+      "everyone": "Tots els ciutadans del registre.",
+      "active": "Ciutadans que han acabat un joc, tirat a l'ATZAR o reclamat la ració diària els últims dies.",
+      "list": "Els ciutadans que anomenis, per exemple tots els que van venir a un esdeveniment."
+    },
+    "activeDays": "Actius els últims (dies)",
+    "usernames": "Noms d'usuari",
+    "usernamesPlaceholder": "Un per línia, o separats per comes",
+    "listed": "{count, plural, one {# nom} other {# noms}}.",
+    "unknown": "No són al registre: {names}.",
+    "coins": "Monedes a cadascú",
+    "crates": "Caixes a cadascú",
+    "note": "Nota",
+    "notePlaceholder": "p. ex. Congrés del Partit, 12 de desembre",
+    "review": "Revisa",
+    "pending": "Processant…",
+    "summary": "{count, plural, one {# ciutadà rebrà} other {# ciutadans rebran}} {coins}¤ i {crates, plural, one {# caixa} other {# caixes}} cadascun.",
+    "confirm": "Dona",
+    "cancel": "Cancel·la",
+    "done": "Donat a {count, plural, one {# ciutadà} other {# ciutadans}}.",
+    "nobody": "No hi coincideix ningú: no hi ha a qui donar-ho.",
+    "recent": "Concessions d'esdeveniment recents",
+    "recentHint": "Monedes donades com a concessió per esdeveniment especial, a mà o en bloc.",
+    "errors": {
+      "empty_gift": "Dona algunes monedes, algunes caixes o totes dues coses.",
+      "invalid_coins": "Entre 0 i 10.000 monedes a cadascú.",
+      "invalid_crates": "Entre 0 i 10 caixes a cadascú.",
+      "invalid_days": "Entre 1 i 365 dies.",
+      "invalid_audience": "Tria a qui es dona."
+    }
+  },
+  "switches": {
+    "hint": "Tanca una part del lloc sense desplegar de nou, per exemple durant els exàmens o mentre alguna cosa falla. Tancar-la conserva les monedes, els barrets i el progrés de cada ciutadà; només impedeix jugar i comprar fins que es reobri.",
+    "groups": {
+      "games": "Jocs diaris",
+      "economy": "Economia"
+    },
+    "names": {
+      "shop": "Botiga d'assoliments",
+      "lootboxes": "Caixes de subministraments",
+      "gifting": "Regalar caixes",
+      "daily_bonus": "Ració diària"
+    },
+    "hints": {
+      "newspeak": "El repte diari i la pràctica.",
+      "interrogation": "El repte diari i la pràctica.",
+      "quota": "El repte diari i la pràctica.",
+      "shop": "Comprar assoliments amb monedes.",
+      "lootboxes": "Comprar i obrir caixes, també les regalades. Les caixes regalades esperen que es reobri.",
+      "gifting": "Ciutadans que es compren caixes entre ells. Els regals de la Comissaria no en queden afectats.",
+      "daily_bonus": "La ració diària de 10¤ de la pàgina de perfil."
+    },
+    "open": "Obert",
+    "closed": "Tancat",
+    "close": "Tanca",
+    "reopen": "Reobre",
+    "pending": "Processant…",
+    "changed": "Canviat el {date} per {by}"
+  },
+  "activity": {
+    "ledgerHint": "Els últims {count} moviments de monedes.",
+    "filter": "Filtra per motiu",
+    "all": "Tots"
   }
 }

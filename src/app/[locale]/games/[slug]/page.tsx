@@ -13,6 +13,7 @@ import { outcomeLabel } from "@/components/games/outcome";
 import { Avatar } from "@/components/cosmetics/Avatar";
 import { wornHats } from "@/lib/cosmetics/worn";
 import type { DailyGameResult } from "@/types/database";
+import { featureOpen } from "@/lib/features";
 
 /** How far back a streak is counted. */
 const STREAK_DAYS = 400;
@@ -33,7 +34,7 @@ export default async function GamePage({
   const tg = await getTranslations("games");
   const tLanguages = await getTranslations("common.language");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const [{ data: auth }, open] = await Promise.all([supabase.auth.getUser(), featureOpen(supabase, slug)]);
 
   const day = gameDay();
   const number = puzzleNumber(day);
@@ -110,6 +111,12 @@ export default async function GamePage({
         </ul>
       </details>
 
+      {!open ? (
+        <PosterCard className="mb-10 border-party-red/60 text-center">
+          <p className="font-display mb-2 text-xl uppercase tracking-widest text-party-red">{tg("closed.title")}</p>
+          <p className="text-sm text-party-cream/70">{tg("closed.body")}</p>
+        </PosterCard>
+      ) : (
       <PosterCard className="mb-10">
         <GameScreen
           key={gameLocale}
@@ -121,6 +128,7 @@ export default async function GamePage({
           initialMode={query.mode === "practice" ? "practice" : undefined}
         />
       </PosterCard>
+      )}
 
       {auth.user && (
         <section>

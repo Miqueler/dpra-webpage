@@ -11,7 +11,7 @@ If steps B–E below aren't done (most commonly: no SMTP provider configured,
 so confirmation emails never arrive), email login doesn't work — citizens
 can fill in the form, but never receive the link that unlocks their account.
 Rather than ship a broken option, an admin can switch the whole form off from
-**Online ATZAR machine → Email login** on `/admin`. While it's off:
+**Email login** under the **Switches** tab of `/admin`. While it's off:
 
 - the login page shows only "Continue with Google";
 - nothing is deleted — existing email/password accounts and their data are

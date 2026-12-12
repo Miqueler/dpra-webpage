@@ -5,6 +5,7 @@ import { SHOP_STICKERS } from "@/lib/cosmetics/catalog";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { BuyStickerButton } from "@/components/cosmetics/BuyStickerButton";
 import { StickerArt } from "@/components/cosmetics/StickerArt";
+import { featureOpen } from "@/lib/features";
 
 export default async function StickerShopPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,7 +13,7 @@ export default async function StickerShopPage({ params }: { params: Promise<{ lo
 
   const t = await getTranslations("games.stickers");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const [{ data: auth }, open] = await Promise.all([supabase.auth.getUser(), featureOpen(supabase, "shop")]);
 
   let coins: number | null = null;
   let owned = new Set<string>();
@@ -35,6 +36,9 @@ export default async function StickerShopPage({ params }: { params: Promise<{ lo
       </Link>
       <SectionHeading eyebrow={t("shop.eyebrow")} title={t("shop.title")} />
       <p className="mb-4 max-w-2xl text-party-cream/70">{t("shop.intro")}</p>
+      {!open && (
+        <p className="mb-6 max-w-2xl border border-party-red/60 px-4 py-3 text-sm text-party-red">{t("shop.closed")}</p>
+      )}
       <div className="mb-10 flex flex-wrap items-center gap-6">
         {coins !== null ? (
           <p className="font-display text-lg uppercase tracking-widest text-atzar-gold">
