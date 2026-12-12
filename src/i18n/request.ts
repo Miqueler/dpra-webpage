@@ -11,7 +11,7 @@ import caPropaganda from "../messages/ca/propaganda.json";
 import caAtzar from "../messages/ca/atzar.json";
 import caAdmin from "../messages/ca/admin.json";
 import caPrivacy from "../messages/ca/privacy.json";
-import caBulletin from "../messages/ca/bulletin.json";
+import caNews from "../messages/ca/news.json";
 import caStickers from "../messages/ca/stickers.json";
 import caGames from "../messages/ca/games.json";
 
@@ -24,7 +24,7 @@ import esPropaganda from "../messages/es/propaganda.json";
 import esAtzar from "../messages/es/atzar.json";
 import esAdmin from "../messages/es/admin.json";
 import esPrivacy from "../messages/es/privacy.json";
-import esBulletin from "../messages/es/bulletin.json";
+import esNews from "../messages/es/news.json";
 import esStickers from "../messages/es/stickers.json";
 import esGames from "../messages/es/games.json";
 
@@ -37,7 +37,7 @@ import enPropaganda from "../messages/en/propaganda.json";
 import enAtzar from "../messages/en/atzar.json";
 import enAdmin from "../messages/en/admin.json";
 import enPrivacy from "../messages/en/privacy.json";
-import enBulletin from "../messages/en/bulletin.json";
+import enNews from "../messages/en/news.json";
 import enStickers from "../messages/en/stickers.json";
 import enGames from "../messages/en/games.json";
 
@@ -52,7 +52,7 @@ const messagesByLocale = {
     atzar: caAtzar,
     admin: caAdmin,
     privacy: caPrivacy,
-    bulletin: caBulletin,
+    news: caNews,
     stickers: caStickers,
     games: caGames,
   },
@@ -66,7 +66,7 @@ const messagesByLocale = {
     atzar: esAtzar,
     admin: esAdmin,
     privacy: esPrivacy,
-    bulletin: esBulletin,
+    news: esNews,
     stickers: esStickers,
     games: esGames,
   },
@@ -80,7 +80,7 @@ const messagesByLocale = {
     atzar: enAtzar,
     admin: enAdmin,
     privacy: enPrivacy,
-    bulletin: enBulletin,
+    news: enNews,
     stickers: enStickers,
     games: enGames,
   },

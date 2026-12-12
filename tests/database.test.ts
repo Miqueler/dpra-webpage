@@ -1209,7 +1209,7 @@ describe("the rolls an admin sees", () => {
   });
 });
 
-describe("the weekly bulletin", () => {
+describe("news, and the weekly bulletin", () => {
   async function post(userId: string, title = "Harvest exceeds plan", body = "Again.") {
     const [{ id }] = await db.as<{ id: string }>(userId, "select post_bulletin($1, $2) as id", [
       title,
@@ -1249,7 +1249,7 @@ describe("the weekly bulletin", () => {
     const admin = await commissar();
     const me = await citizen("reporter");
 
-    await expect(post(me.id)).rejects.toThrow(/Only bulletin editors/);
+    await expect(post(me.id)).rejects.toThrow(/Only news writers/);
     await expect(db.as(null, "select post_bulletin('a', 'b')")).rejects.toThrow();
     await expect(
       db.as(
@@ -1266,7 +1266,7 @@ describe("the weekly bulletin", () => {
     expect((await issue(id)).author_username).toBe(me.username);
 
     await db.as(admin.id, "select set_bulletin_editor($1, false)", [me.id]);
-    await expect(post(me.id)).rejects.toThrow(/Only bulletin editors/);
+    await expect(post(me.id)).rejects.toThrow(/Only news writers/);
   });
 
   it("has editors appointed only by admins", async () => {
@@ -1311,6 +1311,33 @@ describe("the weekly bulletin", () => {
 
     await db.as(admin.id, "select delete_bulletin($1)", [id]);
     expect(await issue(id)).toBeUndefined();
+  });
+
+  it("files a post under the weekly bulletin unless it says otherwise", async () => {
+    const admin = await commissar();
+    const issueId = await post(admin.id);
+    const [{ id: updateId }] = await db.as<{ id: string }>(
+      admin.id,
+      "select post_bulletin('New admin console', 'Tabs!', 'update') as id",
+    );
+    const kinds = await db.as<{ id: string; kind: string }>(
+      null,
+      "select id, kind from bulletins where id = any($1)",
+      [[issueId, updateId]],
+    );
+    expect(Object.fromEntries(kinds.map((r) => [r.id, r.kind]))).toEqual({
+      [issueId]: "bulletin",
+      [updateId]: "update",
+    });
+
+    // Editing keeps the kind unless a new one is given.
+    await db.as(admin.id, "select update_bulletin($1, 'Console', 'Tabs.')", [updateId]);
+    await db.as(admin.id, "select update_bulletin($1, 'Party', 'Friday.', 'announcement')", [issueId]);
+    expect(
+      await db.admin("select kind from bulletins where id = any($1) order by title", [[updateId, issueId]]),
+    ).toEqual([{ kind: "update" }, { kind: "announcement" }]);
+
+    await expect(db.as(admin.id, "select post_bulletin('a', 'b', 'gossip')")).rejects.toThrow(/known kind/);
   });
 
   it("needs a headline and a body", async () => {

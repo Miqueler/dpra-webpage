@@ -25,7 +25,7 @@ export async function Header() {
   const navItems: { href: string; label: string }[] = [
     // Home is the logo; enlisting is offered on the home page itself.
     { href: "/projects", label: t("nav.party") },
-    { href: "/bulletin", label: t("nav.bulletin") },
+    { href: "/news", label: t("nav.news") },
     { href: "/stickers", label: t("nav.stickers") },
     { href: "/games", label: t("nav.games") },
   ];

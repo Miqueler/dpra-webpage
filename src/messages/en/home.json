@@ -13,6 +13,12 @@
     "paragraph2": "Officially, the DPRA is nothing more than a modest subsection of CFIS, the programme CASA supervises closely to decide who stays and who returns to an ordinary degree. Unofficially, the DPRA has spent years quietly expanding into the rest of the Mathematics department, one seminar at a time.",
     "paragraph3": "The plan, which no one has seen in writing because none is needed, is simple: first the department, then the faculty, then the world. Until then, every citizen's mission is to study, smile, and not ask questions about what happens in the third-floor meeting room."
   },
+  "news": {
+    "eyebrow": "Ministry of Truth",
+    "title": "Latest news",
+    "cta": "All the news",
+    "empty": "Nothing has been published yet."
+  },
   "teasers": {
     "eyebrow": "Services of the Party",
     "title": "Three Paths to Glory",
@@ -21,10 +27,10 @@
       "body": "The projects approved by the Central Committee, the doctrine and the full political program, written with the clarity that only absolute certainty provides.",
       "cta": "Enter the Party"
     },
-    "bulletin": {
-      "title": "Weekly Bulletin",
-      "body": "The news of the week, as approved by the Commissariat. Reading it is voluntary. Not having read it will be noted.",
-      "cta": "Read the bulletin"
+    "news": {
+      "title": "News",
+      "body": "The weekly bulletin, updates to this website and the Party's announcements, as approved by the Commissariat.",
+      "cta": "Read the news"
     },
     "games": {
       "title": "Games",
@@ -36,14 +42,15 @@
     "eyebrow": "Citizen's dashboard",
     "welcome": "Welcome back, {username}",
     "subtitle": "The Party has been expecting you. It always is.",
-    "bulletin": {
-      "eyebrow": "Official organ of the Party",
-      "title": "This week's bulletin",
+    "news": {
+      "eyebrow": "Ministry of Truth",
+      "title": "News",
       "weekOf": "Week of {date}",
       "by": "By {author}",
       "cta": "Read the full bulletin",
-      "archive": "Go to the bulletin",
-      "empty": "No bulletin has been published yet. The Party has nothing to report, which is itself good news."
+      "all": "All the news",
+      "latest": "Also in the news",
+      "empty": "Nothing has been published yet. The Party has nothing to report, which is itself good news."
     },
     "stickers": {
       "eyebrow": "Operation Sticker Takeover",
@@ -60,9 +67,9 @@
         "title": "The Party",
         "body": "Current projects, the doctrine and the political program."
       },
-      "bulletin": {
-        "title": "Weekly Bulletin",
-        "body": "This week's news and every previous issue."
+      "news": {
+        "title": "News",
+        "body": "The weekly bulletin, website updates and announcements."
       },
       "stickers": {
         "title": "Sticker map",

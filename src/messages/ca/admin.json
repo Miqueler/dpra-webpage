@@ -35,7 +35,7 @@
   },
   "register": {
     "title": "Registre",
-    "hint": "Tots els ciutadans de la República. Obre un expedient per veure'n les dades, assignar-li un rang, concedir-li monedes, fer-li regals, permetre-li publicar el butlletí o eliminar-lo.",
+    "hint": "Tots els ciutadans de la República. Obre un expedient per veure'n les dades, assignar-li un rang, concedir-li monedes, fer-li regals, permetre-li escriure a Notícies o eliminar-lo.",
     "loadError": "No s'ha pogut carregar el registre."
   },
   "adminBadge": "Comissari",
@@ -61,7 +61,7 @@
     "coins": "Concedeix monedes",
     "rolls": "Tirades",
     "delete": "Elimina el ciutadà",
-    "bulletin": "Butlletí de la setmana",
+    "bulletin": "Notícies",
     "stickers": "Assoliments",
     "gifts": "Regalar"
   },
@@ -91,12 +91,12 @@
     "protected": "Els comissaris no es poden eliminar des d'aquí."
   },
   "bulletinEditor": {
-    "badge": "Editor",
-    "onHint": "Pot publicar, editar i eliminar els seus propis butlletins.",
-    "offHint": "No pot publicar el butlletí de la setmana.",
-    "adminHint": "Els comissaris sempre poden publicar el butlletí de la setmana.",
+    "badge": "Redactor",
+    "onHint": "Pot publicar a Notícies, i editar i eliminar les seves pròpies publicacions.",
+    "offHint": "No pot publicar a Notícies.",
+    "adminHint": "Els comissaris sempre poden publicar a Notícies.",
     "grant": "Permet publicar",
-    "revoke": "Retira el permís",
+    "revoke": "Deixa de publicar",
     "pending": "Processant…"
   },
   "ledger": {

@@ -80,8 +80,13 @@ export type AuthSettings = {
   updated_by: string | null;
 };
 
+/** What a post in News is: an issue of the weekly bulletin, a website update or an announcement. */
+export type NewsKind = "bulletin" | "update" | "announcement";
+
+/** A post in News (the `bulletins` table keeps its first name). */
 export type Bulletin = {
   id: string;
+  kind: NewsKind;
   /** The Monday of the week the issue was posted in (YYYY-MM-DD). */
   week_of: string;
   title: string;
@@ -496,11 +501,11 @@ export type Database = {
         Returns: undefined;
       };
       post_bulletin: {
-        Args: { bulletin_title: string; bulletin_body: string };
+        Args: { bulletin_title: string; bulletin_body: string; bulletin_kind?: NewsKind };
         Returns: string;
       };
       update_bulletin: {
-        Args: { bulletin_id: string; bulletin_title: string; bulletin_body: string };
+        Args: { bulletin_id: string; bulletin_title: string; bulletin_body: string; bulletin_kind?: NewsKind | null };
         Returns: undefined;
       };
       delete_bulletin: {

@@ -4,15 +4,19 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { BulletinForm } from "./BulletinForm";
+import type { NewsKind } from "@/types/database";
+import { NewsForm } from "./NewsForm";
 
-/** Edit and delete buttons for an issue, shown to its author and to admins. */
-export function BulletinActions({
+/** Edit and delete buttons for a post, shown to its author and to admins. */
+export function NewsActions({
   bulletin,
+  afterDelete,
 }: {
-  bulletin: { id: string; title: string; body: string };
+  bulletin: { id: string; title: string; body: string; kind: NewsKind };
+  /** Where to go once the post is deleted, when its own page is open. */
+  afterDelete?: string;
 }) {
-  const t = useTranslations("bulletin.actions");
+  const t = useTranslations("news.actions");
   const router = useRouter();
   const [mode, setMode] = useState<"idle" | "editing" | "confirming">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +32,7 @@ export function BulletinActions({
       if (error) {
         setError(error.message);
       } else {
+        if (afterDelete) router.replace(afterDelete);
         router.refresh();
       }
     });
@@ -36,7 +41,7 @@ export function BulletinActions({
   if (mode === "editing") {
     return (
       <div className="mt-6 border-t border-party-cream/10 pt-6">
-        <BulletinForm bulletin={bulletin} onDone={() => setMode("idle")} />
+        <NewsForm bulletin={bulletin} onDone={() => setMode("idle")} />
       </div>
     );
   }

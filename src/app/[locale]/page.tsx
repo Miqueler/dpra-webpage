@@ -5,12 +5,16 @@ import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { WatchingEye } from "@/components/ui/WatchingEye";
 import { Link } from "@/i18n/navigation";
-import { excerpt } from "@/lib/bulletin";
+import { excerpt } from "@/lib/news";
+import { NewsCard, useNewsDate } from "@/components/news/NewsParts";
+import { NewsKindLabel } from "@/components/news/NewsKindLabel";
 import { stickerPhotoUrl } from "@/lib/stickers";
 import type { Bulletin, Profile, StickerSpot } from "@/types/database";
 
 /** Sticker photos shown on a citizen's home page. */
 const RECENT_PHOTOS = 3;
+/** Posts from News shown on the home page. */
+const RECENT_NEWS = 3;
 export default async function Page({
   params,
 }: {
@@ -71,6 +75,13 @@ function Teaser({
 /** The home page for visitors who have not logged in. */
 async function VisitorHome() {
   const t = await getTranslations("home");
+  const supabase = await createClient();
+  const { data: newsRows } = await supabase
+    .from("bulletins")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(RECENT_NEWS);
+  const news: Bulletin[] = newsRows ?? [];
 
   return (
     <>
@@ -111,6 +122,27 @@ async function VisitorHome() {
         </div>
       </section>
 
+      {/* Latest news */}
+      <section className="border-t border-party-cream/15">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
+          <SectionHeading eyebrow={t("news.eyebrow")} title={t("news.title")} />
+          {news.length === 0 ? (
+            <p className="text-party-cream/60">{t("news.empty")}</p>
+          ) : (
+            <ul className="grid gap-6 sm:grid-cols-3">
+              {news.map((post) => (
+                <li key={post.id}>
+                  <NewsCard post={post} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <LinkButton href="/news" variant="ghost" className="mt-6 px-0">
+            {t("news.cta")}
+          </LinkButton>
+        </div>
+      </section>
+
       {/* Teasers */}
       <section className="border-t border-party-cream/15 bg-party-black-soft">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
@@ -123,10 +155,10 @@ async function VisitorHome() {
               href="/projects"
             />
             <Teaser
-              title={t("teasers.bulletin.title")}
-              body={t("teasers.bulletin.body")}
-              cta={t("teasers.bulletin.cta")}
-              href="/bulletin"
+              title={t("teasers.news.title")}
+              body={t("teasers.news.body")}
+              cta={t("teasers.news.cta")}
+              href="/news"
             />
             <Teaser
               title={t("teasers.games.title")}
@@ -150,8 +182,18 @@ async function CitizenHome({ locale, profile }: { locale: string; profile: Profi
   const tRanks = await getTranslations("common.ranks");
   const supabase = await createClient();
 
-  const [{ data: bulletinRows }, { data: spotRows }] = await Promise.all([
-    supabase.from("bulletins").select("*").order("created_at", { ascending: false }).limit(1),
+  const [{ data: bulletinRows }, { data: newsRows }, { data: spotRows }] = await Promise.all([
+    supabase
+      .from("bulletins")
+      .select("*")
+      .eq("kind", "bulletin")
+      .order("created_at", { ascending: false })
+      .limit(1),
+    supabase
+      .from("bulletins")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(RECENT_NEWS + 1),
     supabase
       .from("sticker_spots")
       .select("*")
@@ -159,6 +201,8 @@ async function CitizenHome({ locale, profile }: { locale: string; profile: Profi
       .limit(RECENT_PHOTOS),
   ]);
   const bulletin: Bulletin | null = bulletinRows?.[0] ?? null;
+  // The rest of the news, besides the bulletin shown above it.
+  const news: Bulletin[] = (newsRows ?? []).filter((post) => post.id !== bulletin?.id).slice(0, RECENT_NEWS);
   const spots: StickerSpot[] = spotRows ?? [];
 
   const week = (value: string) =>
@@ -171,7 +215,7 @@ async function CitizenHome({ locale, profile }: { locale: string; profile: Profi
 
   const sections = [
     { key: "party", href: "/projects" },
-    { key: "bulletin", href: "/bulletin" },
+    { key: "news", href: "/news" },
     { key: "stickers", href: "/stickers" },
     { key: "games", href: "/games" },
     { key: "profile", href: "/profile" },
@@ -208,28 +252,44 @@ async function CitizenHome({ locale, profile }: { locale: string; profile: Profi
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-8 lg:grid-cols-5">
-        {/* Weekly bulletin */}
+        {/* News: the latest bulletin, and what else was published */}
         <section className="lg:col-span-3">
-          <SectionHeading eyebrow={tc("bulletin.eyebrow")} title={tc("bulletin.title")} className="mb-6" />
+          <SectionHeading eyebrow={tc("news.eyebrow")} title={tc("news.title")} className="mb-6" />
           <PosterCard className="flex flex-col gap-4">
             {bulletin ? (
               <>
-                <p className="font-display text-xs uppercase tracking-[0.3em] text-party-red">
-                  {tc("bulletin.weekOf", { date: week(bulletin.week_of) })}
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <NewsKindLabel kind="bulletin" />
+                  <p className="font-display text-xs uppercase tracking-[0.3em] text-party-red">
+                    {tc("news.weekOf", { date: week(bulletin.week_of) })}
+                  </p>
+                </div>
                 <h3 className="font-display text-2xl uppercase tracking-wide text-party-cream">
-                  {bulletin.title}
+                  <Link href={`/news/${bulletin.id}`} className="hover:text-party-red">
+                    {bulletin.title}
+                  </Link>
                 </h3>
                 <p className="text-xs uppercase tracking-widest text-party-cream/50">
-                  {tc("bulletin.by", { author: bulletin.author_username })}
+                  {tc("news.by", { author: bulletin.author_username })}
                 </p>
                 <p className="text-party-cream/85">{excerpt(bulletin.body)}</p>
+                <LinkButton href={`/news/${bulletin.id}`} variant="ghost" className="self-start px-0">
+                  {tc("news.cta")}
+                </LinkButton>
               </>
             ) : (
-              <p className="text-party-cream/60">{tc("bulletin.empty")}</p>
+              news.length === 0 && <p className="text-party-cream/60">{tc("news.empty")}</p>
             )}
-            <LinkButton href="/bulletin" variant="ghost" className="self-start px-0">
-              {bulletin ? tc("bulletin.cta") : tc("bulletin.archive")}
+            {news.length > 0 && (
+              <div className={bulletin ? "border-t border-party-cream/10 pt-4" : undefined}>
+                {bulletin && (
+                  <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">{tc("news.latest")}</p>
+                )}
+                <NewsList posts={news} />
+              </div>
+            )}
+            <LinkButton href="/news" variant="ghost" className="self-start px-0">
+              {tc("news.all")}
             </LinkButton>
           </PosterCard>
         </section>
@@ -299,5 +359,23 @@ async function CitizenHome({ locale, profile }: { locale: string; profile: Profi
 
       <ClosingBanner slogan={t("closing.slogan")} />
     </>
+  );
+}
+
+/** Headlines, one per line, with what each is and when. */
+function NewsList({ posts }: { posts: Bulletin[] }) {
+  const date = useNewsDate();
+  return (
+    <ul>
+      {posts.map((post) => (
+        <li key={post.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-party-cream/10 py-2 last:border-b-0">
+          <NewsKindLabel kind={post.kind} />
+          <Link href={`/news/${post.id}`} className="font-display min-w-0 flex-1 text-party-cream hover:text-party-red">
+            {post.title}
+          </Link>
+          <span className="text-xs text-party-cream/40">{date(post, "short")}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

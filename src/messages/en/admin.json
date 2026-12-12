@@ -35,7 +35,7 @@
   },
   "register": {
     "title": "Register",
-    "hint": "Every citizen of the Republic. Open a file to see their details, assign a rank, grant coins, give gifts, let them publish the bulletin, or delete them.",
+    "hint": "Every citizen of the Republic. Open a file to see their details, assign a rank, grant coins, give gifts, let them write in News, or delete them.",
     "loadError": "The register could not be loaded."
   },
   "adminBadge": "Commissar",
@@ -61,7 +61,7 @@
     "coins": "Grant coins",
     "rolls": "Rolls",
     "delete": "Delete citizen",
-    "bulletin": "Weekly bulletin",
+    "bulletin": "News",
     "stickers": "Achievements",
     "gifts": "Gift"
   },
@@ -91,10 +91,10 @@
     "protected": "Commissars cannot be deleted from here."
   },
   "bulletinEditor": {
-    "badge": "Editor",
-    "onHint": "Can publish, edit and delete their own issues of the weekly bulletin.",
-    "offHint": "Cannot publish the weekly bulletin.",
-    "adminHint": "Commissars can always publish the weekly bulletin.",
+    "badge": "Writer",
+    "onHint": "Can publish in News, and edit and delete their own posts.",
+    "offHint": "Cannot publish in News.",
+    "adminHint": "Commissars can always publish in News.",
     "grant": "Allow to publish",
     "revoke": "Stop publishing",
     "pending": "Processing…"

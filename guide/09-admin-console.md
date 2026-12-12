@@ -46,7 +46,7 @@ streaks).
 The register lists every citizen, with a search by username or email and a
 sort by username, coins, newest, last sign-in or ATZAR plays. Each one opens
 the citizen's file at `/admin/citizens/<id>`: their details, rank, coin
-grants, gifts, bulletin permission, achievements, their latest coin
+grants, gifts, permission to write in News, achievements, their latest coin
 movements and rolls, and deleting them. Deleting a citizen returns to the
 register.
 

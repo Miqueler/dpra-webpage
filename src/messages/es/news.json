@@ -1,0 +1,49 @@
+{
+  "eyebrow": "Ministerio de la Verdad",
+  "title": "Noticias",
+  "intro": "Todo lo que el Partido tiene que decir: el boletín de la semana, las novedades de esta web y los anuncios. Leerlo es voluntario. No haberlo leído quedará registrado.",
+  "newPost": "Publicar algo",
+  "kinds": {
+    "bulletin": "Boletín de la semana",
+    "update": "Novedad de la web",
+    "announcement": "Anuncio"
+  },
+  "filters": {
+    "label": "Mostrar",
+    "all": "Todo"
+  },
+  "weekOf": "Semana del {date}",
+  "byline": "Por {author} · {date}",
+  "edited": "Editado",
+  "readMore": "Leer más",
+  "back": "Todas las noticias",
+  "latestBulletin": "El boletín de esta semana",
+  "more": "Más noticias",
+  "empty": "Todavía no se ha publicado nada. El Partido no tiene nada que informar, lo cual ya es una buena noticia.",
+  "emptyKind": "Todavía no se ha publicado nada de este tipo.",
+  "form": {
+    "kind": "¿Qué es?",
+    "kindHints": {
+      "bulletin": "El número de la semana del boletín.",
+      "update": "Algo nuevo o cambiado en esta web.",
+      "announcement": "Un evento, una reunión o cualquier otra cosa que los ciudadanos deban saber."
+    },
+    "title": "Titular",
+    "body": "Texto",
+    "bodyHint": "Deja una línea en blanco entre párrafos.",
+    "publish": "Publicar",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "pending": "Procesando…",
+    "posted": "Publicado.",
+    "empty": "Una publicación necesita un titular y algo de texto."
+  },
+  "actions": {
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "confirm": "¿Eliminar esta publicación para siempre?",
+    "confirmButton": "Eliminar para siempre",
+    "cancel": "Cancelar",
+    "pending": "Procesando…"
+  }
+}

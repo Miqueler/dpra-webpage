@@ -35,7 +35,7 @@
   },
   "register": {
     "title": "Registro",
-    "hint": "Todos los ciudadanos de la República. Abre un expediente para ver sus datos, asignar un rango, conceder monedas, hacer regalos, permitirle publicar el boletín o eliminarlo.",
+    "hint": "Todos los ciudadanos de la República. Abre un expediente para ver sus datos, asignar un rango, conceder monedas, hacer regalos, permitirle escribir en Noticias o eliminarlo.",
     "loadError": "No se ha podido cargar el registro."
   },
   "adminBadge": "Comisario",
@@ -61,7 +61,7 @@
     "coins": "Conceder monedas",
     "rolls": "Tiradas",
     "delete": "Eliminar ciudadano",
-    "bulletin": "Boletín de la semana",
+    "bulletin": "Noticias",
     "stickers": "Logros",
     "gifts": "Regalar"
   },
@@ -91,12 +91,12 @@
     "protected": "Los comisarios no se pueden eliminar desde aquí."
   },
   "bulletinEditor": {
-    "badge": "Editor",
-    "onHint": "Puede publicar, editar y eliminar sus propios boletines.",
-    "offHint": "No puede publicar el boletín de la semana.",
-    "adminHint": "Los comisarios siempre pueden publicar el boletín de la semana.",
+    "badge": "Redactor",
+    "onHint": "Puede publicar en Noticias, y editar y eliminar sus propias publicaciones.",
+    "offHint": "No puede publicar en Noticias.",
+    "adminHint": "Los comisarios siempre pueden publicar en Noticias.",
     "grant": "Permitir publicar",
-    "revoke": "Retirar el permiso",
+    "revoke": "Dejar de publicar",
     "pending": "Procesando…"
   },
   "ledger": {

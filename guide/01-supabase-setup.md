@@ -100,7 +100,11 @@ Easiest path (no CLI install needed):
    other, and admins gift crates, hats and achievements), then
    `supabase/migrations/0027_admin_console.sql` (the admin console's
    statistics, bulk gifts and feature switches — see
-   [09-admin-console.md](./09-admin-console.md)).
+   [09-admin-console.md](./09-admin-console.md)), then
+   `supabase/migrations/0028_news.sql` (the bulletin becomes News at
+   `/news`: each post is a weekly bulletin, a website update or an
+   announcement; existing issues become weekly bulletins, and `/bulletin`
+   now leads to them).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

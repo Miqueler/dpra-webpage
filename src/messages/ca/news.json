@@ -1,0 +1,49 @@
+{
+  "eyebrow": "Ministeri de la Veritat",
+  "title": "Notícies",
+  "intro": "Tot el que el Partit té per dir: el butlletí de la setmana, les novetats d'aquest web i els anuncis. Llegir-ho és voluntari. No haver-ho llegit quedarà registrat.",
+  "newPost": "Publica alguna cosa",
+  "kinds": {
+    "bulletin": "Butlletí de la setmana",
+    "update": "Novetat del web",
+    "announcement": "Anunci"
+  },
+  "filters": {
+    "label": "Mostra",
+    "all": "Tot"
+  },
+  "weekOf": "Setmana del {date}",
+  "byline": "Per {author} · {date}",
+  "edited": "Editat",
+  "readMore": "Llegeix-ne més",
+  "back": "Totes les notícies",
+  "latestBulletin": "El butlletí d'aquesta setmana",
+  "more": "Més notícies",
+  "empty": "Encara no s'ha publicat res. El Partit no té res a informar, cosa que ja és una bona notícia.",
+  "emptyKind": "Encara no s'ha publicat res d'aquest tipus.",
+  "form": {
+    "kind": "Què és?",
+    "kindHints": {
+      "bulletin": "El número de la setmana del butlletí.",
+      "update": "Alguna cosa nova o canviada en aquest web.",
+      "announcement": "Un esdeveniment, una reunió o qualsevol altra cosa que els ciutadans hagin de saber."
+    },
+    "title": "Titular",
+    "body": "Text",
+    "bodyHint": "Deixa una línia en blanc entre paràgrafs.",
+    "publish": "Publica",
+    "save": "Desa els canvis",
+    "cancel": "Cancel·la",
+    "pending": "Processant…",
+    "posted": "Publicat.",
+    "empty": "Una publicació necessita un titular i una mica de text."
+  },
+  "actions": {
+    "edit": "Edita",
+    "delete": "Elimina",
+    "confirm": "Vols eliminar aquesta publicació per sempre?",
+    "confirmButton": "Elimina per sempre",
+    "cancel": "Cancel·la",
+    "pending": "Processant…"
+  }
+}

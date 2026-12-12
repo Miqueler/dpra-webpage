@@ -1,0 +1,49 @@
+{
+  "eyebrow": "Ministry of Truth",
+  "title": "News",
+  "intro": "Everything the Party has to say: the weekly bulletin, updates to this website, and announcements. Reading it is voluntary. Not having read it will be noted.",
+  "newPost": "Publish something",
+  "kinds": {
+    "bulletin": "Weekly bulletin",
+    "update": "Website update",
+    "announcement": "Announcement"
+  },
+  "filters": {
+    "label": "Show",
+    "all": "Everything"
+  },
+  "weekOf": "Week of {date}",
+  "byline": "By {author} · {date}",
+  "edited": "Edited",
+  "readMore": "Read more",
+  "back": "All news",
+  "latestBulletin": "This week's bulletin",
+  "more": "More news",
+  "empty": "Nothing has been published yet. The Party has nothing to report, which is itself good news.",
+  "emptyKind": "Nothing of this kind has been published yet.",
+  "form": {
+    "kind": "What is it?",
+    "kindHints": {
+      "bulletin": "The week's issue of the bulletin.",
+      "update": "Something new or changed on this website.",
+      "announcement": "An event, a meeting, or anything else citizens should know."
+    },
+    "title": "Headline",
+    "body": "Text",
+    "bodyHint": "Leave a blank line between paragraphs.",
+    "publish": "Publish",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "pending": "Processing…",
+    "posted": "Published.",
+    "empty": "A post needs a headline and some text."
+  },
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Delete this post for good?",
+    "confirmButton": "Delete for good",
+    "cancel": "Cancel",
+    "pending": "Processing…"
+  }
+}
