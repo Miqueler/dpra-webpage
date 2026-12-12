@@ -34,7 +34,8 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
   ]);
   const [account, hats] = await Promise.all([
     citizenAccount(supabase, auth.user?.id),
-    wornHats(supabase, (leaders.data ?? []).map((row) => row.user_id)),
+    // No ids, and so no hats, until 0029 has been run in its latest version.
+    wornHats(supabase, (leaders.data ?? []).flatMap((row) => (row.user_id ? [row.user_id] : []))),
   ]);
   const quotes = (overview.data ?? []).map(toQuote);
   const quoteOf = new Map(quotes.map((quote) => [quote.symbol, quote]));
