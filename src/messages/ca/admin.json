@@ -66,7 +66,7 @@
     "rolls": "Tirades",
     "delete": "Elimina el ciutadà",
     "bulletin": "Butlletí de la setmana",
-    "stickers": "Adhesius"
+    "stickers": "Assoliments"
   },
   "empty": "No s'ha trobat cap ciutadà al registre.",
   "rankForm": {
@@ -138,16 +138,16 @@
     "roll_purchase": "Compra de tirada",
     "game_reward": "Recompensa de joc diari",
     "streak_bonus": "Premi de ratxa",
-    "sticker_purchase": "Compra d'adhesiu",
+    "sticker_purchase": "Compra d'assoliment",
     "lootbox_purchase": "Compra de caixa",
     "hat_duplicate": "Barret repetit"
   },
   "stickers": {
-    "title": "Adhesius",
-    "hint": "Treure un adhesiu comprat a la botiga no en retorna les monedes.",
-    "empty": "Cap adhesiu.",
+    "title": "Assoliments",
+    "hint": "Treure un assoliment comprat a la botiga no en retorna les monedes.",
+    "empty": "Cap assoliment.",
     "remove": "Treu {name}",
-    "confirm": "Vols treure {name} de l'àlbum d'aquest ciutadà? Les monedes no es retornen."
+    "confirm": "Vols treure {name} dels assoliments d'aquest ciutadà? Les monedes no es retornen."
   },
   "supabaseUsage": {
     "title": "Ús de Supabase",

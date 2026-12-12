@@ -66,7 +66,7 @@
     "rolls": "Tiradas",
     "delete": "Eliminar ciudadano",
     "bulletin": "Boletín de la semana",
-    "stickers": "Pegatinas"
+    "stickers": "Logros"
   },
   "empty": "No se ha encontrado ningún ciudadano en el registro.",
   "rankForm": {
@@ -138,16 +138,16 @@
     "roll_purchase": "Compra de tirada",
     "game_reward": "Recompensa de juego diario",
     "streak_bonus": "Premio de racha",
-    "sticker_purchase": "Compra de pegatina",
+    "sticker_purchase": "Compra de logro",
     "lootbox_purchase": "Compra de caja",
     "hat_duplicate": "Sombrero repetido"
   },
   "stickers": {
-    "title": "Pegatinas",
-    "hint": "Quitar una pegatina comprada en la tienda no devuelve sus monedas.",
-    "empty": "Sin pegatinas.",
+    "title": "Logros",
+    "hint": "Quitar un logro comprado en la tienda no devuelve sus monedas.",
+    "empty": "Sin logros.",
     "remove": "Quitar {name}",
-    "confirm": "¿Quitar {name} del álbum de este ciudadano? Las monedas no se devuelven."
+    "confirm": "¿Quitar {name} de los logros de este ciudadano? Las monedas no se devuelven."
   },
   "supabaseUsage": {
     "title": "Uso de Supabase",
