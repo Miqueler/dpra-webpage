@@ -158,6 +158,7 @@
       "newspeak": "Neollengua",
       "streak": "Ratxes",
       "atzar": "ATZAR",
+      "gifts": "Regals",
       "shop": "De la botiga"
     },
     "album": {
@@ -301,6 +302,14 @@
         "name": "Tirada mítica",
         "hint": "Treu una tirada mítica a l'ATZAR."
       },
+      "good-friend": {
+        "name": "Bon amic",
+        "hint": "Regala una caixa de subministraments a un altre ciutadà."
+      },
+      "good-friend-20": {
+        "name": "Camarada de l'any",
+        "hint": "Regala 20 caixes de subministraments a altres ciutadans."
+      },
       "pi": {
         "name": "Pi"
       },
@@ -371,11 +380,25 @@
     "copies": "×{count}",
     "unknown": "Encara no trobat",
     "toProfile": "Tria el teu barret al teu expedient",
+    "credits": "Dibuixos de barrets de Delapouite i Lorc, de game-icons.net, sota CC BY 3.0; acolorits de nou.",
+    "gifts": "Tens {count, plural, one {# caixa regalada} other {# caixes regalades}}",
+    "giftsFrom": "De {names}",
+    "fromAdmin": "el Comissariat",
+    "openGift": "Obre una caixa regalada · gratis",
+    "giftTitle": "Regala una caixa",
+    "giftIntro": "Compra una caixa per a un altre ciutadà, {price}¤. L'obrirà quan vulgui.",
+    "giftTo": "Nom d'usuari del ciutadà",
+    "giftSubmit": "Regala una caixa · {price}¤",
+    "giftSending": "Enviant…",
+    "giftSent": "Una caixa va de camí cap a {name}.",
+    "giftsSent": "Has regalat {count, plural, one {# caixa} other {# caixes}}",
     "errors": {
       "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
-      "failed": "No s'ha pogut obrir la caixa. Torna-ho a provar."
-    },
-    "credits": "Dibuixos de barrets de Delapouite i Lorc, de game-icons.net, sota CC BY 3.0; acolorits de nou."
+      "failed": "No s'ha pogut obrir la caixa. Torna-ho a provar.",
+      "unknown_citizen": "Cap ciutadà no es diu així.",
+      "gift_to_self": "Regalar-se a un mateix és burgès, ciutadà.",
+      "no_gift": "No et queden caixes regalades."
+    }
   },
   "hats": {
     "names": {

@@ -66,7 +66,8 @@
     "rolls": "Tirades",
     "delete": "Elimina el ciutadà",
     "bulletin": "Butlletí de la setmana",
-    "stickers": "Assoliments"
+    "stickers": "Assoliments",
+    "gifts": "Regalar"
   },
   "empty": "No s'ha trobat cap ciutadà al registre.",
   "rankForm": {
@@ -140,7 +141,8 @@
     "streak_bonus": "Premi de ratxa",
     "sticker_purchase": "Compra d'assoliment",
     "lootbox_purchase": "Compra de caixa",
-    "hat_duplicate": "Barret repetit"
+    "hat_duplicate": "Barret repetit",
+    "lootbox_gift": "Regal de caixa"
   },
   "stickers": {
     "title": "Assoliments",
@@ -170,6 +172,24 @@
       "pending": "En revisió",
       "accepted": "Aprovada",
       "rejected": "Rebutjada"
+    }
+  },
+  "gifts": {
+    "lootboxes": "Caixes",
+    "lootboxesSubmit": "Regala caixes",
+    "lootboxesDone": "{count, plural, one {# caixa regalada} other {# caixes regalades}}.",
+    "waiting": "Caixes regalades per obrir: {count}.",
+    "hat": "Barret",
+    "hatSubmit": "Regala el barret",
+    "hatDone": "Barret regalat.",
+    "sticker": "Assoliment",
+    "stickerSubmit": "Regala l'assoliment",
+    "stickerDone": "Assoliment regalat.",
+    "choose": "Tria…",
+    "owned": "(el té)",
+    "errors": {
+      "already_owned": "El ciutadà ja el té.",
+      "invalid_amount": "Entre 1 i 100 caixes."
     }
   }
 }

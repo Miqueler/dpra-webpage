@@ -66,7 +66,8 @@
     "rolls": "Tiradas",
     "delete": "Eliminar ciudadano",
     "bulletin": "Boletín de la semana",
-    "stickers": "Logros"
+    "stickers": "Logros",
+    "gifts": "Regalar"
   },
   "empty": "No se ha encontrado ningún ciudadano en el registro.",
   "rankForm": {
@@ -140,7 +141,8 @@
     "streak_bonus": "Premio de racha",
     "sticker_purchase": "Compra de logro",
     "lootbox_purchase": "Compra de caja",
-    "hat_duplicate": "Sombrero repetido"
+    "hat_duplicate": "Sombrero repetido",
+    "lootbox_gift": "Regalo de caja"
   },
   "stickers": {
     "title": "Logros",
@@ -170,6 +172,24 @@
       "pending": "En revisión",
       "accepted": "Aprobada",
       "rejected": "Rechazada"
+    }
+  },
+  "gifts": {
+    "lootboxes": "Cajas",
+    "lootboxesSubmit": "Regala cajas",
+    "lootboxesDone": "{count, plural, one {# caja regalada} other {# cajas regaladas}}.",
+    "waiting": "Cajas regaladas por abrir: {count}.",
+    "hat": "Sombrero",
+    "hatSubmit": "Regala el sombrero",
+    "hatDone": "Sombrero regalado.",
+    "sticker": "Logro",
+    "stickerSubmit": "Regala el logro",
+    "stickerDone": "Logro regalado.",
+    "choose": "Elige…",
+    "owned": "(lo tiene)",
+    "errors": {
+      "already_owned": "El ciudadano ya lo tiene.",
+      "invalid_amount": "Entre 1 y 100 cajas."
     }
   }
 }

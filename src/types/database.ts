@@ -11,7 +11,8 @@ export type CoinReason =
   | "streak_bonus"
   | "sticker_purchase"
   | "lootbox_purchase"
-  | "hat_duplicate";
+  | "hat_duplicate"
+  | "lootbox_gift";
 
 export type Profile = {
   id: string;
@@ -166,7 +167,7 @@ export type StickerRow = { id: string; price: number | null };
 export type CitizenSticker = {
   user_id: string;
   sticker: string;
-  source: "earned" | "shop";
+  source: "earned" | "shop" | "gift";
   acquired_at: string;
 };
 
@@ -183,6 +184,15 @@ export type OpenedLootbox = {
   rarity: "common" | "rare" | "epic" | "legendary";
   duplicate: boolean;
   refund: number;
+};
+
+export type LootboxGift = {
+  id: string;
+  recipient: string;
+  sender: string | null;
+  from_admin: boolean;
+  created_at: string;
+  opened_at: string | null;
 };
 
 export type DailyGameResult = {
@@ -330,6 +340,12 @@ export type Database = {
         Update: Partial<StickerLike>;
         Relationships: [];
       };
+      lootbox_gifts: {
+        Row: LootboxGift;
+        Insert: Pick<LootboxGift, "recipient"> & Partial<LootboxGift>;
+        Update: Partial<LootboxGift>;
+        Relationships: [];
+      };
       citizen_hats: {
         Row: CitizenHat;
         Insert: Pick<CitizenHat, "user_id" | "hat"> & Partial<CitizenHat>;
@@ -464,6 +480,26 @@ export type Database = {
       open_lootbox: {
         Args: Record<string, never>;
         Returns: OpenedLootbox[];
+      };
+      open_gift_lootbox: {
+        Args: Record<string, never>;
+        Returns: OpenedLootbox[];
+      };
+      gift_lootbox: {
+        Args: { recipient_username: string };
+        Returns: string[];
+      };
+      admin_gift_lootboxes: {
+        Args: { target_user: string; how_many: number };
+        Returns: undefined;
+      };
+      admin_give_hat: {
+        Args: { target_user: string; hat_id: string };
+        Returns: undefined;
+      };
+      admin_give_sticker: {
+        Args: { target_user: string; sticker_id: string };
+        Returns: undefined;
       };
       equip_hat: {
         Args: { hat_id: string | null };

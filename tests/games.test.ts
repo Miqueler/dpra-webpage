@@ -157,7 +157,7 @@ describe("Newspeak", () => {
       expect(newspeak.parseMove(word)).toBe(word);
       await expect(newspeak.checkMove!(word, locale)).resolves.toBeUndefined();
     }
-  });
+  }, 30_000); // The lists of long words take a few seconds to load.
 
   it("refuses guesses over 8 letters unless the practice is of any length", () => {
     const daily = newspeak.puzzle(day("2026-12-10"), "en", seedFor);

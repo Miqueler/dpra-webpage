@@ -158,6 +158,7 @@
       "newspeak": "Neolengua",
       "streak": "Rachas",
       "atzar": "ATZAR",
+      "gifts": "Regalos",
       "shop": "De la tienda"
     },
     "album": {
@@ -301,6 +302,14 @@
         "name": "Tirada mítica",
         "hint": "Saca una tirada mítica en ATZAR."
       },
+      "good-friend": {
+        "name": "Buen amigo",
+        "hint": "Regala una caja de suministros a otro ciudadano."
+      },
+      "good-friend-20": {
+        "name": "Camarada del año",
+        "hint": "Regala 20 cajas de suministros a otros ciudadanos."
+      },
       "pi": {
         "name": "Pi"
       },
@@ -371,11 +380,25 @@
     "copies": "×{count}",
     "unknown": "Aún no encontrado",
     "toProfile": "Elige tu sombrero en tu expediente",
+    "credits": "Dibujos de sombreros de Delapouite y Lorc, de game-icons.net, bajo CC BY 3.0; recoloreados.",
+    "gifts": "Tienes {count, plural, one {# caja regalada} other {# cajas regaladas}}",
+    "giftsFrom": "De {names}",
+    "fromAdmin": "el Comisariado",
+    "openGift": "Abre una caja regalada · gratis",
+    "giftTitle": "Regala una caja",
+    "giftIntro": "Compra una caja para otro ciudadano, {price}¤. La abrirá cuando quiera.",
+    "giftTo": "Nombre de usuario del ciudadano",
+    "giftSubmit": "Regala una caja · {price}¤",
+    "giftSending": "Enviando…",
+    "giftSent": "Una caja va de camino a {name}.",
+    "giftsSent": "Has regalado {count, plural, one {# caja} other {# cajas}}",
     "errors": {
       "insufficient_coins": "No tienes suficientes monedas DPRA, ciudadano.",
-      "failed": "No se ha podido abrir la caja. Vuelve a intentarlo."
-    },
-    "credits": "Dibujos de sombreros de Delapouite y Lorc, de game-icons.net, bajo CC BY 3.0; recoloreados."
+      "failed": "No se ha podido abrir la caja. Vuelve a intentarlo.",
+      "unknown_citizen": "Ningún ciudadano se llama así.",
+      "gift_to_self": "Regalarse a uno mismo es burgués, ciudadano.",
+      "no_gift": "No te quedan cajas regaladas."
+    }
   },
   "hats": {
     "names": {

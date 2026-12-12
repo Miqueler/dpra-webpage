@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Avatar } from "@/components/cosmetics/Avatar";
 import { HatWardrobe } from "@/components/cosmetics/HatWardrobe";
 import { LootboxOpener } from "@/components/cosmetics/LootboxOpener";
+import { GiftLootboxForm } from "@/components/cosmetics/GiftLootboxForm";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { text } from "../helpers/messages";
@@ -179,5 +180,38 @@ describe("CitizenStickers", () => {
     const { CitizenStickers } = await import("@/components/admin/CitizenStickers");
     renderWithIntl(<CitizenStickers userId="u1" stickers={[]} />);
     expect(screen.getByText(text("en", "admin.stickers.empty"))).toBeVisible();
+  });
+});
+
+describe("gifted crates", () => {
+  it("opens a gifted crate for free", async () => {
+    supabase.rpc.mockResolvedValueOnce({
+      data: [{ hat: "fedora", rarity: "common", duplicate: false, refund: 0 }],
+      error: null,
+    } as never);
+    renderWithIntl(<LootboxOpener affordable={false} gifts={2} suspense={false} />);
+    await userEvent.click(screen.getByRole("button", { name: `${lootbox("openGift")} (2)` }));
+    expect(await screen.findByRole("status")).toHaveTextContent(text("en", "games.hats.names.fedora"));
+    expect(supabase.rpc).toHaveBeenCalledWith("open_gift_lootbox");
+  });
+
+  it("gifts a crate by username and shows the achievement it earned", async () => {
+    supabase.rpc.mockResolvedValueOnce({ data: ["good-friend"], error: null } as never);
+    renderWithIntl(<GiftLootboxForm affordable friends={["ana"]} sent={0} />);
+    await userEvent.type(screen.getByRole("combobox", { name: lootbox("giftTo") }), "ana");
+    await userEvent.click(screen.getByRole("button", { name: fill(lootbox("giftSubmit"), { price: 100 }) }));
+
+    expect(supabase.rpc).toHaveBeenCalledWith("gift_lootbox", { recipient_username: "ana" });
+    expect(await screen.findByText(fill(lootbox("giftSent"), { name: "ana" }))).toBeVisible();
+    expect(screen.getByText(text("en", "games.stickers.items.good-friend.name"))).toBeVisible();
+    expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it("says why a gift was refused", async () => {
+    supabase.rpc.mockResolvedValueOnce({ data: null, error: { message: "gift_to_self" } } as never);
+    renderWithIntl(<GiftLootboxForm affordable friends={[]} sent={3} />);
+    await userEvent.type(screen.getByRole("combobox", { name: lootbox("giftTo") }), "me");
+    await userEvent.click(screen.getByRole("button", { name: fill(lootbox("giftSubmit"), { price: 100 }) }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(lootbox("errors.gift_to_self"));
   });
 });

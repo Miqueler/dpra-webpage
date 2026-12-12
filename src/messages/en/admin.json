@@ -66,7 +66,8 @@
     "rolls": "Rolls",
     "delete": "Delete citizen",
     "bulletin": "Weekly bulletin",
-    "stickers": "Achievements"
+    "stickers": "Achievements",
+    "gifts": "Gift"
   },
   "empty": "No citizens found in the register.",
   "rankForm": {
@@ -140,7 +141,8 @@
     "streak_bonus": "Streak bonus",
     "sticker_purchase": "Achievement purchase",
     "lootbox_purchase": "Lootbox purchase",
-    "hat_duplicate": "Duplicate hat"
+    "hat_duplicate": "Duplicate hat",
+    "lootbox_gift": "Lootbox gift"
   },
   "stickers": {
     "title": "Achievements",
@@ -170,6 +172,24 @@
       "pending": "Under review",
       "accepted": "Approved",
       "rejected": "Rejected"
+    }
+  },
+  "gifts": {
+    "lootboxes": "Lootboxes",
+    "lootboxesSubmit": "Gift lootboxes",
+    "lootboxesDone": "{count, plural, one {# lootbox gifted} other {# lootboxes gifted}}.",
+    "waiting": "Gifted crates waiting to be opened: {count}.",
+    "hat": "Hat",
+    "hatSubmit": "Gift hat",
+    "hatDone": "Hat gifted.",
+    "sticker": "Achievement",
+    "stickerSubmit": "Gift achievement",
+    "stickerDone": "Achievement gifted.",
+    "choose": "Choose…",
+    "owned": "(owned)",
+    "errors": {
+      "already_owned": "The citizen already has it.",
+      "invalid_amount": "Between 1 and 100 lootboxes."
     }
   }
 }

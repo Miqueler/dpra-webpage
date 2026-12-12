@@ -13,6 +13,7 @@ import { RollsTable } from "@/components/admin/RollsTable";
 import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
 import { CleanUnusedPhotosButton } from "@/components/admin/CleanUnusedPhotosButton";
 import { CitizenStickers } from "@/components/admin/CitizenStickers";
+import { CitizenGifts } from "@/components/admin/CitizenGifts";
 import { UsageMeter } from "@/components/admin/UsageMeter";
 import { BadgeProposalReview } from "@/components/admin/BadgeProposalReview";
 import { PROPOSAL_STATUS_STYLE } from "@/lib/atzar/proposals";
@@ -81,6 +82,8 @@ export default async function AdminPage({
     { data: stickerRows },
     { data: databaseSize },
     { data: proposalRows },
+    { data: hatRows },
+    { data: waitingGiftRows },
   ] = await Promise.all([
       supabase.rpc("admin_citizens"),
       supabase
@@ -100,6 +103,8 @@ export default async function AdminPage({
       supabase.from("citizen_stickers").select("user_id, sticker").order("acquired_at"),
       supabase.rpc("database_usage"),
       supabase.from("badge_proposals").select("*").order("created_at", { ascending: false }),
+      supabase.from("citizen_hats").select("user_id, hat"),
+      supabase.from("lootbox_gifts").select("recipient").is("opened_at", null),
     ]);
 
   const citizens = citizenRows ?? [];
@@ -113,6 +118,14 @@ export default async function AdminPage({
     (a, b) => Number(b.status === "pending") - Number(a.status === "pending"),
   );
   const bulletinEditors = new Set((editorRows ?? []).map((row) => row.user_id));
+  const wardrobes = new Map<string, string[]>();
+  for (const row of hatRows ?? []) {
+    wardrobes.set(row.user_id, [...(wardrobes.get(row.user_id) ?? []), row.hat]);
+  }
+  const waitingGifts = new Map<string, number>();
+  for (const row of waitingGiftRows ?? []) {
+    waitingGifts.set(row.recipient, (waitingGifts.get(row.recipient) ?? 0) + 1);
+  }
   const albums = new Map<string, string[]>();
   for (const row of stickerRows ?? []) {
     albums.set(row.user_id, [...(albums.get(row.user_id) ?? []), row.sticker]);
@@ -325,6 +338,17 @@ export default async function AdminPage({
                           enabled={bulletinEditors.has(citizen.id)}
                         />
                       )}
+                    </div>
+                    <div className="lg:col-span-2">
+                      <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">
+                        {t("actions.gifts")}
+                      </p>
+                      <CitizenGifts
+                        userId={citizen.id}
+                        hats={wardrobes.get(citizen.id) ?? []}
+                        stickers={albums.get(citizen.id) ?? []}
+                        waiting={waitingGifts.get(citizen.id) ?? 0}
+                      />
                     </div>
                     <div className="lg:col-span-2">
                       <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">

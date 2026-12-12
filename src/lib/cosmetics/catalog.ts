@@ -22,7 +22,7 @@ export type StickerArt = {
   fg: string;
 };
 
-export type StickerGroup = "quota" | "interrogation" | "newspeak" | "streak" | "atzar" | "shop";
+export type StickerGroup = "quota" | "interrogation" | "newspeak" | "streak" | "atzar" | "gifts" | "shop";
 
 export type Sticker = {
   id: string;
@@ -79,6 +79,10 @@ export const STICKERS: Sticker[] = [
   { id: "atzar-anomaly", group: "atzar", art: { shape: "star", lines: ["95–99%"], bg: RED, fg: GOLD_BRIGHT } },
   { id: "atzar-mythic", group: "atzar", art: { shape: "star", lines: ["TOP", "1%"], bg: GOLD_BRIGHT, fg: RED } },
 
+  // Gifts: supply crates bought for other citizens.
+  { id: "good-friend", group: "gifts", art: { shape: "circle", lines: ["♥", "1 CRATE"], bg: RED, fg: CREAM } },
+  { id: "good-friend-20", group: "gifts", art: { shape: "star", lines: ["20", "CRATES"], bg: GOLD_BRIGHT, fg: RED } },
+
   // The shop: a day or two of coins each.
   { id: "pi", group: "shop", price: 80, art: { shape: "circle", lines: ["π"], bg: RED, fg: CREAM } },
   {
@@ -114,4 +118,4 @@ export function stickerById(id: string) {
 export const SHOP_STICKERS = STICKERS.filter((s) => s.price !== undefined);
 
 /** The order the album shows its pages in. */
-export const STICKER_GROUPS: StickerGroup[] = ["quota", "interrogation", "newspeak", "streak", "atzar", "shop"];
+export const STICKER_GROUPS: StickerGroup[] = ["quota", "interrogation", "newspeak", "streak", "atzar", "gifts", "shop"];

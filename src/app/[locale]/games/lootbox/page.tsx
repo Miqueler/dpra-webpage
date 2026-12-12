@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { HATS, LOOTBOX_PRICE, RARITIES, RARITY_ORDER, hatImage } from "@/lib/cosmetics/hats";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LootboxOpener } from "@/components/cosmetics/LootboxOpener";
+import { GiftLootboxForm } from "@/components/cosmetics/GiftLootboxForm";
 
 export default async function LootboxPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -19,13 +20,41 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
 
   let coins: number | null = null;
   let copies = new Map<string, number>();
+  // Crates gifted to this citizen and not opened yet, and who they came from.
+  let gifts = 0;
+  let givers: string[] = [];
+  let sent = 0;
+  let friends: string[] = [];
   if (auth.user) {
-    const [{ data: profile }, { data: hats }] = await Promise.all([
-      supabase.from("profiles").select("coins").eq("id", auth.user.id).single(),
-      supabase.from("citizen_hats").select("hat, copies").eq("user_id", auth.user.id),
+    const me = auth.user.id;
+    const [{ data: profile }, { data: hats }, { data: giftRows }, { data: friendRows }] = await Promise.all([
+      supabase.from("profiles").select("coins").eq("id", me).single(),
+      supabase.from("citizen_hats").select("hat, copies").eq("user_id", me),
+      supabase
+        .from("lootbox_gifts")
+        .select("recipient, sender, from_admin, opened_at")
+        .or(`recipient.eq.${me},sender.eq.${me}`),
+      supabase.from("friendships").select("user_id, friend_id").eq("status", "accepted").or(`user_id.eq.${me},friend_id.eq.${me}`),
     ]);
     coins = profile?.coins ?? 0;
     copies = new Map((hats ?? []).map((h) => [h.hat, h.copies]));
+
+    const waiting = (giftRows ?? []).filter((g) => g.recipient === me && g.opened_at === null);
+    gifts = waiting.length;
+    sent = (giftRows ?? []).filter((g) => g.sender === me && !g.from_admin).length;
+    const friendIds = (friendRows ?? []).map((f) => (f.user_id === me ? f.friend_id : f.user_id));
+    const senderIds = waiting.filter((g) => !g.from_admin && g.sender).map((g) => g.sender as string);
+    const ids = [...new Set([...friendIds, ...senderIds])];
+    const { data: people } = ids.length
+      ? await supabase.from("profiles").select("id, username").in("id", ids)
+      : { data: [] };
+    const username = new Map((people ?? []).map((p) => [p.id, p.username]));
+    friends = friendIds.map((id) => username.get(id)).filter((n): n is string => !!n).sort();
+    givers = [
+      ...new Set(
+        waiting.map((g) => (g.from_admin ? t("fromAdmin") : ((g.sender && username.get(g.sender)) ?? "—"))),
+      ),
+    ];
   }
 
   return (
@@ -52,7 +81,13 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
             <p className="font-display text-lg uppercase tracking-widest text-atzar-gold">
               {t("balance", { coins })}
             </p>
-            <LootboxOpener affordable={coins >= LOOTBOX_PRICE} />
+            {gifts > 0 && (
+              <div className="text-center">
+                <p className="font-display text-sm uppercase tracking-widest text-party-red">{t("gifts", { count: gifts })}</p>
+                <p className="text-xs text-party-cream/60">{t("giftsFrom", { names: givers.join(", ") })}</p>
+              </div>
+            )}
+            <LootboxOpener affordable={coins >= LOOTBOX_PRICE} gifts={gifts} />
             <Link
               href="/profile"
               className="text-xs uppercase tracking-widest text-party-cream/50 underline underline-offset-4 hover:text-party-cream"
@@ -62,6 +97,12 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
           </>
         )}
       </PosterCard>
+
+      {coins !== null && (
+        <PosterCard className="mb-8 flex justify-center">
+          <GiftLootboxForm affordable={coins >= LOOTBOX_PRICE} friends={friends} sent={sent} />
+        </PosterCard>
+      )}
 
       <PosterCard>
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">

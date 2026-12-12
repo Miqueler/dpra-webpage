@@ -158,6 +158,7 @@
       "newspeak": "Newspeak",
       "streak": "Streaks",
       "atzar": "ATZAR",
+      "gifts": "Gifts",
       "shop": "From the shop"
     },
     "album": {
@@ -301,6 +302,14 @@
         "name": "Mythic roll",
         "hint": "Land a mythic roll on ATZAR."
       },
+      "good-friend": {
+        "name": "Good friend",
+        "hint": "Gift a supply crate to another citizen."
+      },
+      "good-friend-20": {
+        "name": "Comrade of the year",
+        "hint": "Gift 20 supply crates to other citizens."
+      },
       "pi": {
         "name": "Pi"
       },
@@ -371,11 +380,25 @@
     "copies": "×{count}",
     "unknown": "Not found yet",
     "toProfile": "Choose your hat in your file",
+    "credits": "Hat drawings by Delapouite and Lorc, from game-icons.net, under CC BY 3.0; recoloured.",
+    "gifts": "You have {count, plural, one {# gifted crate} other {# gifted crates}}",
+    "giftsFrom": "From {names}",
+    "fromAdmin": "the Commissariat",
+    "openGift": "Open a gifted crate · free",
+    "giftTitle": "Gift a crate",
+    "giftIntro": "Buy a crate for another citizen, {price}¤. They open it whenever they like.",
+    "giftTo": "Citizen's username",
+    "giftSubmit": "Gift a crate · {price}¤",
+    "giftSending": "Sending…",
+    "giftSent": "A crate is on its way to {name}.",
+    "giftsSent": "You have gifted {count, plural, one {# crate} other {# crates}}",
     "errors": {
       "insufficient_coins": "Not enough DPRA coins, citizen.",
-      "failed": "The crate could not be opened. Try again."
-    },
-    "credits": "Hat drawings by Delapouite and Lorc, from game-icons.net, under CC BY 3.0; recoloured."
+      "failed": "The crate could not be opened. Try again.",
+      "unknown_citizen": "No citizen goes by that name.",
+      "gift_to_self": "Gifts to yourself are bourgeois, citizen.",
+      "no_gift": "You have no gifted crates left."
+    }
   },
   "hats": {
     "names": {
