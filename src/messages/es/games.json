@@ -41,7 +41,10 @@
     "conflict": "Esta partida se ha jugado en otra ventana. Se ha recargado.",
     "unauthorized": "Inicia sesión para jugar el acertijo diario.",
     "failed": "Algo ha fallado. Vuelve a intentarlo.",
-    "unknown_game": "Ese juego no existe."
+    "unknown_game": "Ese juego no existe.",
+    "not_real": "Eso no tiene resultado real, ciudadano.",
+    "too_large": "Una cifra demasiado grande incluso para el Plan.",
+    "factorial": "Solo factoriales de números enteros del 0 al 20."
   },
   "atzar": {
     "name": "ATZAR",
@@ -109,7 +112,8 @@
       "Combina los números hasta alcanzar la cuota. Toca un número, una operación y otro número: los dos se sustituyen por el resultado.",
       "Solo se admiten resultados enteros y positivos. No hace falta usar todos los números.",
       "Deshaz tantas veces como quieras. Alcanzar la cuota exacta termina la partida con éxito.",
-      "Si la cuota se te resiste, informa de tu cifra más cercana. Tu puntuación es lo que te has desviado."
+      "Si la cuota se te resiste, informa de tu cifra más cercana. Tu puntuación es lo que te has desviado.",
+      "En la práctica puedes activar operadores extra: potencias, raíces, logaritmos y factoriales. Entonces los resultados pueden tener decimales o ser negativos."
     ],
     "quota": "Cuota",
     "numbers": "Tus números",
@@ -118,7 +122,10 @@
       "add": "Sumar",
       "subtract": "Restar",
       "multiply": "Multiplicar",
-      "divide": "Dividir"
+      "divide": "Dividir",
+      "power": "Potencia: el primero elevado al segundo",
+      "root": "Raíz: del primero, de índice el segundo",
+      "log": "Logaritmo: del primero, en base el segundo"
     },
     "pickNumber": "Toca un número.",
     "pickOperation": "{n} … elige una operación.",
@@ -127,7 +134,22 @@
     "reset": "Empezar de nuevo",
     "submit": "Informar de la cifra más cercana",
     "won": "Cuota cumplida en {count, plural, one {# paso} other {# pasos}}. El Plan se ha cumplido.",
-    "lost": "Cifra informada: {best}, a {off} de la cuota. El Plan se ha cumplido igualmente."
+    "lost": "Cifra informada: {best}, a {off} de la cuota. El Plan se ha cumplido igualmente.",
+    "extraOps": "Operadores extra",
+    "extraOpsBody": "Solo en la práctica. Potencias, raíces, logaritmos y factoriales, con decimales y números negativos.",
+    "functions": "Operaciones sobre un número",
+    "pickOperationExtra": "{n} … elige una operación, o una que actúe solo sobre este número.",
+    "fns": {
+      "sqrt": "Raíz cuadrada",
+      "cbrt": "Raíz cúbica",
+      "square": "Cuadrado",
+      "ln": "Logaritmo natural",
+      "log10": "Logaritmo en base 10",
+      "factorial": "Factorial"
+    },
+    "pickPower": "{n} elevado a … toca otro número.",
+    "pickRoot": "La raíz de {n} de índice … toca otro número.",
+    "pickLog": "El logaritmo de {n} en base … toca otro número."
   },
   "stickers": {
     "groups": {

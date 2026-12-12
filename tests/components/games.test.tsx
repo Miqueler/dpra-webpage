@@ -226,3 +226,29 @@ describe("Five-Year Plan board", () => {
     expect(screen.getByText(/100 × 7 =/)).toBeVisible();
   });
 });
+
+describe("Five-Year Plan's extra operators", () => {
+  it("are switched on in practice, and an operation on one number applies at once", async () => {
+    const puzzle = { numbers: [100, 7, 3, 2, 5, 1], target: 703 };
+    fetchMock.mockImplementation((_url, init: RequestInit) => {
+      const body = JSON.parse(init.body as string);
+      const extra = body.practice?.extraOps === true;
+      const moves = body.move ? [body.move] : [];
+      return answer({ ...quota.play({ ...puzzle, extra }, moves), moves });
+    });
+    renderWithIntl(<GameScreen slug="quota" title="Five-Year Plan" number={1} daily={null} />);
+
+    const toggle = await screen.findByRole("switch", { name: new RegExp(g("quota.extraOps")) });
+    expect(screen.queryByRole("button", { name: g("quota.fns.factorial") })).toBeNull();
+    await userEvent.click(toggle);
+    await waitFor(() => expect(sent(1)).toMatchObject({ practice: { moves: [], extraOps: true } }));
+
+    const numbers = within(await screen.findByLabelText(g("quota.numbers")));
+    await userEvent.click(numbers.getByRole("button", { name: "3" }));
+    await userEvent.click(screen.getByRole("button", { name: g("quota.fns.factorial") }));
+    await waitFor(() =>
+      expect(sent(2)).toMatchObject({ move: { kind: "apply", a: 2, fn: "factorial" }, practice: { extraOps: true } }),
+    );
+    expect(await screen.findByText("3! =")).toBeVisible();
+  });
+});

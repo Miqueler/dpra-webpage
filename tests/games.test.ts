@@ -22,7 +22,16 @@ import {
 } from "@/lib/games/newspeak";
 import { NEWSPEAK_ANSWERS } from "@/lib/games/newspeak-answers";
 import { NEWSPEAK_LONG_ANSWERS } from "@/lib/games/newspeak-long-answers";
-import { apply, generateQuota, oneStep, quota, type QuotaMove } from "@/lib/games/quota";
+import {
+  apply,
+  applyFunction,
+  applyReal,
+  formatQuota,
+  generateQuota,
+  oneStep,
+  quota,
+  type QuotaMove,
+} from "@/lib/games/quota";
 import { seededRandom } from "@/lib/games/random";
 import { MoveError, type PuzzleSource } from "@/lib/games/types";
 
@@ -367,5 +376,92 @@ describe("The Five-Year Plan", () => {
     expect(moveError(() => quota.play(puzzle, [{ kind: "submit" }, { kind: "undo" }]))).toBe(
       "finished",
     );
+  });
+
+  describe("with the extra operators", () => {
+    const extra = { ...puzzle, extra: true };
+    const real = (a: number, op: "+" | "-" | "*" | "/" | "^" | "root" | "log", b: number): QuotaMove => ({
+      kind: "combine",
+      a,
+      op,
+      b,
+    });
+    const fn = (a: number, f: "sqrt" | "cbrt" | "square" | "ln" | "log10" | "factorial"): QuotaMove => ({
+      kind: "apply",
+      a,
+      fn: f,
+    });
+
+    it("are dealt only to a practice game that asks for them", () => {
+      expect(quota.puzzle({ kind: "practice", id: "x1", extraOps: true }, "en", seedFor).extra).toBe(true);
+      expect(quota.puzzle(practice("x1"), "en", seedFor).extra).toBeUndefined();
+      expect(quota.puzzle(day("2026-12-10"), "en", seedFor).extra).toBeUndefined();
+      expect(quota.play(extra, []).view.extra).toBe(true);
+      expect(quota.play(puzzle, []).view.extra).toBe(false);
+    });
+
+    it("are refused in a game without them", () => {
+      expect(moveError(() => quota.play(puzzle, [real(4, "^", 3)]))).toBe("invalid");
+      expect(moveError(() => quota.play(puzzle, [fn(0, "sqrt")]))).toBe("invalid");
+    });
+
+    it("work on real numbers, decimals and negatives included", () => {
+      expect(applyReal(7, "/", 2)).toBe(3.5);
+      expect(applyReal(2, "-", 7)).toBe(-5);
+      expect(applyReal(2, "^", 10)).toBe(1024);
+      expect(applyReal(16, "root", 4)).toBe(2);
+      expect(applyReal(-27, "root", 3)).toBe(-3);
+      expect(applyReal(8, "log", 2)).toBe(3);
+      expect(applyReal(1000, "log", 10)).toBe(3);
+      expect(applyFunction(2, "sqrt")).toBeCloseTo(1.41421356);
+      expect(applyFunction(-8, "cbrt")).toBe(-2);
+      expect(applyFunction(5, "factorial")).toBe(120);
+      expect(applyFunction(100, "log10")).toBe(2);
+    });
+
+    it("say why an operation has no result", () => {
+      expect(applyReal(1, "/", 0)).toBe("not_real");
+      expect(applyFunction(-4, "sqrt")).toBe("not_real");
+      expect(applyFunction(0, "ln")).toBe("not_real");
+      expect(applyReal(8, "log", 1)).toBe("not_real");
+      expect(applyReal(-16, "root", 2)).toBe("not_real");
+      expect(applyReal(-2, "^", 0.5)).toBe("not_real");
+      expect(applyReal(100, "^", 100)).toBe("too_large");
+      expect(applyFunction(21, "factorial")).toBe("factorial");
+      expect(applyFunction(2.5, "factorial")).toBe("factorial");
+      // ln 1 = 0 becomes tile 6; dividing by it has no result.
+      expect(moveError(() => quota.play(extra, [fn(5, "ln"), real(0, "/", 6)]))).toBe("not_real");
+    });
+
+    it("round a hair's breadth to the whole number, so √2 squared is 2", () => {
+      // 2 is tile 3; √2 becomes tile 6, and squared tile 7.
+      const played = quota.play(extra, [fn(3, "sqrt"), fn(6, "square")]);
+      expect(played.view.tiles.map((t) => t.value)).toContain(2);
+      expect(played.view.steps.map((step) => step.result)).toEqual([Math.SQRT2, 2]);
+    });
+
+    it("win on the quota and score a report to the decimal", () => {
+      // 100 × 7 = 700; 3! = 6; 700 + 6 = 706; 2 + 1 = 3; 706 − 3 = 703.
+      const won = quota.play(extra, [
+        real(0, "*", 1),
+        fn(2, "factorial"),
+        real(6, "+", 7),
+        real(3, "+", 5),
+        real(8, "-", 9),
+      ]);
+      expect(won).toMatchObject({ status: "won", score: 0 });
+
+      // 100 × 7 = 700; 5 ÷ 2 = 2.5; 700 + 2.5 = 702.5.
+      const reported = quota.play(extra, [real(0, "*", 1), real(4, "/", 3), real(6, "+", 7), { kind: "submit" }]);
+      expect(reported.view.best).toBe(702.5);
+      expect(reported.score).toBe(0.5);
+    });
+
+    it("show decimals to four places at most", () => {
+      expect(formatQuota(3)).toBe("3");
+      expect(formatQuota(3.5)).toBe("3.5");
+      expect(formatQuota(Math.SQRT2)).toBe("1.4142…");
+      expect(formatQuota(-5)).toBe("-5");
+    });
   });
 });

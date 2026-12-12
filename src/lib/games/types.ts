@@ -4,11 +4,12 @@ export type GameStatus = "playing" | "won" | "lost";
 
 /**
  * Which puzzle: the one for a day, or a practice puzzle with its own id.
- * `anyLength` asks a practice Newspeak for a word of any length.
+ * `anyLength` asks a practice Newspeak for a word of any length, and
+ * `extraOps` a practice Five-Year Plan for the extra operators.
  */
 export type PuzzleSource =
   | { kind: "daily"; day: string }
-  | { kind: "practice"; id: string; anyLength?: boolean };
+  | { kind: "practice"; id: string; anyLength?: boolean; extraOps?: boolean };
 
 /** Turns a key into a secret seed: puzzleSeed() on the server, a stand-in in tests. */
 export type SeedFor = (key: string) => string;

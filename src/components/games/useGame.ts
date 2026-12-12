@@ -8,7 +8,8 @@ import type { GameStatus } from "@/lib/games/types";
 
 export type GameState<View> = { status: GameStatus; score: number | null; view: View };
 export type Mode = "daily" | "practice";
-export type PracticeOptions = { anyLength?: boolean };
+/** Options a practice game is dealt with: Newspeak's any length, the Plan's extra operators. */
+export type PracticeOptions = { anyLength?: boolean; extraOps?: boolean };
 
 export type GameHandle<View> = {
   state: GameState<View> | null;
@@ -41,7 +42,7 @@ export function useGame<View>(
   const router = useRouter();
   const [state, setState] = useState(initial);
   const [practice, setPractice] = useState<
-    { id: string; moves: unknown[]; anyLength?: boolean } | null
+    ({ id: string; moves: unknown[] } & PracticeOptions) | null
   >(null);
   const [error, setError] = useState<string | null>(null);
   const [newStickers, setNewStickers] = useState<string[]>([]);
@@ -63,8 +64,9 @@ export function useGame<View>(
   const restart = useCallback((options?: PracticeOptions) => {
     setError(null);
     const id = crypto.randomUUID();
-    const anyLength = options?.anyLength === true;
-    const dealt = anyLength ? { id, moves: [], anyLength } : { id, moves: [] };
+    const dealt: { id: string; moves: unknown[] } & PracticeOptions = { id, moves: [] };
+    if (options?.anyLength) dealt.anyLength = true;
+    if (options?.extraOps) dealt.extraOps = true;
     startTransition(async () => {
       const { ok, data } = await post({ practice: dealt });
       if (!ok) {

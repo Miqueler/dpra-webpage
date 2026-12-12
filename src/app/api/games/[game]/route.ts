@@ -14,7 +14,7 @@ type Body = {
   locale?: unknown;
   move?: unknown;
   /** Practice games are not stored: the browser sends its id and the moves so far. */
-  practice?: { id?: unknown; moves?: unknown; anyLength?: unknown };
+  practice?: { id?: unknown; moves?: unknown; anyLength?: unknown; extraOps?: unknown };
 };
 
 const PRACTICE_ID = /^[A-Za-z0-9-]{8,64}$/;
@@ -25,7 +25,7 @@ function fail(error: string, status: number, state?: GameState) {
 
 /**
  * POST /api/games/<game>
- * Body: { mode: "daily" | "practice", locale, move?, practice?: { id, moves, anyLength? } }
+ * Body: { mode: "daily" | "practice", locale, move?, practice?: { id, moves, anyLength?, extraOps? } }
  *
  * Plays a move (or, without one, just returns the game as it stands) and
  * answers with { status, score, view }. The answer is worked out here from
@@ -89,8 +89,9 @@ async function practice(slug: GameSlug, locale: Locale, body: Body) {
   }
   if (sent.length > GAMES[slug].maxMoves) return fail("invalid", 400);
 
-  const source: PuzzleSource =
-    body.practice?.anyLength === true ? { kind: "practice", id, anyLength: true } : { kind: "practice", id };
+  const source: PuzzleSource = { kind: "practice", id };
+  if (body.practice?.anyLength === true) source.anyLength = true;
+  if (body.practice?.extraOps === true) source.extraOps = true;
   let moves: unknown[];
   try {
     moves = sent.map((move) => GAMES[slug].parseMove(move));

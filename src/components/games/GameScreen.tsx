@@ -13,7 +13,7 @@ import { NewAchievements } from "@/components/cosmetics/NewAchievements";
 import { InterrogationBoard, interrogationShare } from "./InterrogationBoard";
 import { NewspeakBoard, newspeakShare } from "./NewspeakBoard";
 import { QuotaBoard, quotaShare } from "./QuotaBoard";
-import { useGame, type GameHandle, type GameState, type Mode } from "./useGame";
+import { useGame, type GameHandle, type GameState, type Mode, type PracticeOptions } from "./useGame";
 
  
 const BOARDS: Record<
@@ -31,17 +31,20 @@ const SHARE: Record<GameSlug, (view: any, won: boolean) => { score: string; rows
 };
  
 
-/** Newspeak practice: words of 4 to 8 letters, or of any length. */
-function AnyLengthSwitch({
+/** A practice option: Newspeak's words of any length, the Plan's extra operators. */
+function PracticeSwitch({
   on,
   onToggle,
   disabled,
+  label,
+  body,
 }: {
   on: boolean;
   onToggle: () => void;
   disabled: boolean;
+  label: string;
+  body: string;
 }) {
-  const t = useTranslations("games.newspeak");
   return (
     <button
       type="button"
@@ -66,14 +69,18 @@ function AnyLengthSwitch({
         />
       </span>
       <span className="flex flex-col">
-        <span className="font-display text-xs uppercase tracking-widest text-party-cream">
-          {t("anyLength")}
-        </span>
-        <span className="text-xs text-party-cream/50">{t("anyLengthBody")}</span>
+        <span className="font-display text-xs uppercase tracking-widest text-party-cream">{label}</span>
+        <span className="text-xs text-party-cream/50">{body}</span>
       </span>
     </button>
   );
 }
+
+/** Which games have a practice option, and its words. */
+const PRACTICE_OPTION: Partial<Record<GameSlug, { key: keyof PracticeOptions; label: string; body: string }>> = {
+  newspeak: { key: "anyLength", label: "newspeak.anyLength", body: "newspeak.anyLengthBody" },
+  quota: { key: "extraOps", label: "quota.extraOps", body: "quota.extraOpsBody" },
+};
 
 function ShareButton({ text }: { text: string }) {
   const t = useTranslations("games.screen");
@@ -157,8 +164,10 @@ export function GameScreen({
   const practiceGame = useGame(slug, "practice", null, language);
   const game = mode === "daily" ? dailyGame : practiceGame;
   const Board = BOARDS[slug];
-  // Newspeak's practice can ask for a word of any length.
-  const [anyLength, setAnyLength] = useState(false);
+  // Newspeak's practice can ask for a word of any length, the Plan's for extra operators.
+  const option = PRACTICE_OPTION[slug];
+  const [optionOn, setOptionOn] = useState(false);
+  const tGames = useTranslations("games");
 
   // Deal the first practice puzzle when practice is first opened, once.
   const dealt = useRef(false);
@@ -170,12 +179,13 @@ export function GameScreen({
     }
   }, [mode, restart]);
 
-  const deal = () => restart({ anyLength });
+  const optionsFor = (on: boolean): PracticeOptions => (option && on ? { [option.key]: true } : {});
+  const deal = () => restart(optionsFor(optionOn));
 
-  function toggleAnyLength() {
-    const next = !anyLength;
-    setAnyLength(next);
-    restart({ anyLength: next });
+  function toggleOption() {
+    const next = !optionOn;
+    setOptionOn(next);
+    restart(optionsFor(next));
   }
 
   const over = game.state && game.state.status !== "playing";
@@ -233,8 +243,14 @@ export function GameScreen({
           {mode === "practice" && (
             <p className="text-xs text-party-cream/50">{t("practiceHint")}</p>
           )}
-          {mode === "practice" && slug === "newspeak" && (
-            <AnyLengthSwitch on={anyLength} onToggle={toggleAnyLength} disabled={practiceGame.pending} />
+          {mode === "practice" && option && (
+            <PracticeSwitch
+              on={optionOn}
+              onToggle={toggleOption}
+              disabled={practiceGame.pending}
+              label={tGames(option.label)}
+              body={tGames(option.body)}
+            />
           )}
           {game.state ? (
             // A new puzzle or the other tab is a new board, with nothing left to reveal.

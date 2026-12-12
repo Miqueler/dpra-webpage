@@ -129,6 +129,18 @@ describe("practice", () => {
     expect((await refused.json()).error).toBe("length");
   });
 
+    it("deals the Plan's extra operators only when asked", async () => {
+    const plain = await (await call("quota", { mode: "practice", practice: { id, moves: [] } })).json();
+    expect(plain.view.extra).toBe(false);
+    const extra = await (
+      await call("quota", { mode: "practice", practice: { id, moves: [], extraOps: true }, move: { kind: "apply", a: 0, fn: "square" } })
+    ).json();
+    expect(extra.view.extra).toBe(true);
+    expect(extra.moves).toEqual([{ kind: "apply", a: 0, fn: "square" }]);
+    const refused = await call("quota", { mode: "practice", practice: { id, moves: [] }, move: { kind: "apply", a: 0, fn: "square" } });
+    expect(refused.status).toBe(400);
+  });
+
     it("refuses a made-up id or too many moves", async () => {
     expect((await call("quota", { mode: "practice", practice: { id: "x", moves: [] } })).status).toBe(400);
     const moves = new Array(30).fill({ kind: "accuse", n: 1 });

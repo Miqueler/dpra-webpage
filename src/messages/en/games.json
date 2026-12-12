@@ -41,7 +41,10 @@
     "conflict": "This game was played in another window. It has been reloaded.",
     "unauthorized": "Log in to play the daily puzzle.",
     "failed": "Something went wrong. Try again.",
-    "unknown_game": "There is no such game."
+    "unknown_game": "There is no such game.",
+    "not_real": "That has no real result, citizen.",
+    "too_large": "Too large a figure even for the Plan.",
+    "factorial": "Factorials only of whole numbers from 0 to 20."
   },
   "atzar": {
     "name": "ATZAR",
@@ -109,7 +112,8 @@
       "Combine the numbers to reach the quota. Tap a number, an operation, then another number: the two are replaced by the result.",
       "Only whole, positive results are allowed. You do not have to use every number.",
       "Undo as often as you like. Reaching the quota exactly ends the game in triumph.",
-      "If the quota is beyond you, report your closest figure. Your score is how far off it was."
+      "If the quota is beyond you, report your closest figure. Your score is how far off it was.",
+      "In practice you can switch on extra operators: powers, roots, logarithms and factorials. Results may then have decimals or be negative."
     ],
     "quota": "Quota",
     "numbers": "Your numbers",
@@ -118,7 +122,10 @@
       "add": "Add",
       "subtract": "Subtract",
       "multiply": "Multiply",
-      "divide": "Divide"
+      "divide": "Divide",
+      "power": "Power: the first to the second",
+      "root": "Root: of the first, of the second's degree",
+      "log": "Logarithm: of the first, in base the second"
     },
     "pickNumber": "Tap a number.",
     "pickOperation": "{n} … choose an operation.",
@@ -127,7 +134,22 @@
     "reset": "Start over",
     "submit": "Report closest figure",
     "won": "Quota met in {count, plural, one {# step} other {# steps}}. The Plan is fulfilled.",
-    "lost": "Reported figure: {best}, {off} off the quota. The Plan was fulfilled anyway."
+    "lost": "Reported figure: {best}, {off} off the quota. The Plan was fulfilled anyway.",
+    "extraOps": "Extra operators",
+    "extraOpsBody": "Practice only. Powers, roots, logarithms and factorials, with decimals and negative numbers.",
+    "functions": "Operations on one number",
+    "pickOperationExtra": "{n} … choose an operation, or one that works on this number alone.",
+    "fns": {
+      "sqrt": "Square root",
+      "cbrt": "Cube root",
+      "square": "Square",
+      "ln": "Natural logarithm",
+      "log10": "Logarithm in base 10",
+      "factorial": "Factorial"
+    },
+    "pickPower": "{n} to the power of … tap another number.",
+    "pickRoot": "The root of {n} of degree … tap another number.",
+    "pickLog": "The logarithm of {n} in base … tap another number."
   },
   "stickers": {
     "groups": {

@@ -41,7 +41,10 @@
     "conflict": "Aquesta partida s'ha jugat en una altra finestra. S'ha tornat a carregar.",
     "unauthorized": "Inicia sessió per jugar l'enigma diari.",
     "failed": "Alguna cosa ha fallat. Torna-ho a provar.",
-    "unknown_game": "Aquest joc no existeix."
+    "unknown_game": "Aquest joc no existeix.",
+    "not_real": "Això no té cap resultat real, ciutadà.",
+    "too_large": "Una xifra massa gran fins i tot per al Pla.",
+    "factorial": "Només factorials de nombres enters de 0 a 20."
   },
   "atzar": {
     "name": "ATZAR",
@@ -109,7 +112,8 @@
       "Combina els nombres fins a arribar a la quota. Toca un nombre, una operació i un altre nombre: tots dos se substitueixen pel resultat.",
       "Només s'admeten resultats enters i positius. No cal fer servir tots els nombres.",
       "Desfés tantes vegades com vulguis. Arribar a la quota exacta acaba la partida amb èxit.",
-      "Si la quota se't resisteix, informa de la teva xifra més propera. La puntuació és quant t'has desviat."
+      "Si la quota se't resisteix, informa de la teva xifra més propera. La puntuació és quant t'has desviat.",
+      "A la pràctica pots activar operadors extra: potències, arrels, logaritmes i factorials. Llavors els resultats poden tenir decimals o ser negatius."
     ],
     "quota": "Quota",
     "numbers": "Els teus nombres",
@@ -118,7 +122,10 @@
       "add": "Suma",
       "subtract": "Resta",
       "multiply": "Multiplica",
-      "divide": "Divideix"
+      "divide": "Divideix",
+      "power": "Potència: el primer elevat al segon",
+      "root": "Arrel: del primer, d'índex el segon",
+      "log": "Logaritme: del primer, en base el segon"
     },
     "pickNumber": "Toca un nombre.",
     "pickOperation": "{n} … tria una operació.",
@@ -127,7 +134,22 @@
     "reset": "Torna a començar",
     "submit": "Informa de la xifra més propera",
     "won": "Quota complerta en {count, plural, one {# pas} other {# passos}}. El Pla s'ha complert.",
-    "lost": "Xifra informada: {best}, a {off} de la quota. El Pla s'ha complert igualment."
+    "lost": "Xifra informada: {best}, a {off} de la quota. El Pla s'ha complert igualment.",
+    "extraOps": "Operadors extra",
+    "extraOpsBody": "Només a la pràctica. Potències, arrels, logaritmes i factorials, amb decimals i nombres negatius.",
+    "functions": "Operacions sobre un nombre",
+    "pickOperationExtra": "{n} … tria una operació, o una que actuï només sobre aquest nombre.",
+    "fns": {
+      "sqrt": "Arrel quadrada",
+      "cbrt": "Arrel cúbica",
+      "square": "Quadrat",
+      "ln": "Logaritme natural",
+      "log10": "Logaritme en base 10",
+      "factorial": "Factorial"
+    },
+    "pickPower": "{n} elevat a … toca un altre nombre.",
+    "pickRoot": "L'arrel de {n} d'índex … toca un altre nombre.",
+    "pickLog": "El logaritme de {n} en base … toca un altre nombre."
   },
   "stickers": {
     "groups": {
