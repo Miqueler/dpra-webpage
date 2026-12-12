@@ -31,7 +31,13 @@ export const RARITIES: Record<Rarity, RarityInfo> = {
 
 export const RARITY_ORDER: Rarity[] = ["common", "rare", "epic", "legendary"];
 
-export type Hat = { id: string; rarity: Rarity; author: "Delapouite" | "Lorc" };
+export type Hat = {
+  id: string;
+  rarity: Rarity;
+  author: "Delapouite" | "Lorc";
+  /** Worn around the head, the face showing through its visor, not on top. */
+  helmet?: true;
+};
 
 export const HATS: Hat[] = [
   { id: "billed-cap", rarity: "common", author: "Delapouite" },
@@ -59,7 +65,7 @@ export const HATS: Hat[] = [
 
   { id: "imperial-crown", rarity: "legendary", author: "Delapouite" },
   { id: "laurel-crown", rarity: "legendary", author: "Lorc" },
-  { id: "astronaut-helmet", rarity: "legendary", author: "Delapouite" },
+  { id: "astronaut-helmet", rarity: "legendary", author: "Delapouite", helmet: true },
 ];
 
 const BY_ID = new Map(HATS.map((hat) => [hat.id, hat]));

@@ -45,6 +45,18 @@ describe("Avatar", () => {
     expect(container.querySelector('img[src*="/hats/"]')).toBeNull();
   });
 
+  it("draws a helmet over the picture, which shows through its visor", () => {
+    const { container } = renderWithIntl(
+      <Avatar src="https://lh3.googleusercontent.com/me.png" username="ana" hat="astronaut-helmet" size={64} />,
+    );
+    const picture = screen.getByAltText("ana");
+    const helmet = container.querySelector('img[src*="/hats/astronaut-helmet.svg"]')!;
+    // Drawn after the picture, so on top of it; and wider than it, around it.
+    expect(picture.compareDocumentPosition(helmet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(parseFloat((helmet as HTMLElement).style.width)).toBeGreaterThan(64);
+    expect(parseFloat((picture.parentElement as HTMLElement).style.width)).toBeLessThan(64);
+  });
+
   it("ignores a hat it does not know", () => {
     const { container } = renderWithIntl(<Avatar src={null} username="c" hat="nonsense" size={32} />);
     expect(container.querySelector('img[src*="/hats/"]')).toBeNull();
