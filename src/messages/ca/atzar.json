@@ -64,6 +64,11 @@
       "score": "Puntuació",
       "you": "tu",
       "full": "Classificació completa"
+    },
+    "proposals": {
+      "title": "Proposa una insígnia",
+      "body": "Se t'acut una propietat que podria tenir un nombre? Proposa-la com a insígnia. Si el Comissariat l'aprova, s'afegirà a la màquina en una propera actualització.",
+      "cta": "Proposa una insígnia"
     }
   },
   "play": {
@@ -154,6 +159,35 @@
       "success": "Sol·licitud enviada.",
       "errorNotFound": "No s'ha trobat cap ciutadà amb aquest nom d'usuari.",
       "errorSelf": "No pots sol·licitar amistat amb tu mateix, ciutadà."
+    }
+  },
+  "proposals": {
+    "eyebrow": "Ministeri de l'Atzar",
+    "title": "Propostes d'insígnies",
+    "intro": "Les insígnies de la màquina són propietats del nombre que surt: primer, capicua, una potència de dos… Proposa'n una de nova. El Comissariat revisa totes les propostes, i les aprovades s'afegeixen a la màquina en una actualització posterior.",
+    "form": {
+      "heading": "Nova proposta",
+      "title": "Títol",
+      "titlePlaceholder": "p. ex. Nombre perfecte",
+      "description": "Descripció",
+      "descriptionPlaceholder": "Quins nombres la guanyen? p. ex. El nombre és igual a la suma dels seus divisors, com 28 = 1 + 2 + 4 + 7 + 14.",
+      "submit": "Envia a revisió",
+      "sent": "Proposta enviada. El Comissariat la revisarà.",
+      "tooMany": "Ja tens 5 propostes pendents de revisió. Espera que se'n revisin algunes.",
+      "failed": "No s'ha pogut enviar la proposta. Torna-ho a provar."
+    },
+    "mine": {
+      "title": "Les teves propostes",
+      "empty": "Encara no has proposat cap insígnia.",
+      "withdraw": "Retira",
+      "confirmWithdraw": "Vols retirar la proposta «{title}»?",
+      "withdrawFailed": "No s'ha pogut retirar.",
+      "acceptedHint": "Aprovada: arribarà a la màquina en una propera actualització."
+    },
+    "status": {
+      "pending": "En revisió",
+      "accepted": "Aprovada",
+      "rejected": "Rebutjada"
     }
   }
 }

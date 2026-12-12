@@ -64,6 +64,11 @@
       "score": "Score",
       "you": "you",
       "full": "Full ranking"
+    },
+    "proposals": {
+      "title": "Propose a badge",
+      "body": "Think of a property a number could have? Propose it as a badge. If the Commissariat approves it, it joins the machine in a coming update.",
+      "cta": "Propose a badge"
     }
   },
   "play": {
@@ -154,6 +159,35 @@
       "success": "Request sent.",
       "errorNotFound": "No citizen was found with that username.",
       "errorSelf": "You cannot request friendship with yourself, citizen."
+    }
+  },
+  "proposals": {
+    "eyebrow": "Ministry of Chance",
+    "title": "Badge proposals",
+    "intro": "The machine's badges are properties of the number rolled: prime, palindrome, a power of two… Propose a new one. The Commissariat reviews every proposal, and an approved one is added to the machine in a later update.",
+    "form": {
+      "heading": "New proposal",
+      "title": "Title",
+      "titlePlaceholder": "e.g. Perfect number",
+      "description": "Description",
+      "descriptionPlaceholder": "Which numbers earn it? e.g. The number equals the sum of its divisors, like 28 = 1 + 2 + 4 + 7 + 14.",
+      "submit": "Submit for review",
+      "sent": "Proposal sent. The Commissariat will review it.",
+      "tooMany": "You already have 5 proposals waiting for review. Wait until some are reviewed.",
+      "failed": "The proposal could not be sent. Try again."
+    },
+    "mine": {
+      "title": "Your proposals",
+      "empty": "You have not proposed any badge yet.",
+      "withdraw": "Withdraw",
+      "confirmWithdraw": "Withdraw the proposal \"{title}\"?",
+      "withdrawFailed": "Could not withdraw it.",
+      "acceptedHint": "Approved: it will reach the machine in a coming update."
+    },
+    "status": {
+      "pending": "Under review",
+      "accepted": "Approved",
+      "rejected": "Rejected"
     }
   }
 }

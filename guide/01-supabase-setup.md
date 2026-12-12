@@ -89,7 +89,11 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0021_sticker_likes.sql` (likes on the sticker
    conquests at `/stickers`, and the feed sorted by them), then
    `supabase/migrations/0022_database_usage.sql` (lets `/admin` show how much
-   of the free plan's 500 MB database is used).
+   of the free plan's 500 MB database is used), then
+   `supabase/migrations/0023_atzar_tier_achievements.sql` (an achievement for
+   each tier an ATZAR roll can land in, given for past rolls too), then
+   `supabase/migrations/0024_badge_proposals.sql` (citizens propose badges at
+   `/atzar/badges`, and admins review them in `/admin`).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

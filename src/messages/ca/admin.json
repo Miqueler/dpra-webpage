@@ -154,5 +154,22 @@
     "database": "Base de dades",
     "databaseQuota": "{percent}% dels {quota} de base de dades del pla gratuït de Supabase.",
     "databaseUnavailable": "No s'ha pogut llegir la mida de la base de dades."
+  },
+  "badgeProposals": {
+    "title": "Propostes d'insígnies",
+    "hint": "Insígnies que els ciutadans proposen per a l'ATZAR. Aprovar-ne una no l'afegeix a la màquina: cal afegir-la a mà a src/lib/atzar/badges.ts en una actualització del codi.",
+    "empty": "Encara no hi ha propostes.",
+    "byline": "De {author}, {date}",
+    "reviewed": "revisada per {by}, {date}",
+    "accept": "Aprova",
+    "reject": "Rebutja",
+    "reopen": "Torna a revisió",
+    "delete": "Elimina",
+    "confirmDelete": "Vols eliminar la proposta «{title}»?",
+    "status": {
+      "pending": "En revisió",
+      "accepted": "Aprovada",
+      "rejected": "Rebutjada"
+    }
   }
 }

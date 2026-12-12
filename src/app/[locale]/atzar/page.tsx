@@ -154,6 +154,22 @@ export default async function AtzarDashboardPage({
         <p className="text-sm text-party-cream/60">{t("lore.body")}</p>
       </PosterCard>
 
+      <PosterCard className="mb-6 flex flex-col gap-4 border-atzar-gold/25 bg-atzar-black/60 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-display mb-1 text-sm uppercase tracking-widest text-atzar-gold">
+            {t("proposals.title")}
+          </p>
+          <p className="max-w-sm text-sm text-party-cream/60">{t("proposals.body")}</p>
+        </div>
+        <LinkButton
+          href="/atzar/badges"
+          variant="secondary"
+          className="border-atzar-gold/60 text-atzar-gold hover:bg-atzar-gold hover:text-atzar-black"
+        >
+          {t("proposals.cta")}
+        </LinkButton>
+      </PosterCard>
+
       <PosterCard className="border-atzar-gold/25 bg-atzar-black/60">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs uppercase tracking-widest text-party-cream/50">

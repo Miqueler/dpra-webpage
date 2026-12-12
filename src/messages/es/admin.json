@@ -154,5 +154,22 @@
     "database": "Base de datos",
     "databaseQuota": "{percent}% de los {quota} de base de datos del plan gratuito de Supabase.",
     "databaseUnavailable": "No se ha podido leer el tamaño de la base de datos."
+  },
+  "badgeProposals": {
+    "title": "Propuestas de insignias",
+    "hint": "Insignias que los ciudadanos proponen para ATZAR. Aprobar una no la añade a la máquina: hay que añadirla a mano en src/lib/atzar/badges.ts en una actualización del código.",
+    "empty": "Aún no hay propuestas.",
+    "byline": "De {author}, {date}",
+    "reviewed": "revisada por {by}, {date}",
+    "accept": "Aprobar",
+    "reject": "Rechazar",
+    "reopen": "Volver a revisión",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar la propuesta «{title}»?",
+    "status": {
+      "pending": "En revisión",
+      "accepted": "Aprobada",
+      "rejected": "Rechazada"
+    }
   }
 }

@@ -64,6 +64,11 @@
       "score": "Puntuación",
       "you": "tú",
       "full": "Clasificación completa"
+    },
+    "proposals": {
+      "title": "Propón una insignia",
+      "body": "¿Se te ocurre una propiedad que podría tener un número? Proponla como insignia. Si el Comisariado la aprueba, se añadirá a la máquina en una próxima actualización.",
+      "cta": "Proponer una insignia"
     }
   },
   "play": {
@@ -154,6 +159,35 @@
       "success": "Solicitud enviada.",
       "errorNotFound": "No se ha encontrado ningún ciudadano con ese nombre de usuario.",
       "errorSelf": "No puedes solicitar amistad contigo mismo, ciudadano."
+    }
+  },
+  "proposals": {
+    "eyebrow": "Ministerio del Azar",
+    "title": "Propuestas de insignias",
+    "intro": "Las insignias de la máquina son propiedades del número que sale: primo, capicúa, una potencia de dos… Propón una nueva. El Comisariado revisa todas las propuestas, y las aprobadas se añaden a la máquina en una actualización posterior.",
+    "form": {
+      "heading": "Nueva propuesta",
+      "title": "Título",
+      "titlePlaceholder": "p. ej. Número perfecto",
+      "description": "Descripción",
+      "descriptionPlaceholder": "¿Qué números la ganan? p. ej. El número es igual a la suma de sus divisores, como 28 = 1 + 2 + 4 + 7 + 14.",
+      "submit": "Enviar a revisión",
+      "sent": "Propuesta enviada. El Comisariado la revisará.",
+      "tooMany": "Ya tienes 5 propuestas pendientes de revisión. Espera a que se revisen algunas.",
+      "failed": "No se ha podido enviar la propuesta. Vuelve a intentarlo."
+    },
+    "mine": {
+      "title": "Tus propuestas",
+      "empty": "Aún no has propuesto ninguna insignia.",
+      "withdraw": "Retirar",
+      "confirmWithdraw": "¿Retirar la propuesta «{title}»?",
+      "withdrawFailed": "No se ha podido retirar.",
+      "acceptedHint": "Aprobada: llegará a la máquina en una próxima actualización."
+    },
+    "status": {
+      "pending": "En revisión",
+      "accepted": "Aprobada",
+      "rejected": "Rechazada"
     }
   }
 }

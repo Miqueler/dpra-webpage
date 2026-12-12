@@ -1998,3 +1998,107 @@ describe("database_usage", () => {
     await expect(db.as(null, "select database_usage()")).rejects.toThrow();
   });
 });
+
+describe("badge proposals", () => {
+  async function propose(userId: string, title = "Perfect number", description = "Equals the sum of its divisors.") {
+    const [row] = await db.as<{ id: string; status: string }>(
+      userId,
+      "insert into badge_proposals (user_id, title, description) values ($1, $2, $3) returning id, status",
+      [userId, title, description],
+    );
+    return row;
+  }
+
+  it("lets a citizen propose a badge, which waits for review", async () => {
+    const me = await citizen();
+    expect((await propose(me.id)).status).toBe("pending");
+    expect(await db.as(me.id, "select title, status, reviewed_by from badge_proposals")).toEqual([
+      { title: "Perfect number", status: "pending", reviewed_by: null },
+    ]);
+  });
+
+  it("refuses proposals in someone else's name, already reviewed, empty or too long", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    await expect(
+      db.as(me.id, "insert into badge_proposals (user_id, title, description) values ($1, 'x', 'y')", [other.id]),
+    ).rejects.toThrow();
+    await expect(
+      db.as(me.id, "insert into badge_proposals (user_id, title, description, status) values ($1, 'x', 'y', 'accepted')", [
+        me.id,
+      ]),
+    ).rejects.toThrow();
+    await expect(propose(me.id, "   ")).rejects.toThrow();
+    await expect(propose(me.id, "x".repeat(61))).rejects.toThrow();
+    await expect(propose(me.id, "Fine", "x".repeat(501))).rejects.toThrow();
+    await expect(db.as(null, "insert into badge_proposals (user_id, title, description) values ($1, 'x', 'y')", [me.id])).rejects.toThrow();
+  });
+
+  it("keeps no more than five proposals waiting per citizen", async () => {
+    const me = await citizen();
+    for (let i = 0; i < 5; i += 1) await propose(me.id, `Badge ${i}`);
+    await expect(propose(me.id, "One too many")).rejects.toThrow(/too_many_pending/);
+    const admin = await commissar();
+    const [{ id }] = await db.as<{ id: string }>(me.id, "select id from badge_proposals limit 1");
+    await db.as(admin.id, "select review_badge_proposal($1, 'rejected')", [id]);
+    expect((await propose(me.id, "Room again")).status).toBe("pending");
+  });
+
+  it("shows citizens only their own proposals, and admins every one", async () => {
+    const a = await citizen();
+    const b = await citizen();
+    const { id } = await propose(a.id);
+    expect(await db.as(b.id, "select * from badge_proposals where id = $1", [id])).toEqual([]);
+    const admin = await commissar();
+    expect(await db.as(admin.id, "select id from badge_proposals where id = $1", [id])).toEqual([{ id }]);
+  });
+
+  it("lets only admins review, and nobody edit a proposal directly", async () => {
+    const me = await citizen();
+    const { id } = await propose(me.id);
+    await expect(db.as(me.id, "select review_badge_proposal($1, 'accepted')", [id])).rejects.toThrow(/Commissariat/);
+    await expect(
+      db.as(me.id, "update badge_proposals set status = 'accepted' where id = $1 returning id", [id]),
+    ).resolves.toEqual([]);
+
+    const admin = await commissar();
+    await db.as(admin.id, "select review_badge_proposal($1, 'accepted')", [id]);
+    const [row] = await db.as<{ status: string; reviewed_by: string; reviewed_at: string | null }>(
+      me.id,
+      "select status, reviewed_by, reviewed_at from badge_proposals where id = $1",
+      [id],
+    );
+    expect(row.status).toBe("accepted");
+    expect(row.reviewed_by).toBe(admin.id);
+    expect(row.reviewed_at).not.toBeNull();
+
+    await db.as(admin.id, "select review_badge_proposal($1, 'pending')", [id]);
+    expect(await db.as(me.id, "select status, reviewed_by from badge_proposals where id = $1", [id])).toEqual([
+      { status: "pending", reviewed_by: null },
+    ]);
+    await expect(db.as(admin.id, "select review_badge_proposal($1, 'maybe')", [id])).rejects.toThrow();
+    await expect(db.as(admin.id, "select review_badge_proposal($1, 'accepted')", [crypto.randomUUID()])).rejects.toThrow(
+      /Unknown proposal/,
+    );
+  });
+
+  it("lets a citizen withdraw a pending proposal but not a reviewed one, and admins delete any", async () => {
+    const me = await citizen();
+    const admin = await commissar();
+    const first = await propose(me.id, "First");
+    const second = await propose(me.id, "Second");
+    await db.as(admin.id, "select review_badge_proposal($1, 'rejected')", [second.id]);
+
+    await db.as(me.id, "delete from badge_proposals where id = $1", [first.id]);
+    await db.as(me.id, "delete from badge_proposals where id = $1", [second.id]);
+    expect(await db.as(me.id, "select title from badge_proposals")).toEqual([{ title: "Second" }]);
+
+    const other = await citizen();
+    const theirs = await propose(other.id);
+    await db.as(me.id, "delete from badge_proposals where id = $1", [theirs.id]);
+    expect(await db.admin("select id from badge_proposals where id = $1", [theirs.id])).toEqual([{ id: theirs.id }]);
+
+    await db.as(admin.id, "delete from badge_proposals where id = $1", [second.id]);
+    expect(await db.as(me.id, "select * from badge_proposals")).toEqual([]);
+  });
+});

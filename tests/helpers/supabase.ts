@@ -10,6 +10,7 @@ const CHAIN_METHODS = [
   "insert",
   "update",
   "upsert",
+  "delete",
   "eq",
   "order",
   "limit",

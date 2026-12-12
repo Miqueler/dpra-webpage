@@ -91,6 +91,20 @@ export type Bulletin = {
   updated_at: string;
 };
 
+export type BadgeProposalStatus = "pending" | "accepted" | "rejected";
+
+/** A badge a citizen proposed for ATZAR, waiting for or after review. */
+export type BadgeProposal = {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string;
+  status: BadgeProposalStatus;
+  created_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+};
+
 export type BulletinEditor = {
   user_id: string;
   granted_by: string | null;
@@ -273,6 +287,12 @@ export type Database = {
         Update: Partial<Bulletin>;
         Relationships: [];
       };
+      badge_proposals: {
+        Row: BadgeProposal;
+        Insert: Partial<BadgeProposal> & Pick<BadgeProposal, "user_id" | "title" | "description">;
+        Update: Partial<BadgeProposal>;
+        Relationships: [];
+      };
       bulletin_editors: {
         Row: BulletinEditor;
         Insert: Partial<BulletinEditor> & { user_id: string };
@@ -388,6 +408,10 @@ export type Database = {
       can_post_bulletin: {
         Args: { target_user: string };
         Returns: boolean;
+      };
+      review_badge_proposal: {
+        Args: { proposal_id: string; verdict: BadgeProposalStatus };
+        Returns: undefined;
       };
       set_bulletin_editor: {
         Args: { target_user: string; allowed: boolean };

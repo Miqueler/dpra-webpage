@@ -154,5 +154,22 @@
     "database": "Database",
     "databaseQuota": "{percent}% of the {quota} database in Supabase's free plan.",
     "databaseUnavailable": "The database size could not be read."
+  },
+  "badgeProposals": {
+    "title": "Badge proposals",
+    "hint": "Badges citizens propose for ATZAR. Approving one does not add it to the machine: add it by hand to src/lib/atzar/badges.ts in an update of the code.",
+    "empty": "No proposals yet.",
+    "byline": "By {author}, {date}",
+    "reviewed": "reviewed by {by}, {date}",
+    "accept": "Approve",
+    "reject": "Reject",
+    "reopen": "Back to review",
+    "delete": "Delete",
+    "confirmDelete": "Delete the proposal \"{title}\"?",
+    "status": {
+      "pending": "Under review",
+      "accepted": "Approved",
+      "rejected": "Rejected"
+    }
   }
 }
