@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import type { RollResult } from "@/lib/atzar/machine";
 import { noStateRestore } from "@/components/ui/noStateRestore";
+import { NewAchievements } from "@/components/cosmetics/NewAchievements";
 
 const CELEBRATORY_TIERS: RollResult["tier"][] = ["epic", "anomaly", "mythic"];
 
@@ -54,7 +55,7 @@ export function OnlineMachine({
   const locale = useLocale();
   const router = useRouter();
   // `from` is the tick the reveal starts at: 0 for the full show.
-  const [run, setRun] = useState<{ result: RollResult; from: number } | null>(null);
+  const [run, setRun] = useState<{ result: RollResult; from: number; achievements: string[] } | null>(null);
   const [frame, setFrame] = useState({ tick: 0, spin: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<RollError | null>(null);
@@ -134,7 +135,8 @@ export function OnlineMachine({
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const from = still ? lastTick(rolled) - 1 : 0;
       setFrame({ tick: from, spin: randomDigits(String(rolled.number).length) });
-      setRun({ result: rolled, from });
+      const achievements = Array.isArray(body.achievements) ? (body.achievements as string[]) : [];
+      setRun({ result: rolled, from, achievements });
     } catch {
       setError("failed");
     } finally {
@@ -308,6 +310,7 @@ export function OnlineMachine({
           )}
         </div>
       )}
+      {done && run && <NewAchievements ids={run.achievements} />}
     </div>
   );
 }

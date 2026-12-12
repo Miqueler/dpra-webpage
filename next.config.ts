@@ -11,6 +11,17 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.co" },
     ],
   },
+  async redirects() {
+    return [
+      // The achievements were called stickers, and lived here.
+      {
+        source: "/:locale(ca|es|en)/games/stickers",
+        destination: "/:locale/games/achievements",
+        permanent: true,
+      },
+      { source: "/games/stickers", destination: "/games/achievements", permanent: true },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

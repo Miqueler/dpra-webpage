@@ -131,7 +131,7 @@ describe("Newspeak board", () => {
     expect(notice).toHaveTextContent(g("stickers.items.newspeak-won.name"));
     expect(within(notice).getByRole("link", { name: g("stickers.album.toAlbum") })).toHaveAttribute(
       "href",
-      "/games/stickers",
+      "/games/achievements",
     );
   });
 

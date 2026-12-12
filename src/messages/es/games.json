@@ -245,6 +245,34 @@
         "name": "Probabilidad",
         "hint": "Tira en ATZAR por primera vez."
       },
+      "atzar-trash": {
+        "name": "Tirada basura",
+        "hint": "Saca una tirada basura en ATZAR."
+      },
+      "atzar-common": {
+        "name": "Tirada común",
+        "hint": "Saca una tirada común en ATZAR."
+      },
+      "atzar-uncommon": {
+        "name": "Tirada poco común",
+        "hint": "Saca una tirada poco común en ATZAR."
+      },
+      "atzar-rare": {
+        "name": "Tirada rara",
+        "hint": "Saca una tirada rara en ATZAR."
+      },
+      "atzar-epic": {
+        "name": "Tirada épica",
+        "hint": "Saca una tirada épica en ATZAR."
+      },
+      "atzar-anomaly": {
+        "name": "Tirada anómala",
+        "hint": "Saca una tirada anómala en ATZAR."
+      },
+      "atzar-mythic": {
+        "name": "Tirada mítica",
+        "hint": "Saca una tirada mítica en ATZAR."
+      },
       "pi": {
         "name": "Pi"
       },

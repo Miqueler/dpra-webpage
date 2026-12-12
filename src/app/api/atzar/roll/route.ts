@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
 import { MAX_ROLL } from "@/lib/atzar/badges";
-import { evaluateRoll } from "@/lib/atzar/machine";
+import { evaluateRoll, tierAchievement } from "@/lib/atzar/machine";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -46,5 +46,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "no_rolls" }, { status: 409 });
   }
 
-  return NextResponse.json({ ...result, roll_type: outcome });
+  // An achievement that cannot be stored is not worth failing the roll over.
+  const { data: achievements } = await createAdminClient().rpc("award_stickers", {
+    target_user: auth.user.id,
+    sticker_ids: [tierAchievement(result.tier)],
+  });
+
+  return NextResponse.json({ ...result, roll_type: outcome, achievements: achievements ?? [] });
 }

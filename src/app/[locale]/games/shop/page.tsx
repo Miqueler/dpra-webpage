@@ -49,7 +49,7 @@ export default async function StickerShopPage({ params }: { params: Promise<{ lo
           </p>
         )}
         <Link
-          href="/games/stickers"
+          href="/games/achievements"
           className="text-xs uppercase tracking-widest text-party-cream/60 underline underline-offset-4 hover:text-party-cream"
         >
           {t("album.toAlbum")}

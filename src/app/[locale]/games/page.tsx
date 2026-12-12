@@ -13,7 +13,7 @@ import { hatImage } from "@/lib/cosmetics/hats";
 
 /** The cards for the cosmetics pages, after the games. */
 const HUB = {
-  stickers: { title: "stickers.hub.album", body: "stickers.hub.albumBody" },
+  achievements: { title: "stickers.hub.album", body: "stickers.hub.albumBody" },
   shop: { title: "stickers.hub.shop", body: "stickers.hub.shopBody" },
   lootbox: { title: "stickers.hub.crates", body: "stickers.hub.cratesBody" },
 } as const;
@@ -104,7 +104,7 @@ export default async function GamesPage({
             </li>
           );
         })}
-        {(["stickers", "shop", "lootbox"] as const).map((page) => (
+        {(["achievements", "shop", "lootbox"] as const).map((page) => (
           <li key={page}>
             <Link
               href={`/games/${page}`}

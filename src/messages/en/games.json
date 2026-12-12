@@ -245,6 +245,34 @@
         "name": "Probability",
         "hint": "Roll on ATZAR for the first time."
       },
+      "atzar-trash": {
+        "name": "Trash roll",
+        "hint": "Land a trash roll on ATZAR."
+      },
+      "atzar-common": {
+        "name": "Common roll",
+        "hint": "Land a common roll on ATZAR."
+      },
+      "atzar-uncommon": {
+        "name": "Uncommon roll",
+        "hint": "Land an uncommon roll on ATZAR."
+      },
+      "atzar-rare": {
+        "name": "Rare roll",
+        "hint": "Land a rare roll on ATZAR."
+      },
+      "atzar-epic": {
+        "name": "Epic roll",
+        "hint": "Land an epic roll on ATZAR."
+      },
+      "atzar-anomaly": {
+        "name": "Anomalous roll",
+        "hint": "Land an anomalous roll on ATZAR."
+      },
+      "atzar-mythic": {
+        "name": "Mythic roll",
+        "hint": "Land a mythic roll on ATZAR."
+      },
       "pi": {
         "name": "Pi"
       },

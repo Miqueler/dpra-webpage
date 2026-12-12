@@ -1,6 +1,8 @@
 import {
   localize,
+  rollTier,
   scoreRoll,
+  scorePercentile,
   type BadgeRarity,
   type BadgeStats,
   type RollTier,
@@ -47,4 +49,14 @@ export function evaluateRoll(number: number, locale: string): RollResult {
     percentile: roll.percentile,
     tier: roll.tier,
   };
+}
+
+/** The tier a score lands in, by where it stands among all possible rolls. */
+export function tierOfScore(score: number): RollTier {
+  return rollTier(scorePercentile(score, badgeStats));
+}
+
+/** The achievement for rolling a tier. */
+export function tierAchievement(tier: RollTier) {
+  return `atzar-${tier}`;
 }

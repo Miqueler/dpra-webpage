@@ -245,6 +245,34 @@
         "name": "Probabilitat",
         "hint": "Tira a l'ATZAR per primer cop."
       },
+      "atzar-trash": {
+        "name": "Tirada escombraria",
+        "hint": "Treu una tirada escombraria a l'ATZAR."
+      },
+      "atzar-common": {
+        "name": "Tirada comuna",
+        "hint": "Treu una tirada comuna a l'ATZAR."
+      },
+      "atzar-uncommon": {
+        "name": "Tirada poc comuna",
+        "hint": "Treu una tirada poc comuna a l'ATZAR."
+      },
+      "atzar-rare": {
+        "name": "Tirada rara",
+        "hint": "Treu una tirada rara a l'ATZAR."
+      },
+      "atzar-epic": {
+        "name": "Tirada èpica",
+        "hint": "Treu una tirada èpica a l'ATZAR."
+      },
+      "atzar-anomaly": {
+        "name": "Tirada anòmala",
+        "hint": "Treu una tirada anòmala a l'ATZAR."
+      },
+      "atzar-mythic": {
+        "name": "Tirada mítica",
+        "hint": "Treu una tirada mítica a l'ATZAR."
+      },
       "pi": {
         "name": "Pi"
       },

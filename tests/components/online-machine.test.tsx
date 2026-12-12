@@ -11,7 +11,10 @@ import { text } from "../helpers/messages";
 import { fakeRouter, renderWithIntl, type FakeRouter } from "../helpers/render";
 import { fakeSupabase, type FakeSupabase } from "../helpers/supabase";
 
-vi.mock("@/i18n/navigation", () => ({ useRouter: vi.fn() }));
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: vi.fn(),
+  Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+}));
 vi.mock("@/lib/supabase/client", () => ({ createClient: vi.fn() }));
 
 let supabase: FakeSupabase;
@@ -99,6 +102,19 @@ describe("OnlineMachine", () => {
     // The roll counts are rendered on the server.
     await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button", { name: play("rollAgain") })).toBeEnabled();
+  });
+
+  it("shows the achievement a roll's tier has just earned", async () => {
+    server(200, { ...ROLL, achievements: ["atzar-epic"] });
+    renderWithIntl(<OnlineMachine freeRollAvailable extraRolls={0} personalBest={null} />);
+    await userEvent.click(rollButton());
+
+    const notice = await screen.findByText("1 new achievement:");
+    expect(notice.parentElement).toHaveTextContent(text("en", "games.stickers.items.atzar-epic.name"));
+    expect(screen.getByRole("link", { name: text("en", "games.stickers.album.toAlbum") })).toHaveAttribute(
+      "href",
+      "/games/achievements",
+    );
   });
 
   it("says so when a roll earns no badges", async () => {
