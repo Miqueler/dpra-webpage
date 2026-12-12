@@ -104,12 +104,12 @@ describe("stickers earned by playing", () => {
 
   it("gives Newspeak's stickers for solving it, and solving it quickly", () => {
     const quick = ["power", "party"];
-    expect(stickersEarned("newspeak", newspeak.play({ answer: "party" }, quick), quick).sort()).toEqual([
+    expect(stickersEarned("newspeak", newspeak.play({ answer: "party", maxLetters: 8 }, quick), quick).sort()).toEqual([
       "newspeak-quick",
       "newspeak-won",
     ]);
     const slow = ["power", "pacts", "party"];
-    expect(stickersEarned("newspeak", newspeak.play({ answer: "party" }, slow), slow)).toEqual([
+    expect(stickersEarned("newspeak", newspeak.play({ answer: "party", maxLetters: 8 }, slow), slow)).toEqual([
       "newspeak-won",
     ]);
   });

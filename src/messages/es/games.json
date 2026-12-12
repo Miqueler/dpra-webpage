@@ -56,7 +56,8 @@
       "Adivina la palabra en 8 intentos. Tiene entre 4 y 8 letras, pero nadie te dirá cuántas.",
       "Cada intento debe ser una palabra real de 4 a 8 letras. Los acentos no cuentan.",
       "Rojo: la letra está en la palabra, en ese lugar. Dorado: está en la palabra, en otro lugar. Oscuro: no está en la palabra.",
-      "Una letra más allá del final de la palabra nunca puede ser roja. Así es como la longitud se delata."
+      "Una letra más allá del final de la palabra nunca puede ser roja. Así es como la longitud se delata.",
+      "En la práctica puedes activar palabras de cualquier longitud: entonces la palabra puede tener mucho más de 8 letras."
     ],
     "board": "Tus intentos",
     "current": "La palabra que escribes",
@@ -66,7 +67,11 @@
     "won": "Resuelto en {count, plural, one {# intento} other {# intentos}}. La palabra era",
     "lost": "Sin intentos. La palabra era",
     "language": "Palabra en",
-    "results": "Resultados del n.º {number} en {language}"
+    "results": "Resultados del n.º {number} en {language}",
+    "lengthHint": "La palabra tiene de 4 a {max} letras: su longitud es secreta. Escribe tantas como creas que tiene.",
+    "anyLengthHint": "Cualquier longitud: la palabra puede tener 4 letras o muchas más. Escribe tantas como creas que tiene.",
+    "anyLength": "Palabras de cualquier longitud",
+    "anyLengthBody": "Solo en la práctica. La palabra puede tener más de 8 letras, y tus intentos también."
   },
   "interrogation": {
     "name": "El Interrogatorio",

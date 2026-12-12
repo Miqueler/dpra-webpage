@@ -56,7 +56,8 @@
       "Guess the word in 8 tries. It has between 4 and 8 letters, but nobody will tell you how many.",
       "Each guess must be a real word of 4 to 8 letters. Accents do not matter.",
       "Red: the letter is in the word, in that place. Gold: it is in the word, somewhere else. Dark: it is not in the word.",
-      "A letter past the end of the word can never be red. That is how the word's length gives itself away."
+      "A letter past the end of the word can never be red. That is how the word's length gives itself away.",
+      "In practice you can switch on words of any length: the word may then be much longer than 8 letters."
     ],
     "board": "Your guesses",
     "current": "The word you are typing",
@@ -66,7 +67,11 @@
     "won": "Solved in {count, plural, one {# guess} other {# guesses}}. The word was",
     "lost": "Out of guesses. The word was",
     "language": "Word in",
-    "results": "Results for #{number} in {language}"
+    "results": "Results for #{number} in {language}",
+    "lengthHint": "The word has 4 to {max} letters: its length is secret. Type as many as you think it has.",
+    "anyLengthHint": "Any length: the word may have 4 letters or many more. Type as many as you think it has.",
+    "anyLength": "Words of any length",
+    "anyLengthBody": "Practice only. The word may be longer than 8 letters, and so may your guesses."
   },
   "interrogation": {
     "name": "The Interrogation",

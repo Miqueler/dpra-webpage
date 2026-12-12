@@ -537,3 +537,76 @@ body {
     display: inline-block;
   }
 }
+
+/*
+ * Newspeak. A guessed tile turns over on its horizontal axis, as in Wordle,
+ * and shows its colour from the moment it is edge-on: until then
+ * newspeak-unrevealed keeps it looking like a typed tile, including while it
+ * waits for its turn.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .newspeak-flip {
+    animation:
+      newspeak-flip 0.5s ease-in-out both,
+      newspeak-unrevealed 0.25s steps(1, end) backwards;
+  }
+  .newspeak-pop {
+    animation: newspeak-pop 0.12s ease-out;
+  }
+  .newspeak-bounce {
+    animation: newspeak-bounce 0.5s ease-out both;
+  }
+  .newspeak-answer {
+    animation: atzar-badge-in 0.35s ease-out both;
+  }
+}
+
+@keyframes newspeak-flip {
+  0% {
+    transform: rotateX(0);
+  }
+  50% {
+    transform: rotateX(-90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+@keyframes newspeak-unrevealed {
+  from,
+  to {
+    background-color: transparent;
+    border-color: color-mix(in srgb, var(--color-party-cream) 60%, transparent);
+    color: var(--color-party-cream);
+  }
+}
+
+@keyframes newspeak-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes newspeak-bounce {
+  0%,
+  20%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-30%);
+  }
+  60% {
+    transform: translateY(5%);
+  }
+  80% {
+    transform: translateY(-10%);
+  }
+}

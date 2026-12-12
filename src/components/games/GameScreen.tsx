@@ -31,6 +31,50 @@ const SHARE: Record<GameSlug, (view: any, won: boolean) => { score: string; rows
 };
  
 
+/** Newspeak practice: words of 4 to 8 letters, or of any length. */
+function AnyLengthSwitch({
+  on,
+  onToggle,
+  disabled,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  disabled: boolean;
+}) {
+  const t = useTranslations("games.newspeak");
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={onToggle}
+      disabled={disabled}
+      className="flex items-center gap-3 self-start text-left disabled:opacity-60"
+    >
+      <span
+        aria-hidden="true"
+        className={clsx(
+          "relative h-5 w-9 shrink-0 rounded-full border transition-colors duration-200",
+          on ? "border-party-red bg-party-red" : "border-party-cream/30 bg-party-cream/10",
+        )}
+      >
+        <span
+          className={clsx(
+            "absolute top-0.5 h-3.5 w-3.5 rounded-full bg-party-cream transition-[left] duration-200",
+            on ? "left-[1.1rem]" : "left-0.5",
+          )}
+        />
+      </span>
+      <span className="flex flex-col">
+        <span className="font-display text-xs uppercase tracking-widest text-party-cream">
+          {t("anyLength")}
+        </span>
+        <span className="text-xs text-party-cream/50">{t("anyLengthBody")}</span>
+      </span>
+    </button>
+  );
+}
+
 function ShareButton({ text }: { text: string }) {
   const t = useTranslations("games.screen");
   const [copied, setCopied] = useState(false);
@@ -113,6 +157,8 @@ export function GameScreen({
   const practiceGame = useGame(slug, "practice", null, language);
   const game = mode === "daily" ? dailyGame : practiceGame;
   const Board = BOARDS[slug];
+  // Newspeak's practice can ask for a word of any length.
+  const [anyLength, setAnyLength] = useState(false);
 
   // Deal the first practice puzzle when practice is first opened, once.
   const dealt = useRef(false);
@@ -123,6 +169,14 @@ export function GameScreen({
       restart();
     }
   }, [mode, restart]);
+
+  const deal = () => restart({ anyLength });
+
+  function toggleAnyLength() {
+    const next = !anyLength;
+    setAnyLength(next);
+    restart({ anyLength: next });
+  }
 
   const over = game.state && game.state.status !== "playing";
   const share =
@@ -179,7 +233,15 @@ export function GameScreen({
           {mode === "practice" && (
             <p className="text-xs text-party-cream/50">{t("practiceHint")}</p>
           )}
-          {game.state ? <Board game={game} language={language ?? locale} /> : <p className="text-sm text-party-cream/50">{t("loading")}</p>}
+          {mode === "practice" && slug === "newspeak" && (
+            <AnyLengthSwitch on={anyLength} onToggle={toggleAnyLength} disabled={practiceGame.pending} />
+          )}
+          {game.state ? (
+            // A new puzzle or the other tab is a new board, with nothing left to reveal.
+            <Board key={mode} game={game} language={language ?? locale} />
+          ) : (
+            <p className="text-sm text-party-cream/50">{t("loading")}</p>
+          )}
           <NewAchievements ids={game.newStickers} />
           {game.error && (
             <p role="alert" className="text-center text-sm text-party-red">
@@ -192,7 +254,7 @@ export function GameScreen({
               {mode === "practice" ? (
                 <button
                   type="button"
-                  onClick={practiceGame.restart}
+                  onClick={deal}
                   disabled={practiceGame.pending}
                   className="font-display border border-party-red bg-party-red px-4 py-2 text-xs uppercase tracking-widest text-party-cream disabled:opacity-50"
                 >
@@ -212,7 +274,7 @@ export function GameScreen({
           {mode === "practice" && !over && game.state && (
             <button
               type="button"
-              onClick={practiceGame.restart}
+              onClick={deal}
               disabled={practiceGame.pending}
               className="self-center text-xs uppercase tracking-widest text-party-cream/50 underline underline-offset-4 hover:text-party-cream"
             >

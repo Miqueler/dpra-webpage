@@ -9,8 +9,17 @@ import {
   type InterrogationMove,
 } from "@/lib/games/interrogation";
 import { ALPHABETS, KEYBOARDS, normalizeWord } from "@/lib/games/letters";
-import { dictionary, markGuess, newspeak, NEWSPEAK_GUESSES } from "@/lib/games/newspeak";
+import {
+  ANY_LENGTH_LIMIT,
+  dictionary,
+  longDictionary,
+  markGuess,
+  MAX_LETTERS,
+  newspeak,
+  NEWSPEAK_GUESSES,
+} from "@/lib/games/newspeak";
 import { NEWSPEAK_ANSWERS } from "@/lib/games/newspeak-answers";
+import { NEWSPEAK_LONG_ANSWERS } from "@/lib/games/newspeak-long-answers";
 import { apply, generateQuota, oneStep, quota, type QuotaMove } from "@/lib/games/quota";
 import { seededRandom } from "@/lib/games/random";
 import { MoveError, type PuzzleSource } from "@/lib/games/types";
@@ -117,14 +126,59 @@ describe("Newspeak", () => {
   it("checks a guess's letters, length and dictionary", async () => {
     expect(newspeak.parseMove("Pàrtit")).toBe("partit");
     expect(moveError(() => newspeak.parseMove("abc"))).toBe("length");
-    expect(moveError(() => newspeak.parseMove("abcdefghi"))).toBe("length");
+    // Longer guesses pass here; play() refuses them in a game of 4 to 8 letters.
+    expect(newspeak.parseMove("abcdefghi")).toBe("abcdefghi");
+    expect(moveError(() => newspeak.parseMove("a".repeat(ANY_LENGTH_LIMIT + 1)))).toBe("length");
     expect(moveError(() => newspeak.parseMove("ab1d"))).toBe("letters_only");
     await expect(newspeak.checkMove!("zzzzq", "en")).rejects.toThrow("not_a_word");
     await expect(newspeak.checkMove!("party", "en")).resolves.toBeUndefined();
+    await expect(newspeak.checkMove!("revolution", "en")).resolves.toBeUndefined();
+    await expect(newspeak.checkMove!("zzzzqzzzzq", "en")).rejects.toThrow("not_a_word");
+  });
+
+  it("refuses guesses over 8 letters unless the practice is of any length", () => {
+    const daily = newspeak.puzzle(day("2026-12-10"), "en", seedFor);
+    expect(daily.maxLetters).toBe(MAX_LETTERS);
+    expect(moveError(() => newspeak.play(daily, ["revolution"]))).toBe("length");
+    expect(newspeak.play(daily, []).view.maxLetters).toBe(MAX_LETTERS);
+
+    const open = newspeak.puzzle({ kind: "practice", id: "long-1", anyLength: true }, "en", seedFor);
+    expect(open.maxLetters).toBeNull();
+    expect(newspeak.play(open, ["revolution"]).view).toMatchObject({ maxLetters: null });
+  });
+
+  it("deals long words as well as short ones in a practice of any length", () => {
+    const answers = Array.from(
+      { length: 200 },
+      (_, i) => newspeak.puzzle({ kind: "practice", id: `any-${i}`, anyLength: true }, "es", seedFor).answer,
+    );
+    const long = answers.filter((answer) => answer.length > MAX_LETTERS);
+    expect(long.length).toBeGreaterThan(50);
+    expect(long.length).toBeLessThan(150);
+    for (const answer of answers) {
+      expect([...NEWSPEAK_ANSWERS.es, ...NEWSPEAK_LONG_ANSWERS.es]).toContain(answer);
+    }
+    // Asking for any length gives another puzzle than the same id without it.
+    const plain = newspeak.puzzle(practice("same"), "es", seedFor);
+    expect(plain.maxLetters).toBe(MAX_LETTERS);
+  });
+
+  it("has long answers that are real long words of their language", async () => {
+    for (const locale of routing.locales) {
+      const words = await longDictionary(locale);
+      const alphabet = new Set(ALPHABETS[locale]);
+      expect(NEWSPEAK_LONG_ANSWERS[locale].length).toBeGreaterThanOrEqual(40);
+      for (const answer of NEWSPEAK_LONG_ANSWERS[locale]) {
+        expect(answer.length).toBeGreaterThan(MAX_LETTERS);
+        expect([...answer].every((letter) => alphabet.has(letter))).toBe(true);
+        expect(words.has(answer), `${locale}: ${answer}`).toBe(true);
+      }
+      expect(new Set(NEWSPEAK_LONG_ANSWERS[locale]).size).toBe(NEWSPEAK_LONG_ANSWERS[locale].length);
+    }
   });
 
   it("is won with the word, lost after 8 guesses, and only then reveals it", () => {
-    const puzzle = { answer: "party" };
+    const puzzle = { answer: "party", maxLetters: 8 };
     const playing = newspeak.play(puzzle, ["power"]);
     expect(playing).toMatchObject({ status: "playing", score: null, view: { answer: null } });
 

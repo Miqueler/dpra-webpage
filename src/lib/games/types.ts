@@ -2,14 +2,20 @@ import type { Locale } from "@/i18n/routing";
 
 export type GameStatus = "playing" | "won" | "lost";
 
-/** Which puzzle: the one for a day, or a practice puzzle with its own id. */
-export type PuzzleSource = { kind: "daily"; day: string } | { kind: "practice"; id: string };
+/**
+ * Which puzzle: the one for a day, or a practice puzzle with its own id.
+ * `anyLength` asks a practice Newspeak for a word of any length.
+ */
+export type PuzzleSource =
+  | { kind: "daily"; day: string }
+  | { kind: "practice"; id: string; anyLength?: boolean };
 
 /** Turns a key into a secret seed: puzzleSeed() on the server, a stand-in in tests. */
 export type SeedFor = (key: string) => string;
 
 export function sourceKey(source: PuzzleSource) {
-  return source.kind === "daily" ? `daily:${source.day}` : `practice:${source.id}`;
+  if (source.kind === "daily") return `daily:${source.day}`;
+  return source.anyLength ? `practice-any:${source.id}` : `practice:${source.id}`;
 }
 
 /** A move the rules do not allow. `code` is translated on the page. */

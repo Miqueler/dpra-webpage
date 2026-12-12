@@ -56,7 +56,8 @@
       "Endevina la paraula en 8 intents. Té entre 4 i 8 lletres, però ningú no et dirà quantes.",
       "Cada intent ha de ser una paraula real de 4 a 8 lletres. Els accents no compten.",
       "Vermell: la lletra és a la paraula, en aquest lloc. Daurat: és a la paraula, en un altre lloc. Fosc: no és a la paraula.",
-      "Una lletra més enllà del final de la paraula mai no pot ser vermella. Així és com la llargada es delata."
+      "Una lletra més enllà del final de la paraula mai no pot ser vermella. Així és com la llargada es delata.",
+      "A la pràctica pots activar paraules de qualsevol llargada: llavors la paraula pot tenir molt més de 8 lletres."
     ],
     "board": "Els teus intents",
     "current": "La paraula que escrius",
@@ -66,7 +67,11 @@
     "won": "Resolt en {count, plural, one {# intent} other {# intents}}. La paraula era",
     "lost": "Sense intents. La paraula era",
     "language": "Paraula en",
-    "results": "Resultats del núm. {number} en {language}"
+    "results": "Resultats del núm. {number} en {language}",
+    "lengthHint": "La paraula té de 4 a {max} lletres: la llargada és secreta. Escriu-ne tantes com creguis que en té.",
+    "anyLengthHint": "Qualsevol llargada: la paraula pot tenir 4 lletres o moltes més. Escriu-ne tantes com creguis que en té.",
+    "anyLength": "Paraules de qualsevol llargada",
+    "anyLengthBody": "Només a la pràctica. La paraula pot tenir més de 8 lletres, i els teus intents també."
   },
   "interrogation": {
     "name": "L'Interrogatori",
