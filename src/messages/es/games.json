@@ -41,7 +41,10 @@
     "conflict": "Esta partida se ha jugado en otra ventana. Se ha recargado.",
     "unauthorized": "Inicia sesión para jugar el acertijo diario.",
     "failed": "Algo ha fallado. Vuelve a intentarlo.",
-    "unknown_game": "Ese juego no existe."
+    "unknown_game": "Ese juego no existe.",
+    "not_real": "Eso no tiene resultado real, ciudadano.",
+    "too_large": "Una cifra demasiado grande incluso para el Plan.",
+    "factorial": "Solo factoriales de números enteros del 0 al 20."
   },
   "atzar": {
     "name": "ATZAR",
@@ -56,7 +59,8 @@
       "Adivina la palabra en 8 intentos. Tiene entre 4 y 8 letras, pero nadie te dirá cuántas.",
       "Cada intento debe ser una palabra real de 4 a 8 letras. Los acentos no cuentan.",
       "Rojo: la letra está en la palabra, en ese lugar. Dorado: está en la palabra, en otro lugar. Oscuro: no está en la palabra.",
-      "Una letra más allá del final de la palabra nunca puede ser roja. Así es como la longitud se delata."
+      "Una letra más allá del final de la palabra nunca puede ser roja. Así es como la longitud se delata.",
+      "En la práctica puedes activar palabras de cualquier longitud: entonces la palabra puede tener mucho más de 8 letras."
     ],
     "board": "Tus intentos",
     "current": "La palabra que escribes",
@@ -66,7 +70,11 @@
     "won": "Resuelto en {count, plural, one {# intento} other {# intentos}}. La palabra era",
     "lost": "Sin intentos. La palabra era",
     "language": "Palabra en",
-    "results": "Resultados del n.º {number} en {language}"
+    "results": "Resultados del n.º {number} en {language}",
+    "lengthHint": "La palabra tiene de 4 a {max} letras: su longitud es secreta. Escribe tantas como creas que tiene.",
+    "anyLengthHint": "Cualquier longitud: la palabra puede tener 4 letras o muchas más. Escribe tantas como creas que tiene.",
+    "anyLength": "Palabras de cualquier longitud",
+    "anyLengthBody": "Solo en la práctica. La palabra puede tener más de 8 letras, y tus intentos también."
   },
   "interrogation": {
     "name": "El Interrogatorio",
@@ -93,7 +101,8 @@
     "no": "No",
     "guilty": "Culpable",
     "innocent": "Inocente",
-    "theLie": "la mentira"
+    "theLie": "la mentira",
+    "zoomed": "Ampliado de {from} a {to}"
   },
   "quota": {
     "name": "Plan Quinquenal",
@@ -103,7 +112,8 @@
       "Combina los números hasta alcanzar la cuota. Toca un número, una operación y otro número: los dos se sustituyen por el resultado.",
       "Solo se admiten resultados enteros y positivos. No hace falta usar todos los números.",
       "Deshaz tantas veces como quieras. Alcanzar la cuota exacta termina la partida con éxito.",
-      "Si la cuota se te resiste, informa de tu cifra más cercana. Tu puntuación es lo que te has desviado."
+      "Si la cuota se te resiste, informa de tu cifra más cercana. Tu puntuación es lo que te has desviado.",
+      "En la práctica puedes activar operadores extra: potencias, raíces, logaritmos y factoriales. Entonces los resultados pueden tener decimales o ser negativos."
     ],
     "quota": "Cuota",
     "numbers": "Tus números",
@@ -112,7 +122,10 @@
       "add": "Sumar",
       "subtract": "Restar",
       "multiply": "Multiplicar",
-      "divide": "Dividir"
+      "divide": "Dividir",
+      "power": "Potencia: el primero elevado al segundo",
+      "root": "Raíz: del primero, de índice el segundo",
+      "log": "Logaritmo: del primero, en base el segundo"
     },
     "pickNumber": "Toca un número.",
     "pickOperation": "{n} … elige una operación.",
@@ -121,7 +134,22 @@
     "reset": "Empezar de nuevo",
     "submit": "Informar de la cifra más cercana",
     "won": "Cuota cumplida en {count, plural, one {# paso} other {# pasos}}. El Plan se ha cumplido.",
-    "lost": "Cifra informada: {best}, a {off} de la cuota. El Plan se ha cumplido igualmente."
+    "lost": "Cifra informada: {best}, a {off} de la cuota. El Plan se ha cumplido igualmente.",
+    "extraOps": "Operadores extra",
+    "extraOpsBody": "Solo en la práctica. Potencias, raíces, logaritmos y factoriales, con decimales y números negativos.",
+    "functions": "Operaciones sobre un número",
+    "pickOperationExtra": "{n} … elige una operación, o una que actúe solo sobre este número.",
+    "fns": {
+      "sqrt": "Raíz cuadrada",
+      "cbrt": "Raíz cúbica",
+      "square": "Cuadrado",
+      "ln": "Logaritmo natural",
+      "log10": "Logaritmo en base 10",
+      "factorial": "Factorial"
+    },
+    "pickPower": "{n} elevado a … toca otro número.",
+    "pickRoot": "La raíz de {n} de índice … toca otro número.",
+    "pickLog": "El logaritmo de {n} en base … toca otro número."
   },
   "stickers": {
     "groups": {
@@ -130,45 +158,46 @@
       "newspeak": "Neolengua",
       "streak": "Rachas",
       "atzar": "ATZAR",
+      "gifts": "Regalos",
       "shop": "De la tienda"
     },
     "album": {
       "eyebrow": "Ministerio del Recreo",
-      "title": "Álbum de pegatinas",
-      "intro": "Las pegatinas se ganan jugando o se compran en la tienda. De momento el Ministerio las guarda aquí, en tu expediente.",
-      "count": "{owned} de {total} pegatinas",
-      "loggedOut": "Solo los ciudadanos tienen álbum. Entra para empezar el tuyo.",
+      "title": "Logros",
+      "intro": "Los logros se ganan jugando o se compran en la tienda. De momento el Ministerio los guarda aquí, en tu expediente.",
+      "count": "{owned} de {total} logros",
+      "loggedOut": "Solo los ciudadanos consiguen logros. Entra para empezar.",
       "login": "Entrar",
-      "locked": "Aún no es tuya",
+      "locked": "Aún no es tuyo",
       "inShop": "En la tienda · {price}¤",
       "toShop": "Ir a la tienda",
-      "toAlbum": "Tu álbum",
+      "toAlbum": "Tus logros",
       "back": "Todos los juegos"
     },
     "shop": {
       "eyebrow": "Ministerio del Recreo",
-      "title": "Tienda de pegatinas",
-      "intro": "Pegatinas matemáticas, emitidas por el Estado, a cambio de monedas DPRA. Cada una se vende una sola vez a cada ciudadano.",
+      "title": "Tienda de logros",
+      "intro": "Logros matemáticos, emitidos por el Estado, a cambio de monedas DPRA. Cada uno se vende una sola vez a cada ciudadano.",
       "balance": "Tu saldo: {coins}¤",
       "buy": "Comprar · {price}¤",
-      "owned": "En tu álbum",
+      "owned": "Ya es tuyo",
       "cannotAfford": "Faltan monedas",
       "confirm": "¿Comprar {name} por {price}¤?",
-      "bought": "{name} ya está en tu álbum.",
-      "loggedOut": "Entra para comprar pegatinas.",
+      "bought": "{name} ya está entre tus logros.",
+      "loggedOut": "Entra para comprar logros.",
       "errors": {
         "insufficient_coins": "No tienes suficientes monedas DPRA, ciudadano.",
-        "already_owned": "Ya tienes esta pegatina.",
-        "not_for_sale": "Esta pegatina no está a la venta.",
+        "already_owned": "Ya tienes este logro.",
+        "not_for_sale": "Este logro no está a la venta.",
         "failed": "La compra ha fallado. Vuelve a intentarlo."
       }
     },
-    "earned": "{count, plural, one {# pegatina nueva} other {# pegatinas nuevas}}:",
+    "earned": "{count, plural, one {# logro nuevo} other {# logros nuevos}}:",
     "hub": {
-      "album": "Álbum de pegatinas",
-      "albumBody": "Gana pegatinas jugando; mira las que tienes.",
-      "shop": "Tienda de pegatinas",
-      "shopBody": "Gasta monedas DPRA en pegatinas matemáticas.",
+      "album": "Logros",
+      "albumBody": "Gana logros jugando; mira los que tienes.",
+      "shop": "Tienda de logros",
+      "shopBody": "Gasta monedas DPRA en logros matemáticos.",
       "crates": "Cajas de suministros",
       "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio."
     },
@@ -245,6 +274,42 @@
         "name": "Probabilidad",
         "hint": "Tira en ATZAR por primera vez."
       },
+      "atzar-trash": {
+        "name": "Tirada basura",
+        "hint": "Saca una tirada basura en ATZAR."
+      },
+      "atzar-common": {
+        "name": "Tirada común",
+        "hint": "Saca una tirada común en ATZAR."
+      },
+      "atzar-uncommon": {
+        "name": "Tirada poco común",
+        "hint": "Saca una tirada poco común en ATZAR."
+      },
+      "atzar-rare": {
+        "name": "Tirada rara",
+        "hint": "Saca una tirada rara en ATZAR."
+      },
+      "atzar-epic": {
+        "name": "Tirada épica",
+        "hint": "Saca una tirada épica en ATZAR."
+      },
+      "atzar-anomaly": {
+        "name": "Tirada anómala",
+        "hint": "Saca una tirada anómala en ATZAR."
+      },
+      "atzar-mythic": {
+        "name": "Tirada mítica",
+        "hint": "Saca una tirada mítica en ATZAR."
+      },
+      "good-friend": {
+        "name": "Buen amigo",
+        "hint": "Regala una caja de suministros a otro ciudadano."
+      },
+      "good-friend-20": {
+        "name": "Camarada del año",
+        "hint": "Regala 20 cajas de suministros a otros ciudadanos."
+      },
       "pi": {
         "name": "Pi"
       },
@@ -315,11 +380,25 @@
     "copies": "×{count}",
     "unknown": "Aún no encontrado",
     "toProfile": "Elige tu sombrero en tu expediente",
+    "credits": "Dibujos de sombreros de Delapouite y Lorc, de game-icons.net, bajo CC BY 3.0; recoloreados.",
+    "gifts": "Tienes {count, plural, one {# caja regalada} other {# cajas regaladas}}",
+    "giftsFrom": "De {names}",
+    "fromAdmin": "el Comisariado",
+    "openGift": "Abre una caja regalada · gratis",
+    "giftTitle": "Regala una caja",
+    "giftIntro": "Compra una caja para otro ciudadano, {price}¤. La abrirá cuando quiera.",
+    "giftTo": "Nombre de usuario del ciudadano",
+    "giftSubmit": "Regala una caja · {price}¤",
+    "giftSending": "Enviando…",
+    "giftSent": "Una caja va de camino a {name}.",
+    "giftsSent": "Has regalado {count, plural, one {# caja} other {# cajas}}",
     "errors": {
       "insufficient_coins": "No tienes suficientes monedas DPRA, ciudadano.",
-      "failed": "No se ha podido abrir la caja. Vuelve a intentarlo."
-    },
-    "credits": "Dibujos de sombreros de Delapouite y Lorc, de game-icons.net, bajo CC BY 3.0; recoloreados."
+      "failed": "No se ha podido abrir la caja. Vuelve a intentarlo.",
+      "unknown_citizen": "Ningún ciudadano se llama así.",
+      "gift_to_self": "Regalarse a uno mismo es burgués, ciudadano.",
+      "no_gift": "No te quedan cajas regaladas."
+    }
   },
   "hats": {
     "names": {

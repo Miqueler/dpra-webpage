@@ -13,7 +13,11 @@ import { RollsTable } from "@/components/admin/RollsTable";
 import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
 import { CleanUnusedPhotosButton } from "@/components/admin/CleanUnusedPhotosButton";
 import { CitizenStickers } from "@/components/admin/CitizenStickers";
+import { CitizenGifts } from "@/components/admin/CitizenGifts";
 import { UsageMeter } from "@/components/admin/UsageMeter";
+import { BadgeProposalReview } from "@/components/admin/BadgeProposalReview";
+import { PROPOSAL_STATUS_STYLE } from "@/lib/atzar/proposals";
+import { clsx } from "clsx";
 import { DATABASE_QUOTA_BYTES } from "@/lib/quotas";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { STORAGE_QUOTA_BYTES, formatBytes } from "@/lib/stickers";
@@ -77,6 +81,9 @@ export default async function AdminPage({
     { data: storageRows },
     { data: stickerRows },
     { data: databaseSize },
+    { data: proposalRows },
+    { data: hatRows },
+    { data: waitingGiftRows },
   ] = await Promise.all([
       supabase.rpc("admin_citizens"),
       supabase
@@ -95,6 +102,9 @@ export default async function AdminPage({
       supabase.rpc("sticker_storage_usage"),
       supabase.from("citizen_stickers").select("user_id, sticker").order("acquired_at"),
       supabase.rpc("database_usage"),
+      supabase.from("badge_proposals").select("*").order("created_at", { ascending: false }),
+      supabase.from("citizen_hats").select("user_id, hat"),
+      supabase.from("lootbox_gifts").select("recipient").is("opened_at", null),
     ]);
 
   const citizens = citizenRows ?? [];
@@ -103,7 +113,19 @@ export default async function AdminPage({
   const usernames = new Map(citizens.map((c) => [c.id, c.username]));
   const storage = storageRows?.[0] ?? null;
   const databaseBytes = databaseSize === null || databaseSize === undefined ? null : Number(databaseSize);
+  // Waiting ones first, then the rest, newest first within each.
+  const proposals = [...(proposalRows ?? [])].sort(
+    (a, b) => Number(b.status === "pending") - Number(a.status === "pending"),
+  );
   const bulletinEditors = new Set((editorRows ?? []).map((row) => row.user_id));
+  const wardrobes = new Map<string, string[]>();
+  for (const row of hatRows ?? []) {
+    wardrobes.set(row.user_id, [...(wardrobes.get(row.user_id) ?? []), row.hat]);
+  }
+  const waitingGifts = new Map<string, number>();
+  for (const row of waitingGiftRows ?? []) {
+    waitingGifts.set(row.recipient, (waitingGifts.get(row.recipient) ?? 0) + 1);
+  }
   const albums = new Map<string, string[]>();
   for (const row of stickerRows ?? []) {
     albums.set(row.user_id, [...(albums.get(row.user_id) ?? []), row.sticker]);
@@ -319,6 +341,17 @@ export default async function AdminPage({
                     </div>
                     <div className="lg:col-span-2">
                       <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">
+                        {t("actions.gifts")}
+                      </p>
+                      <CitizenGifts
+                        userId={citizen.id}
+                        hats={wardrobes.get(citizen.id) ?? []}
+                        stickers={albums.get(citizen.id) ?? []}
+                        waiting={waitingGifts.get(citizen.id) ?? 0}
+                      />
+                    </div>
+                    <div className="lg:col-span-2">
+                      <p className="mb-2 text-xs uppercase tracking-widest text-party-cream/50">
                         {t("actions.stickers")}
                       </p>
                       <CitizenStickers userId={citizen.id} stickers={albums.get(citizen.id) ?? []} />
@@ -352,6 +385,49 @@ export default async function AdminPage({
         </ul>
         {!citizensError && citizens.length === 0 && (
           <p className="py-6 text-sm text-party-cream/50">{t("empty")}</p>
+        )}
+      </PosterCard>
+
+      <PosterCard className="mb-8">
+        <h3 className="font-display mb-1 text-xl uppercase tracking-wide text-party-cream">
+          {t("badgeProposals.title")}
+        </h3>
+        <p className="mb-4 text-xs text-party-cream/50">{t("badgeProposals.hint")}</p>
+        {proposals.length === 0 ? (
+          <p className="py-6 text-sm text-party-cream/50">{t("badgeProposals.empty")}</p>
+        ) : (
+          <ul className="divide-y divide-party-cream/10">
+            {proposals.map((proposal) => (
+              <li key={proposal.id} className="flex flex-col gap-2 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-display text-sm uppercase tracking-wide text-party-cream">
+                    {proposal.title}
+                  </p>
+                  <span
+                    className={clsx(
+                      "border px-2 py-0.5 text-[11px] uppercase tracking-widest",
+                      PROPOSAL_STATUS_STYLE[proposal.status],
+                    )}
+                  >
+                    {t(`badgeProposals.status.${proposal.status}`)}
+                  </span>
+                </div>
+                <p className="whitespace-pre-line text-sm text-party-cream/70">{proposal.description}</p>
+                <p className="text-xs text-party-cream/40">
+                  {t("badgeProposals.byline", {
+                    author: usernames.get(proposal.user_id) ?? "—",
+                    date: day(proposal.created_at),
+                  })}
+                  {proposal.reviewed_at &&
+                    ` · ${t("badgeProposals.reviewed", {
+                      by: (proposal.reviewed_by && usernames.get(proposal.reviewed_by)) ?? "—",
+                      date: day(proposal.reviewed_at),
+                    })}`}
+                </p>
+                <BadgeProposalReview id={proposal.id} title={proposal.title} status={proposal.status} />
+              </li>
+            ))}
+          </ul>
         )}
       </PosterCard>
 

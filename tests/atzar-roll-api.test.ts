@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as roll } from "@/app/api/atzar/roll/route";
 import { MAX_ROLL } from "@/lib/atzar/badges";
-import { evaluateRoll } from "@/lib/atzar/machine";
+import { evaluateRoll, tierAchievement } from "@/lib/atzar/machine";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fakeSupabase, type FakeSupabase } from "./helpers/supabase";
@@ -25,7 +25,8 @@ beforeEach(() => {
   session = fakeSupabase();
   admin = fakeSupabase();
   session.auth.getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null } as never);
-  admin.rpc.mockResolvedValue({ data: "free", error: null });
+  admin.rpc.mockImplementation((async (name: string, args: { sticker_ids?: string[] }) =>
+    name === "award_stickers" ? { data: args.sticker_ids, error: null } : { data: "free", error: null }) as never);
   vi.mocked(createClient).mockResolvedValue(session as never);
   vi.mocked(createAdminClient).mockReturnValue(admin as never);
 });
@@ -47,7 +48,8 @@ describe("POST /api/atzar/roll", () => {
     expect(body.number).toBeGreaterThanOrEqual(0);
     expect(body.number).toBeLessThanOrEqual(MAX_ROLL);
     // The score sent back is the one the badges give that number.
-    expect(body).toEqual({ ...evaluateRoll(body.number, "en"), roll_type: "free" });
+    const scored = evaluateRoll(body.number, "en");
+    expect(body).toEqual({ ...scored, roll_type: "free", achievements: [tierAchievement(scored.tier)] });
 
     expect(admin.rpc).toHaveBeenCalledWith("record_online_play", {
       target_user: "u1",
@@ -59,6 +61,20 @@ describe("POST /api/atzar/roll", () => {
           .map((badge: { id: string }) => badge.id),
       },
     });
+  });
+
+  it("awards the achievement for the roll's tier", async () => {
+    const body = await (await roll(post())).json();
+    expect(admin.rpc).toHaveBeenCalledWith("award_stickers", {
+      target_user: "u1",
+      sticker_ids: [`atzar-${body.tier}`],
+    });
+  });
+
+  it("answers with no achievements when the citizen already had it", async () => {
+    admin.rpc.mockImplementation((async (name: string) =>
+      name === "award_stickers" ? { data: [], error: null } : { data: "free", error: null }) as never);
+    expect((await (await roll(post())).json()).achievements).toEqual([]);
   });
 
   it("says when a purchased roll was spent", async () => {

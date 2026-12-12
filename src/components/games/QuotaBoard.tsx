@@ -1,24 +1,116 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { useTranslations } from "next-intl";
-import type { Operator, QuotaView } from "@/lib/games/quota";
+import {
+  EXTRA_OPERATORS,
+  FUNCTIONS,
+  formatQuota,
+  OPERATORS,
+  type ExtraOperator,
+  type Operator,
+  type QuotaFunction,
+  type QuotaStep,
+  type QuotaView,
+} from "@/lib/games/quota";
 import type { GameHandle } from "./useGame";
 
-const OPERATORS: { op: Operator; sign: string }[] = [
-  { op: "+", sign: "+" },
-  { op: "-", sign: "−" },
-  { op: "*", sign: "×" },
-  { op: "/", sign: "÷" },
-];
-const SIGN = Object.fromEntries(OPERATORS.map(({ op, sign }) => [op, sign])) as Record<Operator, string>;
+type BinaryOp = Operator | ExtraOperator;
 
-/** Tap a number, an operation and another number to combine them. */
+const SIGN: Record<BinaryOp, string> = {
+  "+": "+",
+  "-": "−",
+  "*": "×",
+  "/": "÷",
+  "^": "xʸ",
+  root: "ʸ√x",
+  log: "logᵧx",
+};
+const LABEL: Record<BinaryOp, string> = {
+  "+": "add",
+  "-": "subtract",
+  "*": "multiply",
+  "/": "divide",
+  "^": "power",
+  root: "root",
+  log: "log",
+};
+const FUNCTION_SIGN: Record<QuotaFunction, string> = {
+  sqrt: "√x",
+  cbrt: "∛x",
+  square: "x²",
+  ln: "ln x",
+  log10: "log x",
+  factorial: "x!",
+};
+
+/** A step as written on the record: 2 + 3 = 5, ⁴√16 = 2, log₂ 8 = 3, 5! = 120. */
+function Formula({ step }: { step: QuotaStep }) {
+  const a = formatQuota(step.a);
+  const result = <span className="text-party-cream">{formatQuota(step.result)}</span>;
+  let left: ReactNode;
+  if ("fn" in step) {
+    left =
+      step.fn === "square" ? <>{a}²</> :
+      step.fn === "factorial" ? <>{a}!</> :
+      step.fn === "sqrt" ? <>√{a}</> :
+      step.fn === "cbrt" ? <>∛{a}</> :
+      step.fn === "ln" ? <>ln {a}</> :
+      <>log {a}</>;
+  } else {
+    const b = formatQuota(step.b);
+    left =
+      step.op === "^" ? <>{a}<sup>{b}</sup></> :
+      step.op === "root" ? <><sup>{b}</sup>√{a}</> :
+      step.op === "log" ? <>log<sub>{b}</sub> {a}</> :
+      <>{a} {SIGN[step.op]} {b}</>;
+  }
+  return <>{left} = {result}</>;
+}
+
+function OpButton({
+  sign,
+  label,
+  pressed,
+  disabled,
+  onClick,
+  wide,
+}: {
+  sign: string;
+  label: string;
+  pressed?: boolean;
+  disabled: boolean;
+  onClick: () => void;
+  wide?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={pressed}
+      aria-label={label}
+      title={label}
+      className={clsx(
+        "font-display h-12 border disabled:opacity-30",
+        wide ? "min-w-14 px-2 text-base" : "w-12 text-2xl",
+        pressed ? "border-party-cream bg-party-cream text-party-black" : "border-party-cream/40 text-party-cream",
+      )}
+    >
+      {sign}
+    </button>
+  );
+}
+
+/**
+ * Tap a number, an operation and another number to combine them. With the
+ * extra operators, an operation on one number applies at once.
+ */
 export function QuotaBoard({ game }: { game: GameHandle<QuotaView> }) {
   const t = useTranslations("games.quota");
   const [first, setFirst] = useState<number | null>(null);
-  const [op, setOp] = useState<Operator | null>(null);
+  const [op, setOp] = useState<BinaryOp | null>(null);
   const { state, pending, send } = game;
   const view = state?.view;
   if (!view) return null;
@@ -45,12 +137,23 @@ export function QuotaBoard({ game }: { game: GameHandle<QuotaView> }) {
     await send({ kind: "combine", a, op: operator, b: id });
   }
 
+  async function applyFunction(fn: QuotaFunction) {
+    if (first === null) return;
+    const a = first;
+    clear();
+    await send({ kind: "apply", a, fn });
+  }
+
   async function command(kind: "undo" | "reset" | "submit") {
     clear();
     await send({ kind });
   }
 
-  const value = (id: number | null) => view.tiles.find((tile) => tile.id === id)?.value;
+  const value = (id: number | null) => {
+    const found = view.tiles.find((tile) => tile.id === id)?.value;
+    return found === undefined ? "" : formatQuota(found);
+  };
+  const binary = view.extra ? [...OPERATORS, ...EXTRA_OPERATORS] : OPERATORS;
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -68,7 +171,7 @@ export function QuotaBoard({ game }: { game: GameHandle<QuotaView> }) {
             disabled={!playing || pending}
             aria-pressed={first === tile.id}
             className={clsx(
-              "font-display min-w-16 border px-3 py-3 text-2xl transition-colors",
+              "font-display min-w-16 border px-3 py-3 text-2xl tabular-nums transition-colors",
               first === tile.id
                 ? "border-party-red bg-party-red text-party-cream"
                 : tile.value === view.target
@@ -77,39 +180,54 @@ export function QuotaBoard({ game }: { game: GameHandle<QuotaView> }) {
               !playing && "opacity-70",
             )}
           >
-            {tile.value}
+            {formatQuota(tile.value)}
           </button>
         ))}
       </div>
 
       {playing && (
         <>
-          <div className="flex gap-2" aria-label={t("operations")}>
-            {OPERATORS.map(({ op: o, sign }) => (
-              <button
-                key={o}
-                type="button"
-                onClick={() => setOp(op === o ? null : o)}
-                disabled={first === null || pending}
-                aria-pressed={op === o}
-                aria-label={t(`ops.${o === "+" ? "add" : o === "-" ? "subtract" : o === "*" ? "multiply" : "divide"}`)}
-                className={clsx(
-                  "font-display h-12 w-12 border text-2xl disabled:opacity-30",
-                  op === o
-                    ? "border-party-cream bg-party-cream text-party-black"
-                    : "border-party-cream/40 text-party-cream",
-                )}
-              >
-                {sign}
-              </button>
-            ))}
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-wrap justify-center gap-2" aria-label={t("operations")}>
+              {binary.map((o) => (
+                <OpButton
+                  key={o}
+                  sign={SIGN[o]}
+                  label={t(`ops.${LABEL[o]}`)}
+                  pressed={op === o}
+                  disabled={first === null || pending}
+                  onClick={() => setOp(op === o ? null : o)}
+                  wide={o.length > 1}
+                />
+              ))}
+            </div>
+            {view.extra && (
+              <div className="flex flex-wrap justify-center gap-2" aria-label={t("functions")}>
+                {FUNCTIONS.map((fn) => (
+                  <OpButton
+                    key={fn}
+                    sign={FUNCTION_SIGN[fn]}
+                    label={t(`fns.${fn}`)}
+                    disabled={first === null || pending}
+                    onClick={() => applyFunction(fn)}
+                    wide
+                  />
+                ))}
+              </div>
+            )}
           </div>
-          <p className="h-5 text-sm text-party-cream/60">
+          <p className="min-h-5 text-center text-sm text-party-cream/60">
             {first === null
               ? t("pickNumber")
               : op === null
-                ? t("pickOperation", { n: value(first) ?? "" })
-                : t("pickSecond", { n: value(first) ?? "", op: SIGN[op] })}
+                ? t(view.extra ? "pickOperationExtra" : "pickOperation", { n: value(first) })
+                : op === "^"
+                  ? t("pickPower", { n: value(first) })
+                  : op === "root"
+                    ? t("pickRoot", { n: value(first) })
+                    : op === "log"
+                      ? t("pickLog", { n: value(first) })
+                      : t("pickSecond", { n: value(first), op: SIGN[op] })}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <button
@@ -144,7 +262,10 @@ export function QuotaBoard({ game }: { game: GameHandle<QuotaView> }) {
         <p className="text-center text-sm text-party-cream/80">
           {state.status === "won"
             ? t("won", { count: view.steps.length })
-            : t("lost", { best: view.best, off: Math.abs(view.best - view.target) })}
+            : t("lost", {
+                best: formatQuota(view.best),
+                off: formatQuota(Math.abs(view.best - view.target)),
+              })}
         </p>
       )}
 
@@ -152,7 +273,7 @@ export function QuotaBoard({ game }: { game: GameHandle<QuotaView> }) {
         <ol className="flex flex-col gap-1 text-sm text-party-cream/70">
           {view.steps.map((step, i) => (
             <li key={i} className="font-display tracking-wide">
-              {step.a} {SIGN[step.op]} {step.b} = <span className="text-party-cream">{step.result}</span>
+              <Formula step={step} />
             </li>
           ))}
         </ol>
@@ -162,6 +283,6 @@ export function QuotaBoard({ game }: { game: GameHandle<QuotaView> }) {
 }
 
 export function quotaShare(view: QuotaView, won: boolean) {
-  const off = view.best === null ? null : Math.abs(view.best - view.target);
+  const off = view.best === null ? null : formatQuota(Math.abs(view.best - view.target));
   return { score: won ? `✓ ${view.steps.length}` : `±${off ?? "?"}`, rows: [] };
 }

@@ -65,12 +65,18 @@ function Crate({ glow }: { glow: string | null }) {
   );
 }
 
-/** Opens supply crates: pays, shakes, bursts, shows the hat, and offers to wear it. */
+/**
+ * Opens supply crates: pays (or takes a gifted one), shakes, bursts, shows the
+ * hat, and offers to wear it.
+ */
 export function LootboxOpener({
   affordable,
+  gifts = 0,
   suspense = true,
 }: {
   affordable: boolean;
+  /** Gifted crates waiting to be opened, for free. */
+  gifts?: number;
   /** Whether to shake the crate before opening it; tests turn it off. */
   suspense?: boolean;
 }) {
@@ -84,7 +90,7 @@ export function LootboxOpener({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function open() {
+  function open(gifted = false) {
     setError(null);
     setOpened(null);
     setGlow(null);
@@ -92,11 +98,15 @@ export function LootboxOpener({
     setPhase("shaking");
     const started = Date.now();
     startTransition(async () => {
-      const { data, error } = await createClient().rpc("open_lootbox");
+      const supabase = createClient();
+      const { data, error } = gifted
+        ? await supabase.rpc("open_gift_lootbox")
+        : await supabase.rpc("open_lootbox");
       const box = data?.[0];
       if (error || !box) {
         setPhase("idle");
-        setError(t(error?.message.includes("insufficient_coins") ? "errors.insufficient_coins" : "errors.failed"));
+        const known = ["insufficient_coins", "no_gift"].find((code) => error?.message.includes(code));
+        setError(t(known ? `errors.${known}` : "errors.failed"));
         return;
       }
       if (suspense && !reducedMotion()) {
@@ -221,9 +231,19 @@ export function LootboxOpener({
           </button>
         ))}
 
+      {gifts > 0 && (
+        <button
+          type="button"
+          onClick={() => open(true)}
+          disabled={busy}
+          className="font-display border border-party-red bg-party-red px-6 py-3 text-sm uppercase tracking-widest text-party-cream transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+        >
+          {phase === "shaking" ? t("opening") : `${t("openGift")} (${gifts})`}
+        </button>
+      )}
       <button
         type="button"
-        onClick={open}
+        onClick={() => open()}
         disabled={busy || !affordable}
         className="font-display border border-atzar-gold bg-atzar-gold px-6 py-3 text-sm uppercase tracking-widest text-party-black transition-transform hover:scale-105 hover:bg-atzar-gold-bright active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
       >

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { findMachineSession, isMachine } from "@/lib/machine";
+import { tierAchievement, tierOfScore } from "@/lib/atzar/machine";
 
 type SubmitBody = {
   code?: string;
@@ -87,6 +88,13 @@ export async function POST(request: NextRequest) {
   if (insertError) {
     return NextResponse.json({ error: insertError.message }, { status: 500 });
   }
+
+  // The achievement for the roll's tier; one that cannot be stored is not
+  // worth failing the play over.
+  await supabase.rpc("award_stickers", {
+    target_user: userId,
+    sticker_ids: [tierAchievement(tierOfScore(body.score))],
+  });
 
   return NextResponse.json({ ok: true });
 }

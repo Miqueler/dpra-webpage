@@ -22,7 +22,7 @@ export type StickerArt = {
   fg: string;
 };
 
-export type StickerGroup = "quota" | "interrogation" | "newspeak" | "streak" | "atzar" | "shop";
+export type StickerGroup = "quota" | "interrogation" | "newspeak" | "streak" | "atzar" | "gifts" | "shop";
 
 export type Sticker = {
   id: string;
@@ -40,6 +40,7 @@ const GOLD_BRIGHT = "#f2c14e";
 const BLUE = "#2b4c7e";
 const GREEN = "#2f6b4f";
 const PURPLE = "#5b3a7a";
+const GREY = "#5c554d";
 
 export const STICKERS: Sticker[] = [
   // The Five-Year Plan: one per operator, and for meeting the plan.
@@ -69,6 +70,18 @@ export const STICKERS: Sticker[] = [
 
   // ATZAR.
   { id: "atzar-first", group: "atzar", art: { shape: "hex", lines: ["P(x)"], bg: BLACK, fg: GOLD } },
+  // One per tier a roll can land in: the share of all rolls it beats.
+  { id: "atzar-trash", group: "atzar", art: { shape: "square", lines: ["0–1%"], bg: GREY, fg: CREAM } },
+  { id: "atzar-common", group: "atzar", art: { shape: "circle", lines: ["1–50%"], bg: CREAM, fg: BLACK } },
+  { id: "atzar-uncommon", group: "atzar", art: { shape: "circle", lines: ["50–75%"], bg: GREEN, fg: CREAM } },
+  { id: "atzar-rare", group: "atzar", art: { shape: "hex", lines: ["75–90%"], bg: BLUE, fg: GOLD_BRIGHT } },
+  { id: "atzar-epic", group: "atzar", art: { shape: "shield", lines: ["90–95%"], bg: PURPLE, fg: GOLD_BRIGHT } },
+  { id: "atzar-anomaly", group: "atzar", art: { shape: "star", lines: ["95–99%"], bg: RED, fg: GOLD_BRIGHT } },
+  { id: "atzar-mythic", group: "atzar", art: { shape: "star", lines: ["TOP", "1%"], bg: GOLD_BRIGHT, fg: RED } },
+
+  // Gifts: supply crates bought for other citizens.
+  { id: "good-friend", group: "gifts", art: { shape: "circle", lines: ["♥", "1 CRATE"], bg: RED, fg: CREAM } },
+  { id: "good-friend-20", group: "gifts", art: { shape: "star", lines: ["20", "CRATES"], bg: GOLD_BRIGHT, fg: RED } },
 
   // The shop: a day or two of coins each.
   { id: "pi", group: "shop", price: 80, art: { shape: "circle", lines: ["π"], bg: RED, fg: CREAM } },
@@ -105,4 +118,4 @@ export function stickerById(id: string) {
 export const SHOP_STICKERS = STICKERS.filter((s) => s.price !== undefined);
 
 /** The order the album shows its pages in. */
-export const STICKER_GROUPS: StickerGroup[] = ["quota", "interrogation", "newspeak", "streak", "atzar", "shop"];
+export const STICKER_GROUPS: StickerGroup[] = ["quota", "interrogation", "newspeak", "streak", "atzar", "gifts", "shop"];

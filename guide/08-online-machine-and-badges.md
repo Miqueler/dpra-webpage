@@ -42,6 +42,17 @@ points, one that a single number earns is worth 100,000,000. The points are
 worked out by trying every possible roll and are saved in
 `src/lib/atzar/badge-stats.json`, which you regenerate with one command.
 
+## Badges citizens propose
+
+Citizens propose badges at `/atzar/badges`, with a title and a description,
+and follow there what became of them. Each may have five waiting at once.
+Admins see every proposal under **Badge proposals** in `/admin`, waiting ones
+first, and approve, reject, put back under review or delete each one.
+
+Approving a proposal only tells its author it was approved: the machine does
+not change. To bring it in, create the badge as below in an update of the
+code, using the proposal's title and description as the starting point.
+
 ## Creating a badge
 
 1. Open `src/lib/atzar/badges.ts` and add an entry to the `BADGES` list:

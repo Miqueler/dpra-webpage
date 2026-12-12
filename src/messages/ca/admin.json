@@ -66,7 +66,8 @@
     "rolls": "Tirades",
     "delete": "Elimina el ciutadà",
     "bulletin": "Butlletí de la setmana",
-    "stickers": "Adhesius"
+    "stickers": "Assoliments",
+    "gifts": "Regalar"
   },
   "empty": "No s'ha trobat cap ciutadà al registre.",
   "rankForm": {
@@ -138,21 +139,57 @@
     "roll_purchase": "Compra de tirada",
     "game_reward": "Recompensa de joc diari",
     "streak_bonus": "Premi de ratxa",
-    "sticker_purchase": "Compra d'adhesiu",
+    "sticker_purchase": "Compra d'assoliment",
     "lootbox_purchase": "Compra de caixa",
-    "hat_duplicate": "Barret repetit"
+    "hat_duplicate": "Barret repetit",
+    "lootbox_gift": "Regal de caixa"
   },
   "stickers": {
-    "title": "Adhesius",
-    "hint": "Treure un adhesiu comprat a la botiga no en retorna les monedes.",
-    "empty": "Cap adhesiu.",
+    "title": "Assoliments",
+    "hint": "Treure un assoliment comprat a la botiga no en retorna les monedes.",
+    "empty": "Cap assoliment.",
     "remove": "Treu {name}",
-    "confirm": "Vols treure {name} de l'àlbum d'aquest ciutadà? Les monedes no es retornen."
+    "confirm": "Vols treure {name} dels assoliments d'aquest ciutadà? Les monedes no es retornen."
   },
   "supabaseUsage": {
     "title": "Ús de Supabase",
     "database": "Base de dades",
     "databaseQuota": "{percent}% dels {quota} de base de dades del pla gratuït de Supabase.",
     "databaseUnavailable": "No s'ha pogut llegir la mida de la base de dades."
+  },
+  "badgeProposals": {
+    "title": "Propostes d'insígnies",
+    "hint": "Insígnies que els ciutadans proposen per a l'ATZAR. Aprovar-ne una no l'afegeix a la màquina: cal afegir-la a mà a src/lib/atzar/badges.ts en una actualització del codi.",
+    "empty": "Encara no hi ha propostes.",
+    "byline": "De {author}, {date}",
+    "reviewed": "revisada per {by}, {date}",
+    "accept": "Aprova",
+    "reject": "Rebutja",
+    "reopen": "Torna a revisió",
+    "delete": "Elimina",
+    "confirmDelete": "Vols eliminar la proposta «{title}»?",
+    "status": {
+      "pending": "En revisió",
+      "accepted": "Aprovada",
+      "rejected": "Rebutjada"
+    }
+  },
+  "gifts": {
+    "lootboxes": "Caixes",
+    "lootboxesSubmit": "Regala caixes",
+    "lootboxesDone": "{count, plural, one {# caixa regalada} other {# caixes regalades}}.",
+    "waiting": "Caixes regalades per obrir: {count}.",
+    "hat": "Barret",
+    "hatSubmit": "Regala el barret",
+    "hatDone": "Barret regalat.",
+    "sticker": "Assoliment",
+    "stickerSubmit": "Regala l'assoliment",
+    "stickerDone": "Assoliment regalat.",
+    "choose": "Tria…",
+    "owned": "(el té)",
+    "errors": {
+      "already_owned": "El ciutadà ja el té.",
+      "invalid_amount": "Entre 1 i 100 caixes."
+    }
   }
 }

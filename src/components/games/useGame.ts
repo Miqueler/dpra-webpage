@@ -8,6 +8,8 @@ import type { GameStatus } from "@/lib/games/types";
 
 export type GameState<View> = { status: GameStatus; score: number | null; view: View };
 export type Mode = "daily" | "practice";
+/** Options a practice game is dealt with: Newspeak's any length, the Plan's extra operators. */
+export type PracticeOptions = { anyLength?: boolean; extraOps?: boolean };
 
 export type GameHandle<View> = {
   state: GameState<View> | null;
@@ -16,8 +18,8 @@ export type GameHandle<View> = {
   error: string | null;
   send: (move: unknown) => Promise<boolean>;
   clearError: () => void;
-  /** Practice only: deal a new puzzle. */
-  restart: () => void;
+  /** Practice only: deal a new puzzle, of any length if asked (Newspeak). */
+  restart: (options?: PracticeOptions) => void;
   /** Stickers the last move earned that the citizen did not have yet. */
   newStickers: string[];
 };
@@ -39,7 +41,9 @@ export function useGame<View>(
   const locale = language ?? pageLocale;
   const router = useRouter();
   const [state, setState] = useState(initial);
-  const [practice, setPractice] = useState<{ id: string; moves: unknown[] } | null>(null);
+  const [practice, setPractice] = useState<
+    ({ id: string; moves: unknown[] } & PracticeOptions) | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
   const [newStickers, setNewStickers] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
@@ -57,16 +61,19 @@ export function useGame<View>(
     [slug, mode, locale],
   );
 
-  const restart = useCallback(() => {
+  const restart = useCallback((options?: PracticeOptions) => {
     setError(null);
     const id = crypto.randomUUID();
+    const dealt: { id: string; moves: unknown[] } & PracticeOptions = { id, moves: [] };
+    if (options?.anyLength) dealt.anyLength = true;
+    if (options?.extraOps) dealt.extraOps = true;
     startTransition(async () => {
-      const { ok, data } = await post({ practice: { id, moves: [] } });
+      const { ok, data } = await post({ practice: dealt });
       if (!ok) {
         setError(data.error ?? "failed");
         return;
       }
-      setPractice({ id, moves: [] });
+      setPractice(dealt);
       setState({ status: data.status, score: data.score, view: data.view });
     });
   }, [post]);
@@ -89,7 +96,7 @@ export function useGame<View>(
           }
           if (data.stickers?.length) setNewStickers(data.stickers);
           if (mode === "practice" && practice && data.moves) {
-            setPractice({ id: practice.id, moves: data.moves });
+            setPractice({ ...practice, moves: data.moves });
           }
           // The day's results list includes this game once it is over.
           if (mode === "daily" && data.status !== "playing") router.refresh();

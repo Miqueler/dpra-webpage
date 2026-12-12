@@ -33,11 +33,13 @@ export function stickersEarned(
   if (slug === "quota") {
     const view = state.view as QuotaView;
     for (const move of moves as QuotaMove[]) {
-      if (move.kind === "combine") earned.push(OPERATOR_STICKERS[move.op]);
+      if (move.kind === "combine" && move.op in OPERATOR_STICKERS) {
+        earned.push(OPERATOR_STICKERS[move.op as Operator]);
+      }
     }
     if (won) {
       earned.push("quota-met");
-      const ops = new Set(view.steps.map((step) => step.op));
+      const ops = new Set(view.steps.map((step) => ("op" in step ? step.op : step.fn)));
       if (ops.size === 4) earned.push("quota-all-ops");
       // Five combinations leave one number: all six were used.
       if (view.steps.length === view.numbers.length - 1) earned.push("quota-six");

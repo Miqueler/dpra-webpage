@@ -48,7 +48,7 @@ describe("GameScreen", () => {
   });
 
   it("explains a refused move", async () => {
-    const daily = newspeak.play({ answer: "party" }, []);
+    const daily = newspeak.play({ answer: "party", maxLetters: 8 }, []);
     fetchMock.mockImplementation(() => answer({ error: "not_a_word", ...daily }, 400));
     renderWithIntl(<GameScreen slug="newspeak" title="Newspeak" number={1} daily={daily} />);
 
@@ -58,7 +58,7 @@ describe("GameScreen", () => {
   });
 
   it("offers a shareable result and more practice once the daily game is over", async () => {
-    const won = newspeak.play({ answer: "party" }, ["power", "party"]);
+    const won = newspeak.play({ answer: "party", maxLetters: 8 }, ["power", "party"]);
     renderWithIntl(<GameScreen slug="newspeak" title="Newspeak" number={7} daily={won} />);
 
     expect(screen.getByText(/Solved in 2 guesses/)).toBeVisible();
@@ -72,8 +72,8 @@ describe("GameScreen", () => {
 
 describe("Newspeak board", () => {
   it("sends a typed word from the on-screen keyboard", async () => {
-    const daily = newspeak.play({ answer: "party" }, []);
-    const after = newspeak.play({ answer: "party" }, ["pact"]);
+    const daily = newspeak.play({ answer: "party", maxLetters: 8 }, []);
+    const after = newspeak.play({ answer: "party", maxLetters: 8 }, ["pact"]);
     fetchMock.mockImplementation(() => answer(after));
     renderWithIntl(<GameScreen slug="newspeak" title="Newspeak" number={1} daily={daily} />);
 
@@ -92,7 +92,7 @@ describe("Newspeak board", () => {
         slug="newspeak"
         title="Newspeak"
         number={1}
-        daily={newspeak.play({ answer: "party" }, [])}
+        daily={newspeak.play({ answer: "party", maxLetters: 8 }, [])}
         language="es"
       />,
     );
@@ -109,7 +109,7 @@ describe("Newspeak board", () => {
         slug="newspeak"
         title="Newspeak"
         number={1}
-        daily={newspeak.play({ answer: "party" }, [])}
+        daily={newspeak.play({ answer: "party", maxLetters: 8 }, [])}
         language="en"
       />,
     );
@@ -119,10 +119,10 @@ describe("Newspeak board", () => {
   });
 
   it("shows the stickers a move has earned", async () => {
-    const after = newspeak.play({ answer: "party" }, ["party"]);
+    const after = newspeak.play({ answer: "party", maxLetters: 8 }, ["party"]);
     fetchMock.mockImplementation(() => answer({ ...after, stickers: ["newspeak-quick", "newspeak-won"] }));
     renderWithIntl(
-      <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party" }, [])} />,
+      <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party", maxLetters: 8 }, [])} />,
     );
     await userEvent.keyboard("party{Enter}");
 
@@ -131,16 +131,62 @@ describe("Newspeak board", () => {
     expect(notice).toHaveTextContent(g("stickers.items.newspeak-won.name"));
     expect(within(notice).getByRole("link", { name: g("stickers.album.toAlbum") })).toHaveAttribute(
       "href",
-      "/games/stickers",
+      "/games/achievements",
     );
   });
 
   it("cannot send fewer than four letters", async () => {
     renderWithIntl(
-      <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party" }, [])} />,
+      <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party", maxLetters: 8 }, [])} />,
     );
     await userEvent.keyboard("abc");
     expect(screen.getByRole("button", { name: g("newspeak.enter") })).toBeDisabled();
+  });
+
+  it("hints that the daily word may have up to 8 letters, and stops typing there", async () => {
+    renderWithIntl(
+      <GameScreen slug="newspeak" title="Newspeak" number={1} daily={newspeak.play({ answer: "party", maxLetters: 8 }, [])} />,
+    );
+    expect(screen.getByText("The word has 4 to 8 letters: its length is secret. Type as many as you think it has.")).toBeVisible();
+    // Eight tiles to fill in the row being typed, not just four.
+    const row = screen.getByRole("row", { name: g("newspeak.current") });
+    expect(row.children).toHaveLength(8);
+    await userEvent.keyboard("abcdefghij");
+    expect(row.textContent).toBe("abcdefgh");
+    // The switch belongs to practice alone.
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("deals a practice word of any length when asked, and takes long guesses", async () => {
+    const short = newspeak.play({ answer: "party", maxLetters: 8 }, []);
+    const open = newspeak.play({ answer: "revolution", maxLetters: null }, []);
+    fetchMock.mockImplementation((_url, init: RequestInit) =>
+      answer({ ...(JSON.parse(init.body as string).practice.anyLength ? open : short), moves: [] }),
+    );
+    renderWithIntl(<GameScreen slug="newspeak" title="Newspeak" number={1} daily={null} />);
+
+    const toggle = await screen.findByRole("switch", { name: new RegExp(g("newspeak.anyLength")) });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    await waitFor(() => expect(sent()).toMatchObject({ mode: "practice", practice: { moves: [] } }));
+    expect(sent().practice.anyLength).toBeUndefined();
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    await waitFor(() => expect(sent(1)).toMatchObject({ practice: { moves: [], anyLength: true } }));
+    expect(await screen.findByText(g("newspeak.anyLengthHint"))).toBeVisible();
+
+    await userEvent.keyboard("revolution");
+    expect(screen.getByRole("row", { name: g("newspeak.current") }).textContent).toContain("revolution");
+    fetchMock.mockImplementation(() =>
+      answer({ ...newspeak.play({ answer: "revolution", maxLetters: null }, ["revolution"]), moves: ["revolution"] }),
+    );
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(sent(2)).toMatchObject({ move: "revolution", practice: { anyLength: true } }));
+    expect(await screen.findByText("revolution", { selector: "span.text-xl" })).toBeVisible();
+
+    // Another puzzle keeps the length chosen.
+    await userEvent.click(screen.getByRole("button", { name: g("screen.another") }));
+    await waitFor(() => expect(sent(3)).toMatchObject({ practice: { moves: [], anyLength: true } }));
   });
 });
 
@@ -178,5 +224,31 @@ describe("Five-Year Plan board", () => {
     );
     expect(await numbers.findByRole("button", { name: "700" })).toBeVisible();
     expect(screen.getByText(/100 × 7 =/)).toBeVisible();
+  });
+});
+
+describe("Five-Year Plan's extra operators", () => {
+  it("are switched on in practice, and an operation on one number applies at once", async () => {
+    const puzzle = { numbers: [100, 7, 3, 2, 5, 1], target: 703 };
+    fetchMock.mockImplementation((_url, init: RequestInit) => {
+      const body = JSON.parse(init.body as string);
+      const extra = body.practice?.extraOps === true;
+      const moves = body.move ? [body.move] : [];
+      return answer({ ...quota.play({ ...puzzle, extra }, moves), moves });
+    });
+    renderWithIntl(<GameScreen slug="quota" title="Five-Year Plan" number={1} daily={null} />);
+
+    const toggle = await screen.findByRole("switch", { name: new RegExp(g("quota.extraOps")) });
+    expect(screen.queryByRole("button", { name: g("quota.fns.factorial") })).toBeNull();
+    await userEvent.click(toggle);
+    await waitFor(() => expect(sent(1)).toMatchObject({ practice: { moves: [], extraOps: true } }));
+
+    const numbers = within(await screen.findByLabelText(g("quota.numbers")));
+    await userEvent.click(numbers.getByRole("button", { name: "3" }));
+    await userEvent.click(screen.getByRole("button", { name: g("quota.fns.factorial") }));
+    await waitFor(() =>
+      expect(sent(2)).toMatchObject({ move: { kind: "apply", a: 2, fn: "factorial" }, practice: { extraOps: true } }),
+    );
+    expect(await screen.findByText("3! =")).toBeVisible();
   });
 });

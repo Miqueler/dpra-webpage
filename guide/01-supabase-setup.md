@@ -78,7 +78,7 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0017_best_rolls.sql` (the best ATZAR rolls of the
    day, the week and all time, shown on `/atzar`), then
    `supabase/migrations/0018_stickers.sql` (the sticker album at
-   `/games/stickers` and the shop at `/games/shop`; the shop's prices are in
+   `/games/achievements` and the shop at `/games/shop`; the shop's prices are in
    the `stickers` table, and must match `src/lib/cosmetics/catalog.ts`), then
    `supabase/migrations/0019_lootboxes_and_hats.sql` (supply crates at
    `/games/lootbox` and the hats worn on profile pictures; the odds and the
@@ -89,7 +89,13 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0021_sticker_likes.sql` (likes on the sticker
    conquests at `/stickers`, and the feed sorted by them), then
    `supabase/migrations/0022_database_usage.sql` (lets `/admin` show how much
-   of the free plan's 500 MB database is used).
+   of the free plan's 500 MB database is used), then
+   `supabase/migrations/0023_atzar_tier_achievements.sql` (an achievement for
+   each tier an ATZAR roll can land in, given for past rolls too), then
+   `supabase/migrations/0024_badge_proposals.sql` (citizens propose badges at
+   `/atzar/badges`, and admins review them in `/admin`), then
+   `supabase/migrations/0025_daily_results_with_avatars.sql` (each game's
+   results of the day show every citizen's picture and hat).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

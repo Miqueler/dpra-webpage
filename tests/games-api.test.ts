@@ -100,7 +100,48 @@ describe("practice", () => {
     expect(body.stickers).toBeUndefined();
   });
 
-  it("refuses a made-up id or too many moves", async () => {
+  it("deals Newspeak of any length when asked, and takes a long guess only then", async () => {
+    const anyLength = { kind: "practice", id, anyLength: true } as const;
+    const open = await (
+      await call("newspeak", { mode: "practice", locale: "en", practice: { id, moves: [], anyLength: true } })
+    ).json();
+    expect(open.view.maxLetters).toBeNull();
+
+    const long = await (
+      await call("newspeak", {
+        mode: "practice",
+        locale: "en",
+        practice: { id, moves: [], anyLength: true },
+        move: "revolution",
+      })
+    ).json();
+    expect(long.moves).toEqual(["revolution"]);
+    expect(long.view.guesses[0].word).toBe("revolution");
+    expect(puzzleFor("newspeak", anyLength, "en").maxLetters).toBeNull();
+
+    const refused = await call("newspeak", {
+      mode: "practice",
+      locale: "en",
+      practice: { id, moves: [] },
+      move: "revolution",
+    });
+    expect(refused.status).toBe(400);
+    expect((await refused.json()).error).toBe("length");
+  });
+
+    it("deals the Plan's extra operators only when asked", async () => {
+    const plain = await (await call("quota", { mode: "practice", practice: { id, moves: [] } })).json();
+    expect(plain.view.extra).toBe(false);
+    const extra = await (
+      await call("quota", { mode: "practice", practice: { id, moves: [], extraOps: true }, move: { kind: "apply", a: 0, fn: "square" } })
+    ).json();
+    expect(extra.view.extra).toBe(true);
+    expect(extra.moves).toEqual([{ kind: "apply", a: 0, fn: "square" }]);
+    const refused = await call("quota", { mode: "practice", practice: { id, moves: [] }, move: { kind: "apply", a: 0, fn: "square" } });
+    expect(refused.status).toBe(400);
+  });
+
+    it("refuses a made-up id or too many moves", async () => {
     expect((await call("quota", { mode: "practice", practice: { id: "x", moves: [] } })).status).toBe(400);
     const moves = new Array(30).fill({ kind: "accuse", n: 1 });
     expect((await call("interrogation", { mode: "practice", practice: { id, moves } })).status).toBe(400);

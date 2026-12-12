@@ -41,7 +41,10 @@
     "conflict": "This game was played in another window. It has been reloaded.",
     "unauthorized": "Log in to play the daily puzzle.",
     "failed": "Something went wrong. Try again.",
-    "unknown_game": "There is no such game."
+    "unknown_game": "There is no such game.",
+    "not_real": "That has no real result, citizen.",
+    "too_large": "Too large a figure even for the Plan.",
+    "factorial": "Factorials only of whole numbers from 0 to 20."
   },
   "atzar": {
     "name": "ATZAR",
@@ -56,7 +59,8 @@
       "Guess the word in 8 tries. It has between 4 and 8 letters, but nobody will tell you how many.",
       "Each guess must be a real word of 4 to 8 letters. Accents do not matter.",
       "Red: the letter is in the word, in that place. Gold: it is in the word, somewhere else. Dark: it is not in the word.",
-      "A letter past the end of the word can never be red. That is how the word's length gives itself away."
+      "A letter past the end of the word can never be red. That is how the word's length gives itself away.",
+      "In practice you can switch on words of any length: the word may then be much longer than 8 letters."
     ],
     "board": "Your guesses",
     "current": "The word you are typing",
@@ -66,7 +70,11 @@
     "won": "Solved in {count, plural, one {# guess} other {# guesses}}. The word was",
     "lost": "Out of guesses. The word was",
     "language": "Word in",
-    "results": "Results for #{number} in {language}"
+    "results": "Results for #{number} in {language}",
+    "lengthHint": "The word has 4 to {max} letters: its length is secret. Type as many as you think it has.",
+    "anyLengthHint": "Any length: the word may have 4 letters or many more. Type as many as you think it has.",
+    "anyLength": "Words of any length",
+    "anyLengthBody": "Practice only. The word may be longer than 8 letters, and so may your guesses."
   },
   "interrogation": {
     "name": "The Interrogation",
@@ -93,7 +101,8 @@
     "no": "No",
     "guilty": "Guilty",
     "innocent": "Innocent",
-    "theLie": "the lie"
+    "theLie": "the lie",
+    "zoomed": "Zoomed in on {from}–{to}"
   },
   "quota": {
     "name": "Five-Year Plan",
@@ -103,7 +112,8 @@
       "Combine the numbers to reach the quota. Tap a number, an operation, then another number: the two are replaced by the result.",
       "Only whole, positive results are allowed. You do not have to use every number.",
       "Undo as often as you like. Reaching the quota exactly ends the game in triumph.",
-      "If the quota is beyond you, report your closest figure. Your score is how far off it was."
+      "If the quota is beyond you, report your closest figure. Your score is how far off it was.",
+      "In practice you can switch on extra operators: powers, roots, logarithms and factorials. Results may then have decimals or be negative."
     ],
     "quota": "Quota",
     "numbers": "Your numbers",
@@ -112,7 +122,10 @@
       "add": "Add",
       "subtract": "Subtract",
       "multiply": "Multiply",
-      "divide": "Divide"
+      "divide": "Divide",
+      "power": "Power: the first to the second",
+      "root": "Root: of the first, of the second's degree",
+      "log": "Logarithm: of the first, in base the second"
     },
     "pickNumber": "Tap a number.",
     "pickOperation": "{n} … choose an operation.",
@@ -121,7 +134,22 @@
     "reset": "Start over",
     "submit": "Report closest figure",
     "won": "Quota met in {count, plural, one {# step} other {# steps}}. The Plan is fulfilled.",
-    "lost": "Reported figure: {best}, {off} off the quota. The Plan was fulfilled anyway."
+    "lost": "Reported figure: {best}, {off} off the quota. The Plan was fulfilled anyway.",
+    "extraOps": "Extra operators",
+    "extraOpsBody": "Practice only. Powers, roots, logarithms and factorials, with decimals and negative numbers.",
+    "functions": "Operations on one number",
+    "pickOperationExtra": "{n} … choose an operation, or one that works on this number alone.",
+    "fns": {
+      "sqrt": "Square root",
+      "cbrt": "Cube root",
+      "square": "Square",
+      "ln": "Natural logarithm",
+      "log10": "Logarithm in base 10",
+      "factorial": "Factorial"
+    },
+    "pickPower": "{n} to the power of … tap another number.",
+    "pickRoot": "The root of {n} of degree … tap another number.",
+    "pickLog": "The logarithm of {n} in base … tap another number."
   },
   "stickers": {
     "groups": {
@@ -130,45 +158,46 @@
       "newspeak": "Newspeak",
       "streak": "Streaks",
       "atzar": "ATZAR",
+      "gifts": "Gifts",
       "shop": "From the shop"
     },
     "album": {
       "eyebrow": "Ministry of Recreation",
-      "title": "Sticker album",
-      "intro": "Stickers are earned by playing, or bought in the shop. For now the Ministry keeps them here, in your file.",
-      "count": "{owned} of {total} stickers",
-      "loggedOut": "Only citizens keep an album. Log in to start yours.",
+      "title": "Achievements",
+      "intro": "Achievements are earned by playing, or bought in the shop. For now the Ministry keeps them here, in your file.",
+      "count": "{owned} of {total} achievements",
+      "loggedOut": "Only citizens earn achievements. Log in to start yours.",
       "login": "Log in",
       "locked": "Not yet yours",
       "inShop": "In the shop · {price}¤",
       "toShop": "Go to the shop",
-      "toAlbum": "Your album",
+      "toAlbum": "Your achievements",
       "back": "All games"
     },
     "shop": {
       "eyebrow": "Ministry of Recreation",
-      "title": "Sticker shop",
-      "intro": "Mathematical stickers, issued by the State, for DPRA coins. Each one is sold once to each citizen.",
+      "title": "Achievement shop",
+      "intro": "Mathematical achievements, issued by the State, for DPRA coins. Each one is sold once to each citizen.",
       "balance": "Your balance: {coins}¤",
       "buy": "Buy · {price}¤",
-      "owned": "In your album",
+      "owned": "Already yours",
       "cannotAfford": "Not enough coins",
       "confirm": "Buy {name} for {price}¤?",
-      "bought": "{name} is in your album.",
-      "loggedOut": "Log in to buy stickers.",
+      "bought": "{name} is among your achievements.",
+      "loggedOut": "Log in to buy achievements.",
       "errors": {
         "insufficient_coins": "Not enough DPRA coins, citizen.",
-        "already_owned": "You already have this sticker.",
-        "not_for_sale": "This sticker is not for sale.",
+        "already_owned": "You already have this achievement.",
+        "not_for_sale": "This achievement is not for sale.",
         "failed": "The purchase failed. Try again."
       }
     },
-    "earned": "{count, plural, one {# new sticker} other {# new stickers}}:",
+    "earned": "{count, plural, one {# new achievement} other {# new achievements}}:",
     "hub": {
-      "album": "Sticker album",
-      "albumBody": "Earn stickers by playing; see the ones you have.",
-      "shop": "Sticker shop",
-      "shopBody": "Spend DPRA coins on mathematical stickers.",
+      "album": "Achievements",
+      "albumBody": "Earn achievements by playing; see the ones you have.",
+      "shop": "Achievement shop",
+      "shopBody": "Spend DPRA coins on mathematical achievements.",
       "crates": "Supply crates",
       "cratesBody": "100¤ a crate, one random hat inside. Hats are found nowhere else."
     },
@@ -245,6 +274,42 @@
         "name": "Probability",
         "hint": "Roll on ATZAR for the first time."
       },
+      "atzar-trash": {
+        "name": "Trash roll",
+        "hint": "Land a trash roll on ATZAR."
+      },
+      "atzar-common": {
+        "name": "Common roll",
+        "hint": "Land a common roll on ATZAR."
+      },
+      "atzar-uncommon": {
+        "name": "Uncommon roll",
+        "hint": "Land an uncommon roll on ATZAR."
+      },
+      "atzar-rare": {
+        "name": "Rare roll",
+        "hint": "Land a rare roll on ATZAR."
+      },
+      "atzar-epic": {
+        "name": "Epic roll",
+        "hint": "Land an epic roll on ATZAR."
+      },
+      "atzar-anomaly": {
+        "name": "Anomalous roll",
+        "hint": "Land an anomalous roll on ATZAR."
+      },
+      "atzar-mythic": {
+        "name": "Mythic roll",
+        "hint": "Land a mythic roll on ATZAR."
+      },
+      "good-friend": {
+        "name": "Good friend",
+        "hint": "Gift a supply crate to another citizen."
+      },
+      "good-friend-20": {
+        "name": "Comrade of the year",
+        "hint": "Gift 20 supply crates to other citizens."
+      },
       "pi": {
         "name": "Pi"
       },
@@ -315,11 +380,25 @@
     "copies": "×{count}",
     "unknown": "Not found yet",
     "toProfile": "Choose your hat in your file",
+    "credits": "Hat drawings by Delapouite and Lorc, from game-icons.net, under CC BY 3.0; recoloured.",
+    "gifts": "You have {count, plural, one {# gifted crate} other {# gifted crates}}",
+    "giftsFrom": "From {names}",
+    "fromAdmin": "the Commissariat",
+    "openGift": "Open a gifted crate · free",
+    "giftTitle": "Gift a crate",
+    "giftIntro": "Buy a crate for another citizen, {price}¤. They open it whenever they like.",
+    "giftTo": "Citizen's username",
+    "giftSubmit": "Gift a crate · {price}¤",
+    "giftSending": "Sending…",
+    "giftSent": "A crate is on its way to {name}.",
+    "giftsSent": "You have gifted {count, plural, one {# crate} other {# crates}}",
     "errors": {
       "insufficient_coins": "Not enough DPRA coins, citizen.",
-      "failed": "The crate could not be opened. Try again."
-    },
-    "credits": "Hat drawings by Delapouite and Lorc, from game-icons.net, under CC BY 3.0; recoloured."
+      "failed": "The crate could not be opened. Try again.",
+      "unknown_citizen": "No citizen goes by that name.",
+      "gift_to_self": "Gifts to yourself are bourgeois, citizen.",
+      "no_gift": "You have no gifted crates left."
+    }
   },
   "hats": {
     "names": {

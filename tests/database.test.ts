@@ -1892,6 +1892,116 @@ describe("lootboxes and hats", () => {
   });
 });
 
+describe("gifts", () => {
+  type Opened = { hat: string; rarity: string; duplicate: boolean; refund: number };
+
+  async function stickers(userId: string) {
+    const rows = await db.admin<{ sticker: string; source: string }>(
+      "select sticker, source from citizen_stickers where user_id = $1 order by sticker",
+      [userId],
+    );
+    return rows;
+  }
+
+  it("lets a citizen buy a crate for another, who opens it for free", async () => {
+    const giver = await citizen();
+    const friend = await citizen();
+    await db.admin("update profiles set coins = 500 where id = $1", [giver.id]);
+
+    const earned = await db.as<{ gift_lootbox: string }>(giver.id, "select gift_lootbox($1)", [
+      friend.username.toUpperCase(),
+    ]);
+    expect(earned.map((r) => r.gift_lootbox)).toEqual(["good-friend"]);
+    expect((await db.profile(giver.id)).coins).toBe(400);
+    expect((await db.ledger(giver.id)).filter(([, reason]) => reason === "lootbox_gift")).toHaveLength(1);
+
+    // The friend sees the gift, and the giver sees it was sent.
+    expect(await db.as(friend.id, "select sender from lootbox_gifts where opened_at is null")).toEqual([
+      { sender: giver.id },
+    ]);
+    const before = (await db.profile(friend.id)).coins;
+    const [box] = await db.as<Opened>(friend.id, "select * from open_gift_lootbox()");
+    expect(box.duplicate).toBe(false);
+    expect((await db.profile(friend.id)).coins).toBe(before);
+    expect(await db.admin("select hat from citizen_hats where user_id = $1", [friend.id])).toEqual([
+      { hat: box.hat },
+    ]);
+    await expect(db.as(friend.id, "select * from open_gift_lootbox()")).rejects.toThrow(/no_gift/);
+    // Only the recipient can open it.
+    await expect(db.as(giver.id, "select * from open_gift_lootbox()")).rejects.toThrow(/no_gift/);
+  });
+
+  it("refuses gifts to yourself, to nobody, and without the coins", async () => {
+    const me = await citizen(); // 50 coins
+    const other = await citizen();
+    await expect(db.as(me.id, "select gift_lootbox($1)", [other.username])).rejects.toThrow(/insufficient_coins/);
+    await db.admin("update profiles set coins = 500 where id = $1", [me.id]);
+    await expect(db.as(me.id, "select gift_lootbox($1)", [me.username])).rejects.toThrow(/gift_to_self/);
+    await expect(db.as(me.id, "select gift_lootbox('nobody-at-all')")).rejects.toThrow(/unknown_citizen/);
+    await expect(db.as(null, "select gift_lootbox($1)", [other.username])).rejects.toThrow();
+    expect((await db.profile(me.id)).coins).toBe(500);
+  });
+
+  it("earns Good friend for the first gift and the next achievement for the twentieth", async () => {
+    const giver = await citizen();
+    const friend = await citizen();
+    await db.admin("update profiles set coins = 5000 where id = $1", [giver.id]);
+    const earned: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      const rows = await db.as<{ gift_lootbox: string }>(giver.id, "select gift_lootbox($1)", [friend.username]);
+      earned.push(...rows.map((r) => `${i + 1}:${r.gift_lootbox}`));
+    }
+    expect(earned).toEqual(["1:good-friend", "20:good-friend-20"]);
+    expect((await db.profile(giver.id)).coins).toBe(3000);
+  });
+
+  it("lets an admin gift lootboxes, hats and any achievement, and nobody else", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+
+    await db.as(admin.id, "select admin_gift_lootboxes($1, 3)", [me.id]);
+    expect(await db.as(me.id, "select from_admin from lootbox_gifts where opened_at is null")).toEqual([
+      { from_admin: true },
+      { from_admin: true },
+      { from_admin: true },
+    ]);
+    // An admin's gifts cost nothing and earn no achievements.
+    expect(await db.ledger(admin.id)).not.toContainEqual(expect.arrayContaining(["lootbox_gift"]));
+    expect(await stickers(admin.id)).toEqual([]);
+    await expect(db.as(admin.id, "select admin_gift_lootboxes($1, 0)", [me.id])).rejects.toThrow(/invalid_amount/);
+
+    await db.as(admin.id, "select admin_give_hat($1, 'imperial-crown')", [me.id]);
+    expect(await db.as(admin.id, "select hat from citizen_hats where user_id = $1", [me.id])).toEqual([
+      { hat: "imperial-crown" },
+    ]);
+    await expect(db.as(admin.id, "select admin_give_hat($1, 'imperial-crown')", [me.id])).rejects.toThrow(
+      /already_owned/,
+    );
+    await expect(db.as(admin.id, "select admin_give_hat($1, 'no-such-hat')", [me.id])).rejects.toThrow(/unknown_hat/);
+
+    await db.as(admin.id, "select admin_give_sticker($1, 'pi')", [me.id]);
+    await db.as(admin.id, "select admin_give_sticker($1, 'atzar-mythic')", [me.id]);
+    expect(await stickers(me.id)).toEqual([
+      { sticker: "atzar-mythic", source: "gift" },
+      { sticker: "pi", source: "gift" },
+    ]);
+    await expect(db.as(admin.id, "select admin_give_sticker($1, 'pi')", [me.id])).rejects.toThrow(/already_owned/);
+
+    const other = await citizen();
+    await expect(db.as(other.id, "select admin_gift_lootboxes($1, 1)", [other.id])).rejects.toThrow(/Commissariat/);
+    await expect(db.as(other.id, "select admin_give_hat($1, 'fedora')", [other.id])).rejects.toThrow(/Commissariat/);
+    await expect(db.as(other.id, "select admin_give_sticker($1, 'pi')", [other.id])).rejects.toThrow(/Commissariat/);
+  });
+
+  it("lets nobody write gifts or call the hat draw directly", async () => {
+    const me = await citizen();
+    await expect(
+      db.as(me.id, "insert into lootbox_gifts (recipient, sender) values ($1, $1)", [me.id]),
+    ).rejects.toThrow();
+    await expect(db.as(me.id, "select * from draw_hat($1)", [me.id])).rejects.toThrow();
+  });
+});
+
 describe("remove_sticker", () => {
   it("lets an admin see a citizen's album and take a sticker out, without refunding it", async () => {
     const admin = await commissar();
@@ -1996,5 +2106,140 @@ describe("database_usage", () => {
     expect(Number(bytes)).toBeGreaterThan(0);
     await expect(db.as(me.id, "select database_usage()")).rejects.toThrow(/Only the Commissariat/);
     await expect(db.as(null, "select database_usage()")).rejects.toThrow();
+  });
+});
+
+describe("badge proposals", () => {
+  async function propose(userId: string, title = "Perfect number", description = "Equals the sum of its divisors.") {
+    const [row] = await db.as<{ id: string; status: string }>(
+      userId,
+      "insert into badge_proposals (user_id, title, description) values ($1, $2, $3) returning id, status",
+      [userId, title, description],
+    );
+    return row;
+  }
+
+  it("lets a citizen propose a badge, which waits for review", async () => {
+    const me = await citizen();
+    expect((await propose(me.id)).status).toBe("pending");
+    expect(await db.as(me.id, "select title, status, reviewed_by from badge_proposals")).toEqual([
+      { title: "Perfect number", status: "pending", reviewed_by: null },
+    ]);
+  });
+
+  it("refuses proposals in someone else's name, already reviewed, empty or too long", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    await expect(
+      db.as(me.id, "insert into badge_proposals (user_id, title, description) values ($1, 'x', 'y')", [other.id]),
+    ).rejects.toThrow();
+    await expect(
+      db.as(me.id, "insert into badge_proposals (user_id, title, description, status) values ($1, 'x', 'y', 'accepted')", [
+        me.id,
+      ]),
+    ).rejects.toThrow();
+    await expect(propose(me.id, "   ")).rejects.toThrow();
+    await expect(propose(me.id, "x".repeat(61))).rejects.toThrow();
+    await expect(propose(me.id, "Fine", "x".repeat(501))).rejects.toThrow();
+    await expect(db.as(null, "insert into badge_proposals (user_id, title, description) values ($1, 'x', 'y')", [me.id])).rejects.toThrow();
+  });
+
+  it("keeps no more than five proposals waiting per citizen", async () => {
+    const me = await citizen();
+    for (let i = 0; i < 5; i += 1) await propose(me.id, `Badge ${i}`);
+    await expect(propose(me.id, "One too many")).rejects.toThrow(/too_many_pending/);
+    const admin = await commissar();
+    const [{ id }] = await db.as<{ id: string }>(me.id, "select id from badge_proposals limit 1");
+    await db.as(admin.id, "select review_badge_proposal($1, 'rejected')", [id]);
+    expect((await propose(me.id, "Room again")).status).toBe("pending");
+  });
+
+  it("shows citizens only their own proposals, and admins every one", async () => {
+    const a = await citizen();
+    const b = await citizen();
+    const { id } = await propose(a.id);
+    expect(await db.as(b.id, "select * from badge_proposals where id = $1", [id])).toEqual([]);
+    const admin = await commissar();
+    expect(await db.as(admin.id, "select id from badge_proposals where id = $1", [id])).toEqual([{ id }]);
+  });
+
+  it("lets only admins review, and nobody edit a proposal directly", async () => {
+    const me = await citizen();
+    const { id } = await propose(me.id);
+    await expect(db.as(me.id, "select review_badge_proposal($1, 'accepted')", [id])).rejects.toThrow(/Commissariat/);
+    await expect(
+      db.as(me.id, "update badge_proposals set status = 'accepted' where id = $1 returning id", [id]),
+    ).resolves.toEqual([]);
+
+    const admin = await commissar();
+    await db.as(admin.id, "select review_badge_proposal($1, 'accepted')", [id]);
+    const [row] = await db.as<{ status: string; reviewed_by: string; reviewed_at: string | null }>(
+      me.id,
+      "select status, reviewed_by, reviewed_at from badge_proposals where id = $1",
+      [id],
+    );
+    expect(row.status).toBe("accepted");
+    expect(row.reviewed_by).toBe(admin.id);
+    expect(row.reviewed_at).not.toBeNull();
+
+    await db.as(admin.id, "select review_badge_proposal($1, 'pending')", [id]);
+    expect(await db.as(me.id, "select status, reviewed_by from badge_proposals where id = $1", [id])).toEqual([
+      { status: "pending", reviewed_by: null },
+    ]);
+    await expect(db.as(admin.id, "select review_badge_proposal($1, 'maybe')", [id])).rejects.toThrow();
+    await expect(db.as(admin.id, "select review_badge_proposal($1, 'accepted')", [crypto.randomUUID()])).rejects.toThrow(
+      /Unknown proposal/,
+    );
+  });
+
+  it("lets a citizen withdraw a pending proposal but not a reviewed one, and admins delete any", async () => {
+    const me = await citizen();
+    const admin = await commissar();
+    const first = await propose(me.id, "First");
+    const second = await propose(me.id, "Second");
+    await db.as(admin.id, "select review_badge_proposal($1, 'rejected')", [second.id]);
+
+    await db.as(me.id, "delete from badge_proposals where id = $1", [first.id]);
+    await db.as(me.id, "delete from badge_proposals where id = $1", [second.id]);
+    expect(await db.as(me.id, "select title from badge_proposals")).toEqual([{ title: "Second" }]);
+
+    const other = await citizen();
+    const theirs = await propose(other.id);
+    await db.as(me.id, "delete from badge_proposals where id = $1", [theirs.id]);
+    expect(await db.admin("select id from badge_proposals where id = $1", [theirs.id])).toEqual([{ id: theirs.id }]);
+
+    await db.as(admin.id, "delete from badge_proposals where id = $1", [second.id]);
+    expect(await db.as(me.id, "select * from badge_proposals")).toEqual([]);
+  });
+});
+
+describe("daily_game_results", () => {
+  const TODAY = "(now() at time zone 'Europe/Madrid')::date";
+
+  it("names each citizen and their picture, for the page to draw with their hat", async () => {
+    const username = unique("pictured");
+    const pictured = await db.signUp({ metadata: { username, avatar_url: "https://lh3.example/p.png" } });
+    const plain = await citizen();
+    for (const [id, status] of [
+      [pictured, "won"],
+      [plain.id, "lost"],
+    ]) {
+      await db.admin(
+        `insert into game_sessions (user_id, game, day, locale, moves, move_count, status, finished_at)
+         values ($1, 'interrogation', ${TODAY}, 'en', '[]', 0, $2, now())`,
+        [id, status],
+      );
+    }
+    const rows = await db.as<{ user_id: string; username: string; avatar_url: string | null; status: string }>(
+      plain.id,
+      `select user_id, username, avatar_url, status from daily_game_results('interrogation', ${TODAY})
+       where user_id = any ($1)`,
+      [[pictured, plain.id]],
+    );
+    expect(rows).toEqual([
+      { user_id: pictured, username, avatar_url: "https://lh3.example/p.png", status: "won" },
+      { user_id: plain.id, username: plain.username, avatar_url: null, status: "lost" },
+    ]);
+    await expect(db.as(null, `select * from daily_game_results('interrogation', ${TODAY})`)).rejects.toThrow();
   });
 });

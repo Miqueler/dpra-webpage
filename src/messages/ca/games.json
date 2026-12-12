@@ -41,7 +41,10 @@
     "conflict": "Aquesta partida s'ha jugat en una altra finestra. S'ha tornat a carregar.",
     "unauthorized": "Inicia sessió per jugar l'enigma diari.",
     "failed": "Alguna cosa ha fallat. Torna-ho a provar.",
-    "unknown_game": "Aquest joc no existeix."
+    "unknown_game": "Aquest joc no existeix.",
+    "not_real": "Això no té cap resultat real, ciutadà.",
+    "too_large": "Una xifra massa gran fins i tot per al Pla.",
+    "factorial": "Només factorials de nombres enters de 0 a 20."
   },
   "atzar": {
     "name": "ATZAR",
@@ -56,7 +59,8 @@
       "Endevina la paraula en 8 intents. Té entre 4 i 8 lletres, però ningú no et dirà quantes.",
       "Cada intent ha de ser una paraula real de 4 a 8 lletres. Els accents no compten.",
       "Vermell: la lletra és a la paraula, en aquest lloc. Daurat: és a la paraula, en un altre lloc. Fosc: no és a la paraula.",
-      "Una lletra més enllà del final de la paraula mai no pot ser vermella. Així és com la llargada es delata."
+      "Una lletra més enllà del final de la paraula mai no pot ser vermella. Així és com la llargada es delata.",
+      "A la pràctica pots activar paraules de qualsevol llargada: llavors la paraula pot tenir molt més de 8 lletres."
     ],
     "board": "Els teus intents",
     "current": "La paraula que escrius",
@@ -66,7 +70,11 @@
     "won": "Resolt en {count, plural, one {# intent} other {# intents}}. La paraula era",
     "lost": "Sense intents. La paraula era",
     "language": "Paraula en",
-    "results": "Resultats del núm. {number} en {language}"
+    "results": "Resultats del núm. {number} en {language}",
+    "lengthHint": "La paraula té de 4 a {max} lletres: la llargada és secreta. Escriu-ne tantes com creguis que en té.",
+    "anyLengthHint": "Qualsevol llargada: la paraula pot tenir 4 lletres o moltes més. Escriu-ne tantes com creguis que en té.",
+    "anyLength": "Paraules de qualsevol llargada",
+    "anyLengthBody": "Només a la pràctica. La paraula pot tenir més de 8 lletres, i els teus intents també."
   },
   "interrogation": {
     "name": "L'Interrogatori",
@@ -93,7 +101,8 @@
     "no": "No",
     "guilty": "Culpable",
     "innocent": "Innocent",
-    "theLie": "la mentida"
+    "theLie": "la mentida",
+    "zoomed": "Ampliat de {from} a {to}"
   },
   "quota": {
     "name": "Pla Quinquennal",
@@ -103,7 +112,8 @@
       "Combina els nombres fins a arribar a la quota. Toca un nombre, una operació i un altre nombre: tots dos se substitueixen pel resultat.",
       "Només s'admeten resultats enters i positius. No cal fer servir tots els nombres.",
       "Desfés tantes vegades com vulguis. Arribar a la quota exacta acaba la partida amb èxit.",
-      "Si la quota se't resisteix, informa de la teva xifra més propera. La puntuació és quant t'has desviat."
+      "Si la quota se't resisteix, informa de la teva xifra més propera. La puntuació és quant t'has desviat.",
+      "A la pràctica pots activar operadors extra: potències, arrels, logaritmes i factorials. Llavors els resultats poden tenir decimals o ser negatius."
     ],
     "quota": "Quota",
     "numbers": "Els teus nombres",
@@ -112,7 +122,10 @@
       "add": "Suma",
       "subtract": "Resta",
       "multiply": "Multiplica",
-      "divide": "Divideix"
+      "divide": "Divideix",
+      "power": "Potència: el primer elevat al segon",
+      "root": "Arrel: del primer, d'índex el segon",
+      "log": "Logaritme: del primer, en base el segon"
     },
     "pickNumber": "Toca un nombre.",
     "pickOperation": "{n} … tria una operació.",
@@ -121,7 +134,22 @@
     "reset": "Torna a començar",
     "submit": "Informa de la xifra més propera",
     "won": "Quota complerta en {count, plural, one {# pas} other {# passos}}. El Pla s'ha complert.",
-    "lost": "Xifra informada: {best}, a {off} de la quota. El Pla s'ha complert igualment."
+    "lost": "Xifra informada: {best}, a {off} de la quota. El Pla s'ha complert igualment.",
+    "extraOps": "Operadors extra",
+    "extraOpsBody": "Només a la pràctica. Potències, arrels, logaritmes i factorials, amb decimals i nombres negatius.",
+    "functions": "Operacions sobre un nombre",
+    "pickOperationExtra": "{n} … tria una operació, o una que actuï només sobre aquest nombre.",
+    "fns": {
+      "sqrt": "Arrel quadrada",
+      "cbrt": "Arrel cúbica",
+      "square": "Quadrat",
+      "ln": "Logaritme natural",
+      "log10": "Logaritme en base 10",
+      "factorial": "Factorial"
+    },
+    "pickPower": "{n} elevat a … toca un altre nombre.",
+    "pickRoot": "L'arrel de {n} d'índex … toca un altre nombre.",
+    "pickLog": "El logaritme de {n} en base … toca un altre nombre."
   },
   "stickers": {
     "groups": {
@@ -130,45 +158,46 @@
       "newspeak": "Neollengua",
       "streak": "Ratxes",
       "atzar": "ATZAR",
+      "gifts": "Regals",
       "shop": "De la botiga"
     },
     "album": {
       "eyebrow": "Ministeri de l'Esbarjo",
-      "title": "Àlbum d'adhesius",
-      "intro": "Els adhesius es guanyen jugant o es compren a la botiga. De moment el Ministeri els guarda aquí, al teu expedient.",
-      "count": "{owned} de {total} adhesius",
-      "loggedOut": "Només els ciutadans tenen àlbum. Entra per començar el teu.",
+      "title": "Assoliments",
+      "intro": "Els assoliments es guanyen jugant o es compren a la botiga. De moment el Ministeri els guarda aquí, al teu expedient.",
+      "count": "{owned} de {total} assoliments",
+      "loggedOut": "Només els ciutadans guanyen assoliments. Entra per començar.",
       "login": "Entra",
       "locked": "Encara no és teu",
       "inShop": "A la botiga · {price}¤",
       "toShop": "Ves a la botiga",
-      "toAlbum": "El teu àlbum",
+      "toAlbum": "Els teus assoliments",
       "back": "Tots els jocs"
     },
     "shop": {
       "eyebrow": "Ministeri de l'Esbarjo",
-      "title": "Botiga d'adhesius",
-      "intro": "Adhesius matemàtics, emesos per l'Estat, a canvi de monedes DPRA. Cadascun es ven un sol cop a cada ciutadà.",
+      "title": "Botiga d'assoliments",
+      "intro": "Assoliments matemàtics, emesos per l'Estat, a canvi de monedes DPRA. Cadascun es ven un sol cop a cada ciutadà.",
       "balance": "El teu saldo: {coins}¤",
       "buy": "Compra · {price}¤",
-      "owned": "Al teu àlbum",
+      "owned": "Ja és teu",
       "cannotAfford": "Falten monedes",
       "confirm": "Vols comprar {name} per {price}¤?",
-      "bought": "{name} ja és al teu àlbum.",
-      "loggedOut": "Entra per comprar adhesius.",
+      "bought": "{name} ja és entre els teus assoliments.",
+      "loggedOut": "Entra per comprar assoliments.",
       "errors": {
         "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
-        "already_owned": "Ja tens aquest adhesiu.",
-        "not_for_sale": "Aquest adhesiu no està a la venda.",
+        "already_owned": "Ja tens aquest assoliment.",
+        "not_for_sale": "Aquest assoliment no està a la venda.",
         "failed": "La compra ha fallat. Torna-ho a provar."
       }
     },
-    "earned": "{count, plural, one {# adhesiu nou} other {# adhesius nous}}:",
+    "earned": "{count, plural, one {# assoliment nou} other {# assoliments nous}}:",
     "hub": {
-      "album": "Àlbum d'adhesius",
-      "albumBody": "Guanya adhesius jugant; mira els que tens.",
-      "shop": "Botiga d'adhesius",
-      "shopBody": "Gasta monedes DPRA en adhesius matemàtics.",
+      "album": "Assoliments",
+      "albumBody": "Guanya assoliments jugant; mira els que tens.",
+      "shop": "Botiga d'assoliments",
+      "shopBody": "Gasta monedes DPRA en assoliments matemàtics.",
       "crates": "Caixes de subministraments",
       "cratesBody": "100¤ la caixa, amb un barret a l'atzar a dins. Els barrets no es troben enlloc més."
     },
@@ -245,6 +274,42 @@
         "name": "Probabilitat",
         "hint": "Tira a l'ATZAR per primer cop."
       },
+      "atzar-trash": {
+        "name": "Tirada escombraria",
+        "hint": "Treu una tirada escombraria a l'ATZAR."
+      },
+      "atzar-common": {
+        "name": "Tirada comuna",
+        "hint": "Treu una tirada comuna a l'ATZAR."
+      },
+      "atzar-uncommon": {
+        "name": "Tirada poc comuna",
+        "hint": "Treu una tirada poc comuna a l'ATZAR."
+      },
+      "atzar-rare": {
+        "name": "Tirada rara",
+        "hint": "Treu una tirada rara a l'ATZAR."
+      },
+      "atzar-epic": {
+        "name": "Tirada èpica",
+        "hint": "Treu una tirada èpica a l'ATZAR."
+      },
+      "atzar-anomaly": {
+        "name": "Tirada anòmala",
+        "hint": "Treu una tirada anòmala a l'ATZAR."
+      },
+      "atzar-mythic": {
+        "name": "Tirada mítica",
+        "hint": "Treu una tirada mítica a l'ATZAR."
+      },
+      "good-friend": {
+        "name": "Bon amic",
+        "hint": "Regala una caixa de subministraments a un altre ciutadà."
+      },
+      "good-friend-20": {
+        "name": "Camarada de l'any",
+        "hint": "Regala 20 caixes de subministraments a altres ciutadans."
+      },
       "pi": {
         "name": "Pi"
       },
@@ -315,11 +380,25 @@
     "copies": "×{count}",
     "unknown": "Encara no trobat",
     "toProfile": "Tria el teu barret al teu expedient",
+    "credits": "Dibuixos de barrets de Delapouite i Lorc, de game-icons.net, sota CC BY 3.0; acolorits de nou.",
+    "gifts": "Tens {count, plural, one {# caixa regalada} other {# caixes regalades}}",
+    "giftsFrom": "De {names}",
+    "fromAdmin": "el Comissariat",
+    "openGift": "Obre una caixa regalada · gratis",
+    "giftTitle": "Regala una caixa",
+    "giftIntro": "Compra una caixa per a un altre ciutadà, {price}¤. L'obrirà quan vulgui.",
+    "giftTo": "Nom d'usuari del ciutadà",
+    "giftSubmit": "Regala una caixa · {price}¤",
+    "giftSending": "Enviant…",
+    "giftSent": "Una caixa va de camí cap a {name}.",
+    "giftsSent": "Has regalat {count, plural, one {# caixa} other {# caixes}}",
     "errors": {
       "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
-      "failed": "No s'ha pogut obrir la caixa. Torna-ho a provar."
-    },
-    "credits": "Dibuixos de barrets de Delapouite i Lorc, de game-icons.net, sota CC BY 3.0; acolorits de nou."
+      "failed": "No s'ha pogut obrir la caixa. Torna-ho a provar.",
+      "unknown_citizen": "Cap ciutadà no es diu així.",
+      "gift_to_self": "Regalar-se a un mateix és burgès, ciutadà.",
+      "no_gift": "No et queden caixes regalades."
+    }
   },
   "hats": {
     "names": {

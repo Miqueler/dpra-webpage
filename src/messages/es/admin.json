@@ -66,7 +66,8 @@
     "rolls": "Tiradas",
     "delete": "Eliminar ciudadano",
     "bulletin": "Boletín de la semana",
-    "stickers": "Pegatinas"
+    "stickers": "Logros",
+    "gifts": "Regalar"
   },
   "empty": "No se ha encontrado ningún ciudadano en el registro.",
   "rankForm": {
@@ -138,21 +139,57 @@
     "roll_purchase": "Compra de tirada",
     "game_reward": "Recompensa de juego diario",
     "streak_bonus": "Premio de racha",
-    "sticker_purchase": "Compra de pegatina",
+    "sticker_purchase": "Compra de logro",
     "lootbox_purchase": "Compra de caja",
-    "hat_duplicate": "Sombrero repetido"
+    "hat_duplicate": "Sombrero repetido",
+    "lootbox_gift": "Regalo de caja"
   },
   "stickers": {
-    "title": "Pegatinas",
-    "hint": "Quitar una pegatina comprada en la tienda no devuelve sus monedas.",
-    "empty": "Sin pegatinas.",
+    "title": "Logros",
+    "hint": "Quitar un logro comprado en la tienda no devuelve sus monedas.",
+    "empty": "Sin logros.",
     "remove": "Quitar {name}",
-    "confirm": "¿Quitar {name} del álbum de este ciudadano? Las monedas no se devuelven."
+    "confirm": "¿Quitar {name} de los logros de este ciudadano? Las monedas no se devuelven."
   },
   "supabaseUsage": {
     "title": "Uso de Supabase",
     "database": "Base de datos",
     "databaseQuota": "{percent}% de los {quota} de base de datos del plan gratuito de Supabase.",
     "databaseUnavailable": "No se ha podido leer el tamaño de la base de datos."
+  },
+  "badgeProposals": {
+    "title": "Propuestas de insignias",
+    "hint": "Insignias que los ciudadanos proponen para ATZAR. Aprobar una no la añade a la máquina: hay que añadirla a mano en src/lib/atzar/badges.ts en una actualización del código.",
+    "empty": "Aún no hay propuestas.",
+    "byline": "De {author}, {date}",
+    "reviewed": "revisada por {by}, {date}",
+    "accept": "Aprobar",
+    "reject": "Rechazar",
+    "reopen": "Volver a revisión",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar la propuesta «{title}»?",
+    "status": {
+      "pending": "En revisión",
+      "accepted": "Aprobada",
+      "rejected": "Rechazada"
+    }
+  },
+  "gifts": {
+    "lootboxes": "Cajas",
+    "lootboxesSubmit": "Regala cajas",
+    "lootboxesDone": "{count, plural, one {# caja regalada} other {# cajas regaladas}}.",
+    "waiting": "Cajas regaladas por abrir: {count}.",
+    "hat": "Sombrero",
+    "hatSubmit": "Regala el sombrero",
+    "hatDone": "Sombrero regalado.",
+    "sticker": "Logro",
+    "stickerSubmit": "Regala el logro",
+    "stickerDone": "Logro regalado.",
+    "choose": "Elige…",
+    "owned": "(lo tiene)",
+    "errors": {
+      "already_owned": "El ciudadano ya lo tiene.",
+      "invalid_amount": "Entre 1 y 100 cajas."
+    }
   }
 }

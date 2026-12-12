@@ -293,11 +293,19 @@ describe("POST /api/machine/submit", () => {
     expect(sessions.insert).not.toHaveBeenCalled();
   });
 
+  it("awards the achievement for the tier the score lands in", async () => {
+    await submit(post({ code: "ABC123", score: 42 }));
+    expect(supabase.rpc).toHaveBeenCalledWith("award_stickers", { target_user: "u1", sticker_ids: ["atzar-trash"] });
+    await submit(post({ code: "ABC123", score: 10_000_000 }));
+    expect(supabase.rpc).toHaveBeenCalledWith("award_stickers", { target_user: "u1", sticker_ids: ["atzar-mythic"] });
+  });
+
   it("reports a failure to record the play", async () => {
     database({ insertError: { message: "disk full" } });
     const response = await submit(post({ code: "ABC123", score: 42 }));
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "disk full" });
+    expect(supabase.rpc).not.toHaveBeenCalled();
   });
 });
 

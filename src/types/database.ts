@@ -11,7 +11,8 @@ export type CoinReason =
   | "streak_bonus"
   | "sticker_purchase"
   | "lootbox_purchase"
-  | "hat_duplicate";
+  | "hat_duplicate"
+  | "lootbox_gift";
 
 export type Profile = {
   id: string;
@@ -91,6 +92,20 @@ export type Bulletin = {
   updated_at: string;
 };
 
+export type BadgeProposalStatus = "pending" | "accepted" | "rejected";
+
+/** A badge a citizen proposed for ATZAR, waiting for or after review. */
+export type BadgeProposal = {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string;
+  status: BadgeProposalStatus;
+  created_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+};
+
 export type BulletinEditor = {
   user_id: string;
   granted_by: string | null;
@@ -152,7 +167,7 @@ export type StickerRow = { id: string; price: number | null };
 export type CitizenSticker = {
   user_id: string;
   sticker: string;
-  source: "earned" | "shop";
+  source: "earned" | "shop" | "gift";
   acquired_at: string;
 };
 
@@ -171,8 +186,19 @@ export type OpenedLootbox = {
   refund: number;
 };
 
+export type LootboxGift = {
+  id: string;
+  recipient: string;
+  sender: string | null;
+  from_admin: boolean;
+  created_at: string;
+  opened_at: string | null;
+};
+
 export type DailyGameResult = {
+  user_id: string;
   username: string;
+  avatar_url: string | null;
   status: "won" | "lost";
   score: number | null;
   finished_at: string;
@@ -273,6 +299,12 @@ export type Database = {
         Update: Partial<Bulletin>;
         Relationships: [];
       };
+      badge_proposals: {
+        Row: BadgeProposal;
+        Insert: Partial<BadgeProposal> & Pick<BadgeProposal, "user_id" | "title" | "description">;
+        Update: Partial<BadgeProposal>;
+        Relationships: [];
+      };
       bulletin_editors: {
         Row: BulletinEditor;
         Insert: Partial<BulletinEditor> & { user_id: string };
@@ -306,6 +338,12 @@ export type Database = {
         Row: StickerLike;
         Insert: Omit<StickerLike, "created_at">;
         Update: Partial<StickerLike>;
+        Relationships: [];
+      };
+      lootbox_gifts: {
+        Row: LootboxGift;
+        Insert: Pick<LootboxGift, "recipient"> & Partial<LootboxGift>;
+        Update: Partial<LootboxGift>;
         Relationships: [];
       };
       citizen_hats: {
@@ -389,6 +427,10 @@ export type Database = {
         Args: { target_user: string };
         Returns: boolean;
       };
+      review_badge_proposal: {
+        Args: { proposal_id: string; verdict: BadgeProposalStatus };
+        Returns: undefined;
+      };
       set_bulletin_editor: {
         Args: { target_user: string; allowed: boolean };
         Returns: undefined;
@@ -438,6 +480,26 @@ export type Database = {
       open_lootbox: {
         Args: Record<string, never>;
         Returns: OpenedLootbox[];
+      };
+      open_gift_lootbox: {
+        Args: Record<string, never>;
+        Returns: OpenedLootbox[];
+      };
+      gift_lootbox: {
+        Args: { recipient_username: string };
+        Returns: string[];
+      };
+      admin_gift_lootboxes: {
+        Args: { target_user: string; how_many: number };
+        Returns: undefined;
+      };
+      admin_give_hat: {
+        Args: { target_user: string; hat_id: string };
+        Returns: undefined;
+      };
+      admin_give_sticker: {
+        Args: { target_user: string; sticker_id: string };
+        Returns: undefined;
       };
       equip_hat: {
         Args: { hat_id: string | null };

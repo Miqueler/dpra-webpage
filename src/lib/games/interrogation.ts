@@ -49,6 +49,34 @@ export function suspicion(turns: InterrogationView["turns"]) {
   return runs;
 }
 
+/**
+ * The stretch of numbers the bar should show: from the lowest to the highest
+ * that could still be the number (even with a lie), with a little room on
+ * each side, so the bar zooms in as the suspects narrow down.
+ */
+export function zoomWindow(runs: ReturnType<typeof suspicion>) {
+  const open = runs.filter((run) => run.count < 2);
+  if (open.length === 0) return { from: LOWEST, to: HIGHEST };
+  const low = open[0].from;
+  const high = open[open.length - 1].to;
+  const room = Math.max(2, Math.ceil((high - low + 1) * 0.06));
+  return { from: Math.max(LOWEST, low - room), to: Math.min(HIGHEST, high + room) };
+}
+
+/**
+ * Round numbers to label a stretch of the bar with: about five of them, a
+ * step of 1, 2 or 5 times a power of ten, so 1 to 1000 reads 200, 400… and
+ * 250 to 500 reads 300, 350, 400…
+ */
+export function axisTicks(from: number, to: number) {
+  const rough = Math.max(1, (to - from) / 5);
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= rough * 0.75) ?? 10 * power;
+  const ticks: number[] = [];
+  for (let n = Math.ceil(from / step) * step; n <= to; n += step) ticks.push(n);
+  return ticks;
+}
+
 export const interrogation: Game<InterrogationPuzzle, InterrogationMove, InterrogationView> = {
   slug: "interrogation",
   maxMoves: INTERROGATION_TURNS,

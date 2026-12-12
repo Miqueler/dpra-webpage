@@ -4,9 +4,11 @@ import { useState } from "react";
 import { clsx } from "clsx";
 import { useTranslations } from "next-intl";
 import {
+  axisTicks,
   HIGHEST,
   LOWEST,
   suspicion,
+  zoomWindow,
   type InterrogationView,
 } from "@/lib/games/interrogation";
 import type { GameHandle } from "./useGame";
@@ -14,9 +16,10 @@ import type { GameHandle } from "./useGame";
 const SHADE = ["bg-party-cream", "bg-party-red/70", "bg-party-cream/5"] as const;
 
 /**
- * Every number from 1 to 1000 as a bar: bright if it fits every answer, red
- * if it fits all but one (the informant may have lied there), dark if it
- * cannot be the number.
+ * The numbers that could still be it, as a bar: bright if a number fits every
+ * answer, red if it fits all but one (the informant may have lied there),
+ * dark if it cannot be the number. The bar zooms in on the suspects as they
+ * narrow down, with round numbers marked along it.
  */
 function SuspicionBar({ turns }: { turns: InterrogationView["turns"] }) {
   const t = useTranslations("games.interrogation");
@@ -24,30 +27,66 @@ function SuspicionBar({ turns }: { turns: InterrogationView["turns"] }) {
   const size = (count: number) =>
     runs.filter((r) => r.count === count).reduce((sum, r) => sum + r.to - r.from + 1, 0);
 
+  const view = zoomWindow(runs);
+  const span = view.to - view.from + 1;
+  const zoomed = span < HIGHEST - LOWEST + 1;
+  const ticks = axisTicks(view.from, view.to);
+  // The whole strip from 1 to 1000, stretched and slid so that only the
+  // window shows: moving between windows is then one smooth zoom.
+  const strip = {
+    width: `${(HIGHEST / span) * 100}%`,
+    marginLeft: `${(-(view.from - LOWEST) / span) * 100}%`,
+  };
+  const at = (n: number) => `${((n - LOWEST + 0.5) / HIGHEST) * 100}%`;
+  // Labels by the ends lean inwards, so that they are not cut off.
+  const lean = (n: number) => {
+    const share = (n - view.from + 0.5) / span;
+    return share < 0.08 ? "0%" : share > 0.92 ? "-100%" : "-50%";
+  };
+  const motion = "motion-safe:transition-[width,margin-left] motion-safe:duration-700 motion-safe:ease-in-out";
+
   return (
     <div className="w-full">
       <div
-        className="relative h-6 w-full overflow-hidden border border-party-cream/20"
+        className="relative h-8 w-full overflow-hidden border border-party-cream/20"
         role="img"
         aria-label={t("barLabel", { clean: size(0), oneLie: size(1) })}
       >
-        {runs.map((run) => (
-          <span
-            key={run.from}
-            className={clsx("absolute inset-y-0", SHADE[run.count])}
-            style={{
-              left: `${((run.from - LOWEST) / HIGHEST) * 100}%`,
-              width: `${((run.to - run.from + 1) / HIGHEST) * 100}%`,
-            }}
-          />
-        ))}
+        <div className={clsx("relative h-full", motion)} style={strip}>
+          {runs.map((run) => (
+            <span
+              key={`${run.from}-${run.count}`}
+              className={clsx("absolute inset-y-0", SHADE[run.count])}
+              style={{
+                left: `${((run.from - LOWEST) / HIGHEST) * 100}%`,
+                width: `${((run.to - run.from + 1) / HIGHEST) * 100}%`,
+              }}
+            />
+          ))}
+          {ticks.map((n) => (
+            <span
+              key={n}
+              aria-hidden="true"
+              className="interrogation-tick absolute bottom-0 h-2 w-px bg-party-cream/70 mix-blend-difference"
+              style={{ left: at(n) }}
+            />
+          ))}
+        </div>
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-party-cream/40">
-        <span>{LOWEST}</span>
-        <span>500</span>
-        <span>{HIGHEST}</span>
+      <div aria-hidden="true" className="relative h-4 w-full overflow-hidden">
+        <div className={clsx("relative h-full", motion)} style={strip}>
+          {ticks.map((n) => (
+            <span
+              key={n}
+              className="interrogation-tick absolute top-0.5 whitespace-nowrap text-[10px] tabular-nums text-party-cream/50"
+              style={{ left: at(n), transform: `translateX(${lean(n)})` }}
+            >
+              {n}
+            </span>
+          ))}
+        </div>
       </div>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-party-cream/60">
+      <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-party-cream/60">
         <span>
           <span className="mr-1 inline-block h-2 w-3 bg-party-cream align-middle" />
           {t("clean", { count: size(0) })}
@@ -56,6 +95,9 @@ function SuspicionBar({ turns }: { turns: InterrogationView["turns"] }) {
           <span className="mr-1 inline-block h-2 w-3 bg-party-red/70 align-middle" />
           {t("oneLie", { count: size(1) })}
         </span>
+        {zoomed && (
+          <span className="text-party-cream/40">{t("zoomed", { from: view.from, to: view.to })}</span>
+        )}
       </p>
     </div>
   );

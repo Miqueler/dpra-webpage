@@ -10,6 +10,9 @@ import { replay } from "@/lib/games/server";
 import { PosterCard } from "@/components/ui/PosterCard";
 import { GameScreen } from "@/components/games/GameScreen";
 import { outcomeLabel } from "@/components/games/outcome";
+import { Avatar } from "@/components/cosmetics/Avatar";
+import { wornHats } from "@/lib/cosmetics/worn";
+import type { DailyGameResult } from "@/types/database";
 
 /** How far back a streak is counted. */
 const STREAK_DAYS = 400;
@@ -40,7 +43,8 @@ export default async function GamePage({
   const newspeak = slug === "newspeak";
   const gameLocale: Locale =
     (newspeak && routing.locales.find((l) => l === query.lang)) || (locale as Locale);
-  let results: { username: string; status: "won" | "lost"; score: number | null }[] = [];
+  let results: DailyGameResult[] = [];
+  let hats = new Map<string, string>();
   let streak = 0;
 
   if (auth.user) {
@@ -71,6 +75,7 @@ export default async function GamePage({
     ]);
     daily = replay(slug, { kind: "daily", day }, row?.locale ?? gameLocale, row?.moves ?? []);
     results = resultRows ?? [];
+    hats = await wornHats(supabase, results.map((result) => result.user_id));
     streak = computeStreak((wins ?? []).map((w) => w.day), day);
   }
 
@@ -137,12 +142,19 @@ export default async function GamePage({
             <ol className="border-t border-party-cream/10">
               {results.map((result, i) => (
                 <li
-                  key={`${result.username}-${i}`}
-                  className="flex items-baseline justify-between gap-4 border-b border-party-cream/10 py-2 text-sm"
+                  key={result.user_id}
+                  className="flex items-center justify-between gap-4 border-b border-party-cream/10 py-2 text-sm"
                 >
-                  <span className="min-w-0 truncate text-party-cream/80">
-                    <span className="mr-3 text-xs text-party-cream/40">{i + 1}.</span>
-                    {result.username}
+                  <span className="flex min-w-0 items-center gap-3 text-party-cream/80">
+                    <span className="w-6 shrink-0 text-xs text-party-cream/40">{i + 1}.</span>
+                    <Avatar
+                      src={result.avatar_url}
+                      username={result.username}
+                      hat={hats.get(result.user_id)}
+                      size={28}
+                      className="mt-3"
+                    />
+                    <span className="min-w-0 truncate">{result.username}</span>
                   </span>
                   <span
                     className={
