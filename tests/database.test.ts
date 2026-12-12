@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RANKS } from "@/lib/ranks";
@@ -61,6 +61,27 @@ describe("the functions the site calls", () => {
     }
     expect(offenders).toEqual([]);
   });
+});
+
+describe("running a migration again", () => {
+  // Migrations are pasted into the Supabase SQL editor by hand. From 0026 on,
+  // each one can be run a second time, so a run that stopped halfway, or a
+  // file run twice by mistake, is mended by running it again.
+  const FIRST_RERUNNABLE = "0026";
+
+  it("works for every migration from 0026 on", async () => {
+    const fresh = await createDatabase();
+    try {
+      const dir = join(process.cwd(), "supabase/migrations");
+      const files = readdirSync(dir).filter((file) => file >= FIRST_RERUNNABLE).sort();
+      expect(files.length).toBeGreaterThanOrEqual(3);
+      for (const file of files) {
+        await expect(fresh.pg.exec(readFileSync(join(dir, file), "utf8")), file).resolves.toBeDefined();
+      }
+    } finally {
+      await fresh.close();
+    }
+  }, 120_000);
 });
 
 describe("signing up", () => {

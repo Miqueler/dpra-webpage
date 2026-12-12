@@ -4,6 +4,9 @@
 --
 -- Gifting a first lootbox earns the "good-friend" achievement, and gifting
 -- twenty earns "good-friend-20". Gifts from admins count for neither.
+--
+-- Safe to run again: a run that stopped halfway is finished by running the
+-- whole file once more.
 
 -- ---------------------------------------------------------------------------
 -- lootbox_gifts — crates waiting to be opened by the citizen they were given to
@@ -26,11 +29,13 @@ create index if not exists lootbox_gifts_sender_idx on public.lootbox_gifts (sen
 
 alter table public.lootbox_gifts enable row level security;
 
+drop policy if exists "citizens read the gifts they sent or received" on public.lootbox_gifts;
 create policy "citizens read the gifts they sent or received"
   on public.lootbox_gifts for select
   to authenticated
   using (recipient = auth.uid() or sender = auth.uid());
 
+drop policy if exists "admins read every gift" on public.lootbox_gifts;
 create policy "admins read every gift"
   on public.lootbox_gifts for select
   to authenticated
@@ -39,6 +44,7 @@ create policy "admins read every gift"
 -- No insert/update/delete policies: written only by the functions below.
 
 -- Admins see every citizen's hats, to gift the ones they lack.
+drop policy if exists "admins read every hat collection" on public.citizen_hats;
 create policy "admins read every hat collection"
   on public.citizen_hats for select
   to authenticated

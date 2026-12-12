@@ -23,6 +23,7 @@ on conflict (feature) do nothing;
 alter table public.feature_switches enable row level security;
 
 -- Visitors too: the games can be practised logged out.
+drop policy if exists "anyone sees which features are open" on public.feature_switches;
 create policy "anyone sees which features are open"
   on public.feature_switches for select
   to anon, authenticated
