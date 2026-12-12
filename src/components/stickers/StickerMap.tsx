@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import "leaflet/dist/leaflet.css";
-import { MAP_HOME, MARKER_STYLE, TILE_OPTIONS, TILE_URL } from "@/lib/map";
+import { MAP_HOME, MARKER_STYLE, TILE_OPTIONS, TILE_URL, regionStyle } from "@/lib/map";
+import type { LatLng } from "@/lib/territory";
 
 export type MapSpot = {
   id: string;
@@ -17,11 +18,21 @@ export type MapSpot = {
   caption: string;
 };
 
+export type MapRegion = {
+  id: string;
+  corners: LatLng[];
+  level: number;
+  liberated: boolean;
+  /** "6 of 10 stickers · 60% liberated", already translated. */
+  label: string;
+};
+
 /**
- * Every reported spot on an OpenStreetMap map. Each spot is a red dot, bigger
+ * The liberated territory and every reported spot on an OpenStreetMap map.
+ * Each region is a hexagon, a deeper red the more stickers went up in it. Each spot is a red dot, bigger
  * the more stickers went up there; clicking it shows the photo.
  */
-export function StickerMap({ spots }: { spots: MapSpot[] }) {
+export function StickerMap({ spots, regions = [] }: { spots: MapSpot[]; regions?: MapRegion[] }) {
   const t = useTranslations("stickers.map");
   const container = useRef<HTMLDivElement>(null);
 
@@ -36,6 +47,13 @@ export function StickerMap({ spots }: { spots: MapSpot[] }) {
       if (cancelled) return;
       map = L.map(element, { scrollWheelZoom: false }).setView(MAP_HOME, 15);
       L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(map);
+
+      // Regions first, so the spots stay on top and clickable.
+      for (const region of regions) {
+        L.polygon(region.corners, regionStyle(region.level, region.liberated))
+          .bindTooltip(region.label, { sticky: true })
+          .addTo(map);
+      }
 
       for (const spot of spots) {
         L.circleMarker([spot.latitude, spot.longitude], {
@@ -72,7 +90,7 @@ export function StickerMap({ spots }: { spots: MapSpot[] }) {
       cancelled = true;
       map?.remove();
     };
-  }, [spots]);
+  }, [spots, regions]);
 
   return (
     <div

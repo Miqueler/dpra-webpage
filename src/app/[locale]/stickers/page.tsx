@@ -7,7 +7,9 @@ import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { AddConquest } from "@/components/stickers/AddConquest";
 import { LikeButton } from "@/components/stickers/LikeButton";
-import { StickerMap, type MapSpot } from "@/components/stickers/StickerMap";
+import { StickerMap, type MapRegion, type MapSpot } from "@/components/stickers/StickerMap";
+import { TerritoryLegend } from "@/components/stickers/TerritoryLegend";
+import { LIBERATION_STICKERS, regionsFrom } from "@/lib/territory";
 import { DeleteSpotButton } from "@/components/stickers/DeleteSpotButton";
 import { Avatar } from "@/components/cosmetics/Avatar";
 import { wornHats } from "@/lib/cosmetics/worn";
@@ -102,6 +104,23 @@ export default async function StickersPage({
     photoUrl: stickerPhotoUrl(spot.photo_path),
     title: t("stickerCount", { count: spot.sticker_count }),
     caption: t("byline", { author: spot.author_username, date: day(spot.created_at) }),
+  }));
+
+  // The territory: every region with a sticker in it, and how liberated it is.
+  const regions = regionsFrom(spots);
+  const liberatedRegions = regions.filter((region) => region.liberated).length;
+  const mapRegions: MapRegion[] = regions.map((region) => ({
+    id: region.id,
+    corners: region.corners,
+    level: region.level,
+    liberated: region.liberated,
+    label: region.liberated
+      ? t("territory.regionLiberated", { stickers: region.stickers })
+      : t("territory.region", {
+          stickers: region.stickers,
+          needed: LIBERATION_STICKERS,
+          percent: Math.round(region.progress * 100),
+        }),
   }));
 
   const pageHref = (p: number) => `/stickers?${new URLSearchParams({ sort, page: String(p) })}`;
@@ -225,7 +244,32 @@ export default async function StickersPage({
           {t("totals", { stickers: totalStickers, spots: spots.length })}
         </p>
       </div>
-      <StickerMap spots={mapSpots} />
+      <p className="mb-4 max-w-3xl text-sm text-party-cream/70">
+        {t("territory.intro", { needed: LIBERATION_STICKERS })}
+      </p>
+      <dl className="mb-4 grid grid-cols-2 gap-4 sm:max-w-md">
+        <div className="border border-party-red/60 bg-party-black-soft p-4">
+          <dt className="text-xs uppercase tracking-widest text-party-cream/50">{t("territory.liberated")}</dt>
+          <dd className="font-display mt-1 text-3xl text-party-red">{liberatedRegions}</dd>
+        </div>
+        <div className="border border-party-cream/20 bg-party-black-soft p-4">
+          <dt className="text-xs uppercase tracking-widest text-party-cream/50">{t("territory.underway")}</dt>
+          <dd className="font-display mt-1 text-3xl text-party-cream">{regions.length - liberatedRegions}</dd>
+        </div>
+      </dl>
+      <div className="mb-3">
+        <TerritoryLegend
+          title={t("territory.legend")}
+          label={(level, [from, to]) =>
+            to === Infinity
+              ? t("territory.levelLiberated", { from })
+              : from === to
+                ? t("stickerCount", { count: from })
+                : t("territory.level", { from, to })
+          }
+        />
+      </div>
+      <StickerMap spots={mapSpots} regions={mapRegions} />
     </div>
   );
 }

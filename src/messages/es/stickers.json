@@ -37,7 +37,7 @@
   },
   "map": {
     "title": "Mapa del territorio liberado",
-    "label": "Mapa de todas las pegatinas registradas"
+    "label": "Mapa de las regiones liberadas y de cada pegatina reportada"
   },
   "recent": {
     "empty": "Todavía no se ha registrado ninguna pegatina. Las paredes siguen siendo neutrales, por ahora.",
@@ -66,5 +66,15 @@
   "add": {
     "button": "+ Informar de una conquista",
     "close": "Cerrar"
+  },
+  "territory": {
+    "intro": "El mapa está dividido en regiones. Cada pegatina puesta en una región libera una parte, y {needed} pegatinas la liberan del todo. Cuanto más intenso el rojo, más cerca está la región de la República.",
+    "liberated": "Regiones liberadas",
+    "underway": "En liberación",
+    "legend": "Liberación",
+    "level": "{from}–{to} pegatinas",
+    "levelLiberated": "Liberada ({from}+ pegatinas)",
+    "region": "{stickers, plural, one {# pegatina} other {# pegatinas}} de {needed} · {percent}% liberada",
+    "regionLiberated": "Región liberada · {stickers, plural, one {# pegatina} other {# pegatinas}}"
   }
 }

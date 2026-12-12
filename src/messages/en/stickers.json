@@ -37,7 +37,7 @@
   },
   "map": {
     "title": "Map of liberated territory",
-    "label": "Map of every reported sticker"
+    "label": "Map of the liberated regions and every reported sticker"
   },
   "recent": {
     "empty": "No stickers reported yet. The walls remain neutral, for now.",
@@ -66,5 +66,15 @@
   "add": {
     "button": "+ Report a conquest",
     "close": "Close"
+  },
+  "territory": {
+    "intro": "The map is divided into regions. Every sticker put up in a region liberates part of it, and {needed} stickers liberate it completely. The deeper the red, the closer the region is to the Republic.",
+    "liberated": "Regions liberated",
+    "underway": "Being liberated",
+    "legend": "Liberation",
+    "level": "{from}–{to} stickers",
+    "levelLiberated": "Liberated ({from}+ stickers)",
+    "region": "{stickers, plural, one {# sticker} other {# stickers}} of {needed} · {percent}% liberated",
+    "regionLiberated": "Liberated region · {stickers, plural, one {# sticker} other {# stickers}}"
   }
 }

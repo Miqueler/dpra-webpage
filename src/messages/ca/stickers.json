@@ -37,7 +37,7 @@
   },
   "map": {
     "title": "Mapa del territori alliberat",
-    "label": "Mapa de totes les enganxines registrades"
+    "label": "Mapa de les regions alliberades i de cada enganxina reportada"
   },
   "recent": {
     "empty": "Encara no s'ha registrat cap enganxina. Les parets continuen sent neutrals, de moment.",
@@ -66,5 +66,15 @@
   "add": {
     "button": "+ Informa d'una conquesta",
     "close": "Tanca"
+  },
+  "territory": {
+    "intro": "El mapa està dividit en regions. Cada enganxina posada en una regió n'allibera una part, i {needed} enganxines l'alliberen del tot. Com més intens és el vermell, més a prop és la regió de la República.",
+    "liberated": "Regions alliberades",
+    "underway": "En alliberament",
+    "legend": "Alliberament",
+    "level": "{from}–{to} enganxines",
+    "levelLiberated": "Alliberada ({from}+ enganxines)",
+    "region": "{stickers, plural, one {# enganxina} other {# enganxines}} de {needed} · {percent}% alliberada",
+    "regionLiberated": "Regió alliberada · {stickers, plural, one {# enganxina} other {# enganxines}}"
   }
 }
