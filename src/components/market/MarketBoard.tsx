@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { change } from "@/lib/market/quote";
+import { formatMarketTime, formatPrice, toQuote, type CompanyQuote } from "@/lib/market/format";
+import { Change, MarketNewsList, Sparkline, type NewsItem } from "./MarketParts";
+import { useMarketRefresh } from "./useMarketRefresh";
+
+export const NEWS_LIMIT = 25;
+
+/** Every company and the latest news, read again every minute. */
+export function MarketBoard({
+  initialQuotes,
+  initialNews,
+  references,
+  updatedAt,
+}: {
+  initialQuotes: CompanyQuote[];
+  initialNews: NewsItem[];
+  references: Record<string, string>;
+  updatedAt: string;
+}) {
+  const t = useTranslations("market");
+  const locale = useLocale();
+  const [quotes, setQuotes] = useState(initialQuotes);
+  const [news, setNews] = useState(initialNews);
+  const [updated, setUpdated] = useState(updatedAt);
+
+  useMarketRefresh(async () => {
+    const supabase = createClient();
+    await supabase.rpc("market_advance");
+    const [overview, latest] = await Promise.all([
+      supabase.rpc("market_overview"),
+      supabase
+        .from("market_news")
+        .select("id, kind, symbol, shock, published_at")
+        .order("published_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(NEWS_LIMIT),
+    ]);
+    if (overview.data) setQuotes(overview.data.map(toQuote));
+    if (latest.data) setNews(latest.data);
+    setUpdated(new Date().toISOString());
+  });
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section aria-labelledby="board-title">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="board-title" className="font-display text-xl uppercase tracking-wide text-party-cream">
+            {t("board.title")}
+          </h2>
+          <p className="text-xs text-party-cream/50" aria-live="polite">
+            {t("updated", { time: formatMarketTime(updated, locale, false) })}
+          </p>
+        </div>
+        <div className="overflow-x-auto border border-party-cream/15 bg-party-black-soft">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-party-cream/15 text-left text-xs uppercase tracking-widest text-party-cream/50">
+                <th scope="col" className="px-3 py-2 font-normal">{t("board.company")}</th>
+                <th scope="col" className="hidden px-3 py-2 font-normal sm:table-cell">
+                  <span className="sr-only">{t("board.trend")}</span>
+                </th>
+                <th scope="col" className="px-3 py-2 text-right font-normal">{t("board.price")}</th>
+                <th scope="col" className="px-3 py-2 text-right font-normal">{t("board.day")}</th>
+                <th scope="col" className="hidden px-3 py-2 text-right font-normal md:table-cell">{t("board.week")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {quotes.map((quote) => (
+                <tr key={quote.symbol} className="border-b border-party-cream/5 last:border-0 hover:bg-party-cream/5">
+                  <td className="px-3 py-2">
+                    <Link href={`/games/market/${quote.symbol}`} className="group block">
+                      <span className="font-display mr-2 tracking-widest text-party-cream group-hover:text-party-red">
+                        {quote.symbol}
+                      </span>
+                      <span className="text-party-cream/70">{t(`companies.${quote.symbol}.name`)}</span>
+                      <span className="block text-[10px] uppercase tracking-widest text-party-cream/40">
+                        {t(`sectors.${quote.sector}`)}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="hidden px-3 py-2 sm:table-cell">
+                    <Sparkline points={quote.spark} />
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums text-party-cream">{formatPrice(quote.price, locale)}¤</td>
+                  <td className="px-3 py-2 text-right">
+                    <Change value={change(quote.dayAgo, quote.price)} />
+                  </td>
+                  <td className="hidden px-3 py-2 text-right md:table-cell">
+                    <Change value={change(quote.weekAgo, quote.price)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="news-title">
+        <h2 id="news-title" className="font-display mb-3 text-xl uppercase tracking-wide text-party-cream">
+          {t("news.title")}
+        </h2>
+        <div className="max-h-[42rem] overflow-y-auto border border-party-cream/15 bg-party-black-soft px-4">
+          <MarketNewsList items={news} references={references} emptyText={t("news.empty")} />
+        </div>
+      </section>
+    </div>
+  );
+}

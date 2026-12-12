@@ -104,7 +104,10 @@ Easiest path (no CLI install needed):
    `supabase/migrations/0028_news.sql` (the bulletin becomes News at
    `/news`: each post is a weekly bulletin, a website update or an
    announcement; existing issues become weekly bulletins, and `/bulletin`
-   now leads to them).
+   now leads to them), then
+   `supabase/migrations/0029_stock_market.sql` (the stock market at
+   `/games/market`, which moves every minute through Supabase Cron — see
+   [10-stock-market.md](./10-stock-market.md)).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

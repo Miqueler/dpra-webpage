@@ -29,6 +29,7 @@ export default async function GamesPage({
   setRequestLocale(locale);
 
   const t = await getTranslations("games");
+  const tMarket = await getTranslations("market");
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const day = gameDay();
@@ -117,6 +118,32 @@ export default async function GamesPage({
             </li>
           );
         })}
+        <li>
+          <Link href="/games/market" className={`${card} border-atzar-gold/30 hover:border-atzar-gold`}>
+            <span className="flex items-center gap-3">
+              <svg viewBox="0 0 40 40" aria-hidden className="h-10 w-10">
+                <path d="M4 34h32" className="stroke-party-cream/40" strokeWidth={2} />
+                <path
+                  d="M5 27l8-9 7 5 8-12 7 4"
+                  fill="none"
+                  className="stroke-atzar-gold-bright"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="font-display text-2xl uppercase tracking-wide text-atzar-gold-bright">
+                {tMarket("hub.title")}
+              </span>
+            </span>
+            <span className="flex-1 text-sm text-party-cream/70">{tMarket("hub.body")}</span>
+            {closed.has("market") && (
+              <span className="border-t border-party-cream/10 pt-3 text-xs uppercase tracking-widest text-party-cream/60">
+                {t("hub.closed")}
+              </span>
+            )}
+          </Link>
+        </li>
         {(["achievements", "shop", "lootbox"] as const).map((page) => (
           <li key={page}>
             <Link

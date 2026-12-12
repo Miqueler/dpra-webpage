@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { RANKS } from "@/lib/ranks";
+import { buyQuote, sellQuote } from "@/lib/market/quote";
+import { SYMBOLS } from "@/lib/market/companies";
 import { createDatabase, type TestDatabase } from "./helpers/database";
 
 // Runs the real SQL in supabase/migrations against an in-memory Postgres.
@@ -2309,7 +2311,7 @@ describe("feature switches", () => {
       "select feature, enabled from feature_switches order by feature",
     );
     expect(rows.map((r) => r.feature)).toEqual(
-      ["daily_bonus", "gifting", "interrogation", "lootboxes", "newspeak", "quota", "shop"],
+      ["daily_bonus", "gifting", "interrogation", "lootboxes", "market", "newspeak", "quota", "shop"],
     );
     expect(rows.every((r) => r.enabled)).toBe(true);
     expect(await db.as(null, "select feature_enabled('quota') as open")).toEqual([{ open: true }]);
@@ -2446,5 +2448,215 @@ describe("admin_statistics", () => {
     const me = await citizen();
     await expect(db.as(me.id, "select admin_statistics(30)")).rejects.toThrow(/Commissariat/);
     await expect(db.as(null, "select admin_statistics(30)")).rejects.toThrow();
+  });
+});
+
+describe("the stock market", () => {
+  type Company = { symbol: string; price: string; liquidity: string };
+
+  async function company(symbol: string) {
+    const [row] = await db.admin<Company>(
+      "select symbol, price, depth::numeric / listing_price as liquidity from market_companies where symbol = $1",
+      [symbol],
+    );
+    return { ...row, price: Number(row.price), liquidity: Number(row.liquidity) };
+  }
+
+  /** A citizen with `coins` coins to invest. */
+  async function investor(coins = 5000) {
+    const me = await citizen("investor");
+    await db.admin("update profiles set coins = $2 where id = $1", [me.id, coins]);
+    return me;
+  }
+
+  /** Puts the market clock `minutes` minutes back, as if nothing had moved it since. */
+  async function rewind(minutes: number) {
+    await db.admin(
+      `update market_state set last_tick = date_trunc('minute', now()) - make_interval(mins => $1) where id`,
+      [minutes],
+    );
+  }
+
+  it("opens with every company, three days of prices and some news, for anyone to read", async () => {
+    const companies = await db.as<{ symbol: string }>(null, "select symbol from market_companies order by position");
+    expect(companies.map((c) => c.symbol)).toEqual([...SYMBOLS]);
+
+    const [{ hours }] = await db.as<{ hours: number }>(
+      null,
+      "select extract(epoch from max(recorded_at) - min(recorded_at)) / 3600 as hours from market_prices",
+    );
+    expect(Number(hours)).toBeGreaterThanOrEqual(71);
+
+    const kinds = await db.as<{ id: string; reference: string }>(null, "select id, reference from market_event_kinds");
+    expect(kinds.length).toBeGreaterThan(50);
+    expect(kinds.every((k) => k.reference.startsWith("https://"))).toBe(true);
+    await db.as(null, "select * from market_news limit 1");
+  });
+
+  it("moves one step a minute, and never twice in the same minute", async () => {
+    await db.as(null, "select market_advance()");
+    expect(await db.as(null, "select market_advance() as steps")).toEqual([{ steps: 0 }]);
+
+    await rewind(5);
+    expect(await db.as(null, "select market_advance() as steps")).toEqual([{ steps: 5 }]);
+    const [state] = await db.admin<{ current: boolean }>(
+      "select last_tick = date_trunc('minute', now()) as current from market_state",
+    );
+    expect(state.current).toBe(true);
+  });
+
+  it("fills a long pause an hour at a time, at most a week back", async () => {
+    await rewind(30 * 24 * 60);
+    const [{ steps }] = await db.as<{ steps: number }>(null, "select market_advance() as steps");
+    // A week of hours, plus the minutes since the last full hour.
+    expect(steps).toBeGreaterThanOrEqual(7 * 24 - 1);
+    expect(steps).toBeLessThanOrEqual(7 * 24 + 61);
+
+    const prices = await db.admin<{ low: string }>("select min(price) as low from market_companies");
+    expect(Number(prices[0].low)).toBeGreaterThan(0);
+  });
+
+  it("thins out old prices to one an hour", async () => {
+    await db.admin(
+      `insert into market_prices (symbol, recorded_at, price) values
+         ('LOTT', date_trunc('hour', now()) - interval '3 days' + interval '17 minutes', 12),
+         ('LOTT', date_trunc('hour', now()) - interval '3 days' - interval '1 hour', 12)
+       on conflict do nothing`,
+    );
+    await rewind(1);
+    await db.as(null, "select market_advance()");
+    const rows = await db.admin<{ minute: number }>(
+      `select extract(minute from recorded_at)::int as minute from market_prices
+       where symbol = 'LOTT' and recorded_at < now() - interval '2 days 1 hour'`,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.minute === 0)).toBe(true);
+  });
+
+  it("lets citizens buy shares, pushing the price up, for what the site quoted", async () => {
+    const me = await investor();
+    await db.as(null, "select market_advance()");
+    const before = await company("LOTT");
+    const quote = buyQuote(before.price, before.liquidity, 40)!;
+
+    const [bought] = await db.as<{ bought: number; paid: number; price: string }>(
+      me.id,
+      "select * from market_buy('lott', 40)",
+    );
+    expect(bought.bought).toBe(40);
+    expect(Math.abs(bought.paid - quote.coins)).toBeLessThanOrEqual(1);
+    expect(Number(bought.price)).toBeCloseTo(quote.after, 2);
+    expect((await company("LOTT")).price).toBeGreaterThan(before.price);
+
+    expect((await db.profile(me.id)).coins).toBe(5000 - bought.paid);
+    expect(await db.ledger(me.id)).toContainEqual([-bought.paid, "stock_purchase"]);
+    expect(
+      await db.as(me.id, "select symbol, shares, cost::int as cost from market_holdings where user_id = $1", [me.id]),
+    ).toEqual([{ symbol: "LOTT", shares: 40, cost: bought.paid }]);
+  });
+
+  it("lets citizens sell, pushing the price down; buying and selling at once loses the levy", async () => {
+    const me = await investor();
+    const [bought] = await db.as<{ paid: number }>(me.id, "select * from market_buy('PLTY', 30)");
+    const high = await company("PLTY");
+    const quote = sellQuote(high.price, high.liquidity, 30)!;
+
+    const [sold] = await db.as<{ sold: number; received: number }>(me.id, "select * from market_sell('PLTY', 30)");
+    expect(Math.abs(sold.received - quote.coins)).toBeLessThanOrEqual(1);
+    expect((await company("PLTY")).price).toBeLessThan(high.price);
+    // The levy on both sides, and the rounding.
+    expect(sold.received).toBeLessThan(bought.paid);
+    expect(sold.received).toBeGreaterThan(bought.paid * 0.98 - 2);
+
+    expect(await db.as(me.id, "select * from market_holdings where user_id = $1", [me.id])).toEqual([]);
+    expect(await db.ledger(me.id)).toContainEqual([sold.received, "stock_sale"]);
+    const trades = await db.as<{ shares: number }>(
+      me.id,
+      "select shares from market_trades where user_id = $1 order by id",
+      [me.id],
+    );
+    expect(trades.map((t) => t.shares)).toEqual([30, -30]);
+  });
+
+  it("keeps what is left of the cost when part of a holding is sold", async () => {
+    const me = await investor();
+    const [bought] = await db.as<{ paid: number }>(me.id, "select * from market_buy('MHOL', 20)");
+    await db.as(me.id, "select * from market_sell('MHOL', 5)");
+    const [held] = await db.as<{ shares: number; cost: string }>(
+      me.id,
+      "select shares, cost from market_holdings where user_id = $1",
+      [me.id],
+    );
+    expect(held.shares).toBe(15);
+    expect(Number(held.cost)).toBeCloseTo((bought.paid * 15) / 20, 1);
+  });
+
+  it("refuses orders it cannot fill", async () => {
+    const me = await investor(10);
+    await expect(db.as(me.id, "select * from market_buy('FORT', 5)")).rejects.toThrow(/insufficient_coins/);
+    await expect(db.as(me.id, "select * from market_buy('NOPE', 1)")).rejects.toThrow(/unknown_company/);
+    await expect(db.as(me.id, "select * from market_buy('LOTT', 0)")).rejects.toThrow(/invalid_shares/);
+    await expect(db.as(me.id, "select * from market_buy('LOTT', 1000000)")).rejects.toThrow(/too_large/);
+    await expect(db.as(me.id, "select * from market_sell('LOTT', 1)")).rejects.toThrow(/not_enough_shares/);
+    expect((await db.profile(me.id)).coins).toBe(10);
+  });
+
+  it("is for citizens only, and nobody else sees their shares", async () => {
+    const me = await investor();
+    const other = await citizen();
+    await db.as(me.id, "select * from market_buy('VGIN', 3)");
+    await expect(db.as(null, "select * from market_buy('VGIN', 1)")).rejects.toThrow();
+    await expect(db.as(null, "select * from market_sell('VGIN', 1)")).rejects.toThrow();
+    expect(await db.as(other.id, "select * from market_holdings where user_id = $1", [me.id])).toEqual([]);
+    expect(await db.as(other.id, "select * from market_trades where user_id = $1", [me.id])).toEqual([]);
+    await expect(db.as(me.id, "select market_step(now(), 1)")).rejects.toThrow();
+    await expect(db.as(me.id, "update market_companies set price = 1 where symbol = 'VGIN'")).resolves.toEqual([]);
+    expect((await company("VGIN")).price).not.toBe(1);
+  });
+
+  it("closes trading with its switch, while prices keep moving", async () => {
+    const admin = await commissar();
+    const me = await investor();
+    await db.as(me.id, "select * from market_buy('CHOC', 2)");
+    await db.as(admin.id, "select set_feature('market', false)");
+    try {
+      await expect(db.as(me.id, "select * from market_buy('CHOC', 1)")).rejects.toThrow(/feature_disabled/);
+      await expect(db.as(me.id, "select * from market_sell('CHOC', 1)")).rejects.toThrow(/feature_disabled/);
+      await rewind(2);
+      expect(await db.as(null, "select market_advance() as steps")).toEqual([{ steps: 2 }]);
+    } finally {
+      await db.as(admin.id, "select set_feature('market', true)");
+    }
+  });
+
+  it("ranks traders by what they made, without showing their balances", async () => {
+    const me = await investor(100_000);
+    const [{ paid }] = await db.as<{ paid: number }>(me.id, "select * from market_buy('TWO2', 100)");
+    const rows = await db.as<{ username: string; profit: number; holdings: number; trades: number }>(
+      null,
+      "select * from market_leaderboard(50)",
+    );
+    const mine = rows.find((row) => row.username === me.username)!;
+    expect(mine.trades).toBe(1);
+    expect(mine.holdings).toBeGreaterThan(0);
+    // Valued at what selling would bring: a fresh purchase is down by the levy
+    // on both sides, not up by the price it pushed.
+    expect(mine.profit).toBeLessThan(0);
+    expect(mine.profit).toBeGreaterThan(-paid * 0.03);
+    expect(Object.keys(mine)).not.toContain("coins");
+    expect(mine).toMatchObject({ user_id: me.id, avatar_url: null });
+  });
+
+  it("gives the pages a day of each company, and a company's history in at most ~480 points", async () => {
+    const overview = await db.as<{ symbol: string; day_ago: string; spark: string[] }>(
+      null,
+      "select symbol, day_ago, spark from market_overview()",
+    );
+    expect(overview.map((row) => row.symbol)).toEqual([...SYMBOLS]);
+    expect(overview.every((row) => Number(row.day_ago) > 0 && row.spark.length >= 2)).toBe(true);
+
+    const history = await db.as<{ recorded_at: string }>(null, "select * from market_history('lott', 24 * 30)");
+    expect(history.length).toBeGreaterThan(10);
+    expect(history.length).toBeLessThanOrEqual(481);
   });
 });

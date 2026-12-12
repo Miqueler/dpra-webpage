@@ -14,6 +14,7 @@ the first time; after that, use them as reference.
 7. [Deploying](./07-deployment.md) — putting it on the internet (Vercel).
 8. [The online machine and its badges](./08-online-machine-and-badges.md) — switching the online ATZAR machine on and off, and how to create and remove badges.
 9. [The admin console](./09-admin-console.md) — what each tab of `/admin` does: statistics, citizens, bulk gifts and feature switches.
+10. [The stock market](./10-stock-market.md) — how prices and news move, how often it updates on the free plans, and how to add companies and events.
 
 Nothing in the app will work — login, profile, ATZAR, admin — until step 1–3
 are done. The app is fully built and typechecks/builds/lints clean with no

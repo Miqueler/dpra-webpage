@@ -138,7 +138,9 @@
     "sticker_purchase": "Achievement purchase",
     "lootbox_purchase": "Lootbox purchase",
     "hat_duplicate": "Duplicate hat",
-    "lootbox_gift": "Lootbox gift"
+    "lootbox_gift": "Lootbox gift",
+    "stock_purchase": "Share purchase",
+    "stock_sale": "Share sale"
   },
   "stickers": {
     "title": "Achievements",
@@ -330,7 +332,8 @@
       "shop": "Achievement shop",
       "lootboxes": "Supply crates",
       "gifting": "Gifting crates",
-      "daily_bonus": "Daily ration"
+      "daily_bonus": "Daily ration",
+      "market": "Stock market"
     },
     "hints": {
       "newspeak": "The daily puzzle and practice.",
@@ -339,7 +342,8 @@
       "shop": "Buying achievements with coins.",
       "lootboxes": "Buying and opening crates, gifted ones included. Gifted crates wait until it reopens.",
       "gifting": "Citizens buying crates for each other. The Commissariat's gifts are unaffected.",
-      "daily_bonus": "The 10¤ daily ration on the profile page."
+      "daily_bonus": "The 10¤ daily ration on the profile page.",
+      "market": "Buying and selling shares. The market keeps moving while closed; citizens keep their shares."
     },
     "open": "Open",
     "closed": "Closed",

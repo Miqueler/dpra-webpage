@@ -138,7 +138,9 @@
     "sticker_purchase": "Compra de logro",
     "lootbox_purchase": "Compra de caja",
     "hat_duplicate": "Sombrero repetido",
-    "lootbox_gift": "Regalo de caja"
+    "lootbox_gift": "Regalo de caja",
+    "stock_purchase": "Compra de acciones",
+    "stock_sale": "Venta de acciones"
   },
   "stickers": {
     "title": "Logros",
@@ -330,7 +332,8 @@
       "shop": "Tienda de logros",
       "lootboxes": "Cajas de suministros",
       "gifting": "Regalar cajas",
-      "daily_bonus": "Ración diaria"
+      "daily_bonus": "Ración diaria",
+      "market": "Bolsa"
     },
     "hints": {
       "newspeak": "El reto diario y la práctica.",
@@ -339,7 +342,8 @@
       "shop": "Comprar logros con monedas.",
       "lootboxes": "Comprar y abrir cajas, también las regaladas. Las cajas regaladas esperan a que se reabra.",
       "gifting": "Ciudadanos que se compran cajas entre sí. Los regalos de la Comisaría no se ven afectados.",
-      "daily_bonus": "La ración diaria de 10¤ de la página de perfil."
+      "daily_bonus": "La ración diaria de 10¤ de la página de perfil.",
+      "market": "Comprar y vender acciones. El mercado sigue moviéndose mientras está cerrado; los ciudadanos conservan sus acciones."
     },
     "open": "Abierto",
     "closed": "Cerrado",
