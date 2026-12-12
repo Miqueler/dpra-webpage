@@ -98,7 +98,8 @@
     "no": "No",
     "guilty": "Culpable",
     "innocent": "Innocent",
-    "theLie": "la mentida"
+    "theLie": "la mentida",
+    "zoomed": "Ampliat de {from} a {to}"
   },
   "quota": {
     "name": "Pla Quinquennal",

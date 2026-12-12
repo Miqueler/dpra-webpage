@@ -34,7 +34,14 @@ function tileSize(letters: number) {
   if (letters <= 8) return "h-10 w-10 text-lg sm:h-12 sm:w-12 sm:text-xl";
   if (letters <= 11) return "h-8 w-8 text-base sm:h-11 sm:w-11 sm:text-lg";
   if (letters <= 15) return "h-6 w-6 text-xs sm:h-9 sm:w-9 sm:text-base";
-  return "h-5 w-5 text-[10px] sm:h-7 sm:w-7 sm:text-sm";
+  if (letters <= 22) return "h-5 w-5 text-[10px] sm:h-7 sm:w-7 sm:text-sm";
+  // The truly long words of practice: the board scrolls sideways if it must.
+  return "h-5 w-4 text-[9px] sm:h-6 sm:w-5 sm:text-xs";
+}
+
+/** Tiles close up as words grow. */
+function tileGap(letters: number) {
+  return letters <= 11 ? "gap-1.5" : letters <= 22 ? "gap-1" : "gap-0.5";
 }
 
 type CellKind = "typed" | "empty" | "maybe" | "more";
@@ -172,16 +179,17 @@ export function NewspeakBoard({
     maxLetters === null ? Math.max(MIN_LETTERS, typed.length + 1) : Math.max(maxLetters, typed.length);
   const longest = Math.max(slots + (maxLetters === null ? 1 : 0), ...view.guesses.map((g) => g.word.length));
   const size = tileSize(longest);
+  const gap = tileGap(longest);
   const won = state?.status === "won";
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <div className="flex max-w-full flex-col gap-1.5 overflow-x-auto" aria-label={t("board")} role="grid">
+      <div className={clsx("flex max-w-full flex-col overflow-x-auto pb-1", gap)} aria-label={t("board")} role="grid">
         {view.guesses.map((guess, row) => {
           const revealing = row >= settled;
           const winning = won && row === view.guesses.length - 1;
           return (
-            <div key={row} role="row" className="flex gap-1.5" aria-label={guess.word}>
+            <div key={row} role="row" className={clsx("flex", gap)} aria-label={guess.word}>
               {[...guess.word].map((letter, i) => (
                 <Cell
                   key={i}
@@ -198,7 +206,7 @@ export function NewspeakBoard({
           );
         })}
         {playing && (
-          <div ref={typingRow} role="row" className="flex gap-1.5" aria-label={t("current")}>
+          <div ref={typingRow} role="row" className={clsx("flex", gap)} aria-label={t("current")}>
             {Array.from({ length: slots }, (_, i) => (
               <Cell
                 key={i < typed.length ? `${i}-${typed[i]}` : `slot-${i}`}

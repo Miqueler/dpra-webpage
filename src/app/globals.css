@@ -610,3 +610,16 @@ body {
     transform: translateY(-10%);
   }
 }
+
+/* The Interrogation: round numbers fade in as the bar zooms in on them. */
+@media (prefers-reduced-motion: no-preference) {
+  .interrogation-tick {
+    animation: interrogation-tick-in 0.5s ease-out both;
+  }
+}
+
+@keyframes interrogation-tick-in {
+  from {
+    opacity: 0;
+  }
+}

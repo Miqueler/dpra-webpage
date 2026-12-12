@@ -98,7 +98,8 @@
     "no": "No",
     "guilty": "Culpable",
     "innocent": "Inocente",
-    "theLie": "la mentira"
+    "theLie": "la mentira",
+    "zoomed": "Ampliado de {from} a {to}"
   },
   "quota": {
     "name": "Plan Quinquenal",

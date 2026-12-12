@@ -19,8 +19,11 @@ import { MoveError, sourceKey, type Game } from "./types";
 export const NEWSPEAK_GUESSES = 8;
 export const MIN_LETTERS = 4;
 export const MAX_LETTERS = 8;
-/** The longest guess any game takes: past every word in the dictionaries. */
-export const ANY_LENGTH_LIMIT = 40;
+/**
+ * The longest guess any game takes: past every word in the dictionaries,
+ * whose longest is pneumonoultramicroscopicsilicovolcanoconiosis (45).
+ */
+export const ANY_LENGTH_LIMIT = 60;
 
 export type Mark = "correct" | "present" | "absent";
 export type NewspeakPuzzle = {

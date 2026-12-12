@@ -98,7 +98,8 @@
     "no": "No",
     "guilty": "Guilty",
     "innocent": "Innocent",
-    "theLie": "the lie"
+    "theLie": "the lie",
+    "zoomed": "Zoomed in on {from}–{to}"
   },
   "quota": {
     "name": "Five-Year Plan",

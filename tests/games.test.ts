@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { routing } from "@/i18n/routing";
 import { gameDay, puzzleNumber } from "@/lib/games/day";
 import {
+  axisTicks,
   HIGHEST,
   INTERROGATION_TURNS,
   interrogation,
   suspicion,
+  zoomWindow,
   type InterrogationMove,
 } from "@/lib/games/interrogation";
 import { ALPHABETS, KEYBOARDS, normalizeWord } from "@/lib/games/letters";
@@ -134,6 +136,18 @@ describe("Newspeak", () => {
     await expect(newspeak.checkMove!("party", "en")).resolves.toBeUndefined();
     await expect(newspeak.checkMove!("revolution", "en")).resolves.toBeUndefined();
     await expect(newspeak.checkMove!("zzzzqzzzzq", "en")).rejects.toThrow("not_a_word");
+    // Practice of any length takes the famous long words, even the silly ones.
+    for (const [word, locale] of [
+      ["pneumonoultramicroscopicsilicovolcanoconiosis", "en"],
+      ["supercalifragilisticexpialidocious", "en"],
+      ["electrodomestico", "es"],
+      ["esternocleidomastoideo", "es"],
+      ["anticonstitucionalment", "ca"],
+      ["otorinolaringoleg", "ca"],
+    ] as const) {
+      expect(newspeak.parseMove(word)).toBe(word);
+      await expect(newspeak.checkMove!(word, locale)).resolves.toBeUndefined();
+    }
   });
 
   it("refuses guesses over 8 letters unless the practice is of any length", () => {
@@ -196,6 +210,29 @@ describe("Newspeak", () => {
 describe("The Interrogation", () => {
   const ask = (n: number): InterrogationMove => ({ kind: "above", n });
   const accuse = (n: number): InterrogationMove => ({ kind: "accuse", n });
+
+  it("zooms the bar in on the numbers that could still be it", () => {
+    expect(zoomWindow(suspicion([]))).toEqual({ from: 1, to: HIGHEST });
+    // Above 500? No. Above 250? Yes. The number is 251–500, or anywhere if one was a lie.
+    const turns = interrogation.play({ secret: 300, lieAt: 20 }, [ask(500), ask(250)]).view.turns;
+    expect(zoomWindow(suspicion(turns))).toEqual({ from: 1, to: HIGHEST });
+    // Two more answers rule the far ends out even with a lie.
+    const narrowed = interrogation.play({ secret: 300, lieAt: 20 }, [ask(500), ask(250), ask(400), ask(260), ask(450), ask(255)])
+      .view.turns;
+    const view = zoomWindow(suspicion(narrowed));
+    expect(view.from).toBeGreaterThan(200);
+    expect(view.to).toBeLessThan(500);
+    expect(view.from).toBeLessThanOrEqual(256);
+    expect(view.to).toBeGreaterThanOrEqual(400);
+  });
+
+  it("marks round numbers along the bar, more of them as it zooms in", () => {
+    expect(axisTicks(1, 1000)).toEqual([200, 400, 600, 800, 1000]);
+    expect(axisTicks(1, 500)).toEqual([100, 200, 300, 400, 500]);
+    expect(axisTicks(250, 500)).toEqual([250, 300, 350, 400, 450, 500]);
+    expect(axisTicks(470, 530)).toEqual([470, 480, 490, 500, 510, 520, 530]);
+    expect(axisTicks(598, 603)).toEqual([598, 599, 600, 601, 602, 603]);
+  });
 
   it("lies on exactly one question, and never about an accusation", () => {
     const puzzle = { secret: 600, lieAt: 2 };
