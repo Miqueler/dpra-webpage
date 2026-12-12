@@ -20,8 +20,8 @@ requires `is_admin = true` to even load.
 3. Refresh the site — the header nav should now show a "Commissariat" link,
    and `/admin` should load.
 
-From then on, that admin can open any citizen's file on the `/admin` page
-(email, sign-up date, sponsor, machine code, ATZAR activity and rolls),
+From then on, that admin can open any citizen's file from the **Citizens**
+tab of `/admin` (email, sign-up date, sponsor, machine code, ATZAR activity and rolls),
 assign them a rank, grant them coins and delete them — this needs
 `supabase/migrations/0004_admin_panel.sql` and
 `supabase/migrations/0011_admin_rolls_ranks_deletion.sql` to have been run.

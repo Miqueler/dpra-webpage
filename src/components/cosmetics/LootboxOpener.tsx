@@ -105,7 +105,7 @@ export function LootboxOpener({
       const box = data?.[0];
       if (error || !box) {
         setPhase("idle");
-        const known = ["insufficient_coins", "no_gift"].find((code) => error?.message.includes(code));
+        const known = ["insufficient_coins", "no_gift", "feature_disabled"].find((code) => error?.message.includes(code));
         setError(t(known ? `errors.${known}` : "errors.failed"));
         return;
       }

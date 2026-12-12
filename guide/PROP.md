@@ -353,7 +353,7 @@ against other citizens, and games that happen in the real faculty.
 : Every admin action (gifts, coin grants, deletions, reviews) is recorded with
   who did it and when, and the log is shown in the panel.
 
-**Bulk gifting** (S)
+**Bulk gifting** (S) — *built, see [09-admin-console.md](./09-admin-console.md)*
 : Give coins or crates to every citizen, or to everyone who came to an event,
   in one go.
 
@@ -361,11 +361,11 @@ against other citizens, and games that happen in the real faculty.
 : Citizens report photos, comments or usernames, and the reports end up in a
   queue in the admin panel.
 
-**Feature switches** (S)
+**Feature switches** (S) — *built, see [09-admin-console.md](./09-admin-console.md)*
 : Turn games, the shop and crates on and off from the panel, like the existing
   online machine switch. Useful during exams or when something breaks.
 
-**Statistics dashboard** (M)
+**Statistics dashboard** (M) — *built, see [09-admin-console.md](./09-admin-console.md)*
 : Daily active citizens, games played, coins created and destroyed, and
   crates opened. It shows whether the economy is inflating.
 

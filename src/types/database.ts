@@ -221,6 +221,60 @@ export type LeaderboardRow = {
   plays: number;
 };
 
+/** A part of the site the Commissariat can close (migration 0027). */
+export type Feature =
+  | "newspeak"
+  | "interrogation"
+  | "quota"
+  | "shop"
+  | "lootboxes"
+  | "gifting"
+  | "daily_bonus";
+
+export type FeatureSwitch = {
+  feature: Feature;
+  enabled: boolean;
+  updated_at: string;
+  updated_by: string | null;
+};
+
+export type BulkGiftAudience = "everyone" | "active" | "list";
+
+/** What admin_statistics() answers. */
+export type AdminStatistics = {
+  window_days: number;
+  totals: {
+    citizens: number;
+    admins: number;
+    new_citizens: number;
+    coins: number;
+    active_today: number;
+    active_week: number;
+    active_window: number;
+    games: number;
+    rolls: number;
+    crates_opened: number;
+    crates_waiting: number;
+    gifts_sent: number;
+    stickers_stuck: number;
+    proposals_pending: number;
+  };
+  daily: {
+    day: string;
+    active: number;
+    new_citizens: number;
+    games: number;
+    rolls: number;
+    coins_in: number;
+    coins_out: number;
+  }[];
+  coins_by_reason: { reason: CoinReason; created: number; destroyed: number; movements: number }[];
+  games_by_kind: { game: string; won: number; lost: number; playing: number; players: number }[];
+  hats_by_rarity: { rarity: string; kinds: number; owners: number; copies: number }[];
+  most_active: { username: string; days: number }[];
+  richest: { username: string; coins: number }[];
+};
+
 export type AdminCitizen = {
   id: string;
   username: string;
@@ -338,6 +392,12 @@ export type Database = {
         Row: StickerLike;
         Insert: Omit<StickerLike, "created_at">;
         Update: Partial<StickerLike>;
+        Relationships: [];
+      };
+      feature_switches: {
+        Row: FeatureSwitch;
+        Insert: Pick<FeatureSwitch, "feature"> & Partial<FeatureSwitch>;
+        Update: Partial<FeatureSwitch>;
         Relationships: [];
       };
       lootbox_gifts: {
@@ -500,6 +560,30 @@ export type Database = {
       admin_give_sticker: {
         Args: { target_user: string; sticker_id: string };
         Returns: undefined;
+      };
+      feature_enabled: {
+        Args: { feature_name: Feature };
+        Returns: boolean;
+      };
+      set_feature: {
+        Args: { feature_name: Feature; enabled: boolean };
+        Returns: undefined;
+      };
+      admin_bulk_gift: {
+        Args: {
+          audience: BulkGiftAudience;
+          coins?: number;
+          crates?: number;
+          active_days?: number;
+          usernames?: string[] | null;
+          gift_note?: string | null;
+          dry_run?: boolean;
+        };
+        Returns: number;
+      };
+      admin_statistics: {
+        Args: { window_days?: number };
+        Returns: AdminStatistics;
       };
       equip_hat: {
         Args: { hat_id: string | null };

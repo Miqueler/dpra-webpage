@@ -1,13 +1,6 @@
 {
   "eyebrow": "Restricted access",
   "title": "Commissariat",
-  "description": "Full register of the Republic's citizens. From here the Commissariat may inspect each citizen's file, assign ranks, and grant DPRA coins as reward for merit or demonstrated loyalty.",
-  "stats": {
-    "citizens": "Citizens",
-    "admins": "Commissars",
-    "coins": "Coins in circulation",
-    "plays": "ATZAR plays"
-  },
   "onlineMachine": {
     "title": "Online ATZAR machine",
     "on": "On",
@@ -42,7 +35,7 @@
   },
   "register": {
     "title": "Register",
-    "hint": "Open a citizen's file to see their details and rolls, assign a rank, grant coins, let them publish the weekly bulletin or delete them.",
+    "hint": "Every citizen of the Republic. Open a file to see their details, assign a rank, grant coins, give gifts, let them publish the bulletin, or delete them.",
     "loadError": "The register could not be loaded."
   },
   "adminBadge": "Commissar",
@@ -58,7 +51,10 @@
     "friends": "Friends",
     "lastDailyBonus": "Last daily bonus",
     "bestScore": "Best score",
-    "lastPlayed": "Last played"
+    "lastPlayed": "Last played",
+    "plays": "ATZAR plays",
+    "hats": "Hats",
+    "achievements": "Achievements"
   },
   "actions": {
     "rank": "Assign rank",
@@ -191,5 +187,170 @@
       "already_owned": "The citizen already has it.",
       "invalid_amount": "Between 1 and 100 lootboxes."
     }
+  },
+  "nav": {
+    "label": "Commissariat sections",
+    "overview": "Overview",
+    "citizens": "Citizens",
+    "gifts": "Gifts",
+    "switches": "Switches",
+    "proposals": "Proposals",
+    "activity": "Activity",
+    "pending": "{count, plural, one {# proposal waiting} other {# proposals waiting}}"
+  },
+  "overview": {
+    "hint": "The state of the Republic at a glance. Days are counted in Barcelona.",
+    "window": "Period",
+    "days": "{count} days",
+    "loadError": "The statistics could not be loaded.",
+    "tiles": {
+      "citizens": "Citizens",
+      "citizensHint": "{count, plural, one {# new in this period} other {# new in this period}}",
+      "active": "Active today",
+      "activeHint": "{week} this week · {window} in this period",
+      "coins": "Coins in circulation",
+      "coinsHint": "{net}¤ in this period",
+      "games": "Daily games finished",
+      "rolls": "ATZAR rolls",
+      "inWindow": "In this period",
+      "crates": "Crates opened",
+      "cratesHint": "{waiting} waiting · {gifts} gifted by citizens",
+      "stickers": "Stickers stuck",
+      "proposals": "Proposals waiting",
+      "proposalsHint": "Badge proposals to review"
+    },
+    "activity": "Activity",
+    "activityHint": "A citizen is active on a day they finish a game, roll ATZAR or claim the daily ration.",
+    "economy": "Economy",
+    "economyHint": "Coins created and destroyed each day, and why.",
+    "charts": {
+      "active": "Active citizens",
+      "newCitizens": "New citizens",
+      "games": "Daily games finished",
+      "rolls": "ATZAR rolls",
+      "coinsIn": "Coins created",
+      "coinsOut": "Coins destroyed"
+    },
+    "chartSummary": "Total {total} · busiest day {peak}",
+    "showTable": "Show as a table",
+    "day": "Day",
+    "value": "Value",
+    "coins": {
+      "reason": "Reason",
+      "created": "Created",
+      "destroyed": "Destroyed",
+      "movements": "Movements",
+      "empty": "No coins moved in this period."
+    },
+    "games": {
+      "title": "Daily games",
+      "game": "Game",
+      "players": "Players",
+      "won": "Solved",
+      "winRate": "Solve rate",
+      "empty": "No daily games played in this period."
+    },
+    "hats": {
+      "title": "Hats",
+      "hint": "Every hat ever found, by rarity.",
+      "rarity": "Rarity",
+      "kinds": "Hats",
+      "owners": "Owners",
+      "copies": "Copies"
+    },
+    "mostActive": "Most active",
+    "mostActiveHint": "Days active in this period.",
+    "activeDays": "{count, plural, one {# day} other {# days}}",
+    "richest": "Richest citizens",
+    "nobody": "Nobody yet."
+  },
+  "citizens": {
+    "search": "Search by username or email",
+    "sort": "Sort by",
+    "sorts": {
+      "username": "Username",
+      "coins": "Coins",
+      "joined": "Newest",
+      "lastSeen": "Last sign-in",
+      "plays": "ATZAR plays"
+    },
+    "count": "{shown} of {total}",
+    "seen": "Seen {date}",
+    "back": "Register",
+    "file": "File",
+    "recentCoins": "Recent coin movements"
+  },
+  "bulk": {
+    "title": "Bulk gifts",
+    "hint": "Give coins, crates or both to many citizens at once: everyone, the active ones, or a list. You will see how many citizens it reaches before anything is given.",
+    "audience": "Who",
+    "audiences": {
+      "everyone": "Everyone",
+      "active": "Active citizens",
+      "list": "A list"
+    },
+    "audienceHints": {
+      "everyone": "Every citizen in the register.",
+      "active": "Citizens who finished a game, rolled ATZAR or claimed the daily ration in the last days.",
+      "list": "The citizens you name, for example everyone who came to an event."
+    },
+    "activeDays": "Active in the last (days)",
+    "usernames": "Usernames",
+    "usernamesPlaceholder": "One per line, or separated by commas",
+    "listed": "{count, plural, one {# name} other {# names}}.",
+    "unknown": "Not in the register: {names}.",
+    "coins": "Coins each",
+    "crates": "Crates each",
+    "note": "Note",
+    "notePlaceholder": "e.g. Party Congress, 12 December",
+    "review": "Review",
+    "pending": "Processing…",
+    "summary": "{count, plural, one {# citizen} other {# citizens}} will get {coins}¤ and {crates, plural, one {# crate} other {# crates}} each.",
+    "confirm": "Give",
+    "cancel": "Cancel",
+    "done": "Given to {count, plural, one {# citizen} other {# citizens}}.",
+    "nobody": "Nobody matches: there is no one to give it to.",
+    "recent": "Recent event grants",
+    "recentHint": "Coins given as a special event grant, by hand or in bulk.",
+    "errors": {
+      "empty_gift": "Give some coins, some crates or both.",
+      "invalid_coins": "Between 0 and 10,000 coins each.",
+      "invalid_crates": "Between 0 and 10 crates each.",
+      "invalid_days": "Between 1 and 365 days.",
+      "invalid_audience": "Choose who gets it."
+    }
+  },
+  "switches": {
+    "hint": "Close a part of the site without a new deploy, for example during exams or while something is broken. Closing it keeps every citizen's coins, hats and progress; it only stops new plays and purchases until it is reopened.",
+    "groups": {
+      "games": "Daily games",
+      "economy": "Economy"
+    },
+    "names": {
+      "shop": "Achievement shop",
+      "lootboxes": "Supply crates",
+      "gifting": "Gifting crates",
+      "daily_bonus": "Daily ration"
+    },
+    "hints": {
+      "newspeak": "The daily puzzle and practice.",
+      "interrogation": "The daily puzzle and practice.",
+      "quota": "The daily puzzle and practice.",
+      "shop": "Buying achievements with coins.",
+      "lootboxes": "Buying and opening crates, gifted ones included. Gifted crates wait until it reopens.",
+      "gifting": "Citizens buying crates for each other. The Commissariat's gifts are unaffected.",
+      "daily_bonus": "The 10¤ daily ration on the profile page."
+    },
+    "open": "Open",
+    "closed": "Closed",
+    "close": "Close",
+    "reopen": "Reopen",
+    "pending": "Processing…",
+    "changed": "Changed {date} by {by}"
+  },
+  "activity": {
+    "ledgerHint": "The latest {count} coin movements.",
+    "filter": "Filter by reason",
+    "all": "All"
   }
 }

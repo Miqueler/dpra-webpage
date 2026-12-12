@@ -8,7 +8,8 @@
     "inProgress": "En curs",
     "won": "Resolt",
     "done": "Acabat",
-    "rewards": "Acabar un enigma diari paga monedes DPRA: 15¤ per resoldre'l, 5¤ per intentar-ho. Cada joc paga un cop al dia, i cada dia que jugues manté la teva ratxa."
+    "rewards": "Acabar un enigma diari paga monedes DPRA: 15¤ per resoldre'l, 5¤ per intentar-ho. Cada joc paga un cop al dia, i cada dia que jugues manté la teva ratxa.",
+    "closed": "Tancat pel Ministeri"
   },
   "screen": {
     "daily": "Avui · núm. {number}",
@@ -44,7 +45,8 @@
     "unknown_game": "Aquest joc no existeix.",
     "not_real": "Això no té cap resultat real, ciutadà.",
     "too_large": "Una xifra massa gran fins i tot per al Pla.",
-    "factorial": "Només factorials de nombres enters de 0 a 20."
+    "factorial": "Només factorials de nombres enters de 0 a 20.",
+    "closed": "El Ministeri ha tancat aquest joc de moment."
   },
   "atzar": {
     "name": "ATZAR",
@@ -189,8 +191,10 @@
         "insufficient_coins": "No tens prou monedes DPRA, ciutadà.",
         "already_owned": "Ja tens aquest assoliment.",
         "not_for_sale": "Aquest assoliment no està a la venda.",
-        "failed": "La compra ha fallat. Torna-ho a provar."
-      }
+        "failed": "La compra ha fallat. Torna-ho a provar.",
+        "feature_disabled": "La botiga està tancada per ordre del Ministeri."
+      },
+      "closed": "La botiga està tancada per ordre del Ministeri. Torna més tard, ciutadà."
     },
     "earned": "{count, plural, one {# assoliment nou} other {# assoliments nous}}:",
     "hub": {
@@ -398,8 +402,11 @@
       "failed": "No s'ha pogut obrir la caixa. Torna-ho a provar.",
       "unknown_citizen": "Cap ciutadà no es diu així.",
       "gift_to_self": "Regalar-se a un mateix és burgès, ciutadà.",
-      "no_gift": "No et queden caixes regalades."
-    }
+      "no_gift": "No et queden caixes regalades.",
+      "feature_disabled": "Tancat per ordre del Ministeri."
+    },
+    "closed": "Les caixes de subministraments estan tancades per ordre del Ministeri. Les caixes regalades t'esperaran.",
+    "giftingClosed": "Regalar caixes està tancat per ordre del Ministeri."
   },
   "hats": {
     "names": {
@@ -433,5 +440,9 @@
       "epic": "Èpic",
       "legendary": "Llegendari"
     }
+  },
+  "closed": {
+    "title": "Tancat per ordre del Ministeri",
+    "body": "La Comissaria ha tancat aquest joc de moment. Torna més tard, ciutadà."
   }
 }

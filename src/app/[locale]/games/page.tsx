@@ -10,6 +10,7 @@ import { stickerById } from "@/lib/cosmetics/catalog";
 import { StickerArt } from "@/components/cosmetics/StickerArt";
 import Image from "next/image";
 import { hatImage } from "@/lib/cosmetics/hats";
+import { closedFeatures } from "@/lib/features";
 
 /** The cards for the cosmetics pages, after the games. */
 const HUB = {
@@ -31,6 +32,7 @@ export default async function GamesPage({
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const day = gameDay();
+  const closed = await closedFeatures(supabase);
 
   type Row = { game: GameSlug; day: string; status: "playing" | "won" | "lost"; score: number | null };
   let rows: Row[] = [];
@@ -93,7 +95,7 @@ export default async function GamesPage({
           </Link>
         </li>
         {GAME_SLUGS.map((slug) => {
-          const s = status(slug);
+          const s = closed.has(slug) ? t("hub.closed") : status(slug);
           const days = auth.user ? streak(slug) : 0;
           return (
             <li key={slug}>

@@ -8,7 +8,8 @@
     "inProgress": "In progress",
     "won": "Solved",
     "done": "Finished",
-    "rewards": "Finishing a daily puzzle pays DPRA coins: 15¤ for solving it, 5¤ for trying. Each game pays once a day, and every day you play keeps your streak going."
+    "rewards": "Finishing a daily puzzle pays DPRA coins: 15¤ for solving it, 5¤ for trying. Each game pays once a day, and every day you play keeps your streak going.",
+    "closed": "Closed by the Ministry"
   },
   "screen": {
     "daily": "Today · #{number}",
@@ -44,7 +45,8 @@
     "unknown_game": "There is no such game.",
     "not_real": "That has no real result, citizen.",
     "too_large": "Too large a figure even for the Plan.",
-    "factorial": "Factorials only of whole numbers from 0 to 20."
+    "factorial": "Factorials only of whole numbers from 0 to 20.",
+    "closed": "The Ministry has closed this game for now."
   },
   "atzar": {
     "name": "ATZAR",
@@ -189,8 +191,10 @@
         "insufficient_coins": "Not enough DPRA coins, citizen.",
         "already_owned": "You already have this achievement.",
         "not_for_sale": "This achievement is not for sale.",
-        "failed": "The purchase failed. Try again."
-      }
+        "failed": "The purchase failed. Try again.",
+        "feature_disabled": "The shop is closed by order of the Ministry."
+      },
+      "closed": "The shop is closed by order of the Ministry. Come back later, citizen."
     },
     "earned": "{count, plural, one {# new achievement} other {# new achievements}}:",
     "hub": {
@@ -398,8 +402,11 @@
       "failed": "The crate could not be opened. Try again.",
       "unknown_citizen": "No citizen goes by that name.",
       "gift_to_self": "Gifts to yourself are bourgeois, citizen.",
-      "no_gift": "You have no gifted crates left."
-    }
+      "no_gift": "You have no gifted crates left.",
+      "feature_disabled": "Closed by order of the Ministry."
+    },
+    "closed": "Supply crates are closed by order of the Ministry. Gifted crates will wait for you.",
+    "giftingClosed": "Gifting crates is closed by order of the Ministry."
   },
   "hats": {
     "names": {
@@ -433,5 +440,9 @@
       "epic": "Epic",
       "legendary": "Legendary"
     }
+  },
+  "closed": {
+    "title": "Closed by order of the Ministry",
+    "body": "The Commissariat has closed this game for now. Come back later, citizen."
   }
 }

@@ -7,7 +7,7 @@ import { LOOTBOX_PRICE } from "@/lib/cosmetics/hats";
 import { createClient } from "@/lib/supabase/client";
 import { NewAchievements } from "./NewAchievements";
 
-const ERRORS = ["unknown_citizen", "gift_to_self", "insufficient_coins"] as const;
+const ERRORS = ["unknown_citizen", "gift_to_self", "insufficient_coins", "feature_disabled"] as const;
 
 /** Buys a supply crate for another citizen, suggesting the citizen's friends. */
 export function GiftLootboxForm({
