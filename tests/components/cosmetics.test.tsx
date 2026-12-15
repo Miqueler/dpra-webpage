@@ -40,6 +40,22 @@ describe("Avatar", () => {
     expect(container.querySelector('img[src*="/hats/ushanka.svg"]')).not.toBeNull();
   });
 
+  it("keeps the hat placed above the picture, not in the page's flow", () => {
+    const { container } = renderWithIntl(
+      <Avatar src={null} username="ana" hat={{ hat: "ushanka", finish: null }} size={64} />,
+    );
+    const box = container.querySelector('img[src*="/hats/ushanka.svg"]')!.parentElement!;
+    expect(box).toHaveClass("absolute");
+    // "relative" would win over "absolute" in the stylesheet and put the hat in the middle.
+    expect(box).not.toHaveClass("relative");
+    expect(box.style.bottom).toBe("78%");
+
+    const helmet = renderWithIntl(<Avatar src={null} username="b" hat="astronaut-helmet" size={64} />);
+    const helmetBox = helmet.container.querySelector('img[src*="/hats/astronaut-helmet.svg"]')!.parentElement!;
+    expect(helmetBox).toHaveClass("absolute");
+    expect(helmetBox).not.toHaveClass("relative");
+  });
+
   it("shows the initial when there is no picture, and no hat when none is worn", () => {
     const { container } = renderWithIntl(<Avatar src={null} username="boris" size={32} />);
     expect(screen.getByRole("img", { name: "boris" })).toHaveTextContent("b");

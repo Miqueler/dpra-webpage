@@ -30,8 +30,16 @@ export function HatImage({
 }) {
   const src = hatImage(hat);
   const position = align === "bottom" ? "bottom center" : "center";
+  // The finish's layers sit inside this box, so it must be positioned; but a
+  // caller that places it (absolute, as on a picture) decides how, and
+  // "relative" next to "absolute" would win and drop it into the page's flow.
+  const placed = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(className ?? "");
   return (
-    <span className={clsx("relative inline-block", className)} style={style} data-finish={finish ?? undefined}>
+    <span
+      className={clsx(!placed && "relative", "inline-block", className)}
+      style={style}
+      data-finish={finish ?? undefined}
+    >
       <Image
         src={src}
         alt=""
