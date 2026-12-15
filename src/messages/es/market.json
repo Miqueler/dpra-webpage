@@ -456,5 +456,7 @@
       "headline": "El Ministerio de la Abundancia anuncia que la ración de chocolate ha subido a veinte gramos. Los mercados lo celebran.",
       "real": "1984: en realidad, la ración se había reducido de treinta gramos a veinte."
     }
-  }
+  },
+  "refresh": "Actualizar",
+  "refreshing": "Actualizando…"
 }
