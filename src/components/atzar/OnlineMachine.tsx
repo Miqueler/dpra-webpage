@@ -58,7 +58,14 @@ export function OnlineMachine({
   const locale = useLocale();
   const router = useRouter();
   // `from` is the tick the reveal starts at: 0 for the full show.
-  const [run, setRun] = useState<{ result: RollResult; from: number; achievements: string[]; prize: number } | null>(null);
+  const [run, setRun] = useState<{
+    result: RollResult;
+    from: number;
+    achievements: string[];
+    prize: number;
+    /** The Commissariat's message, when an admin rigged this roll; it then counts for nothing. */
+    message: string | null;
+  } | null>(null);
   const [frame, setFrame] = useState({ tick: 0, spin: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<RollError | null>(null);
@@ -98,7 +105,8 @@ export function OnlineMachine({
       if (tick >= final) {
         clearInterval(clock);
         const priorBest = bestRef.current;
-        if (priorBest === null || run.result.score > priorBest) {
+        // A rigged roll is not the citizen's own: it beats no record.
+        if (run.message === null && (priorBest === null || run.result.score > priorBest)) {
           if (priorBest !== null) setNewRecord(true);
           bestRef.current = run.result.score;
           setBest(run.result.score);
@@ -141,7 +149,8 @@ export function OnlineMachine({
       const achievements = Array.isArray(body.achievements) ? (body.achievements as string[]) : [];
       // Coins the roll's tier pays (migration 0033).
       const prize = typeof body.prize === "number" ? body.prize : 0;
-      setRun({ result: rolled, from, achievements, prize });
+      const message = body.roll_type === "rigged" && typeof body.message === "string" ? body.message : null;
+      setRun({ result: rolled, from, achievements, prize, message });
     } catch {
       setError("failed");
     } finally {
@@ -304,6 +313,13 @@ export function OnlineMachine({
               <p className="atzar-tier-name font-display mt-3 text-sm uppercase tracking-[0.3em]">
                 {t(`tiers.${result.tier}`)}
               </p>
+              {run?.message !== null && run?.message !== undefined && (
+                <div role="status" className="mx-auto mt-4 max-w-sm border border-atzar-red/60 bg-atzar-black/70 px-4 py-3">
+                  <p className="font-display text-xs uppercase tracking-[0.3em] text-atzar-red">{t("rigged.from")}</p>
+                  <p className="mt-1 text-sm text-party-cream">{run.message}</p>
+                  <p className="mt-2 text-[10px] uppercase tracking-widest text-party-cream/50">{t("rigged.void")}</p>
+                </div>
+              )}
               {run && run.prize > 0 && (
                 <p className="font-display mt-2 text-lg text-atzar-gold-bright">{t("prize", { coins: run.prize })}</p>
               )}

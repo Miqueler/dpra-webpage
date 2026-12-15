@@ -3179,3 +3179,54 @@ describe("roll champions (0034)", () => {
     await expect(db.as(null, "select settle_roll_champions()")).rejects.toThrow();
   });
 });
+
+describe("rigged rolls (0035)", () => {
+  const take = (userId: string) =>
+    db.admin<{ roll_number: number; message: string }>("select * from take_rigged_roll($1)", [userId]);
+
+  it("lets an admin set a citizen's next roll and message, used once", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await db.as(admin.id, "select admin_rig_roll($1, 777777, '  The Party smiles on you.  ')", [me.id]);
+    // A second one replaces the first.
+    await db.as(admin.id, "select admin_rig_roll($1, 123, 'Better luck next time.')", [me.id]);
+
+    expect(await take(me.id)).toEqual([{ roll_number: 123, message: "Better luck next time." }]);
+    expect(await take(me.id)).toEqual([]);
+    expect(await db.as(admin.id, "select roll_number, used_at is not null as used from rigged_rolls where user_id = $1", [me.id])).toEqual([
+      { roll_number: 123, used: true },
+    ]);
+    // Nothing reaches the rolls, the ledger or the streak.
+    expect(await db.admin("select 1 from rng_sessions where user_id = $1", [me.id])).toEqual([]);
+    expect(await db.ledger(me.id)).toEqual([[50, "signup_bonus"]]);
+    expect(await db.admin("select 1 from activity_days where user_id = $1", [me.id])).toEqual([]);
+  });
+
+  it("can be called off before it is rolled", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await db.as(admin.id, "select admin_rig_roll($1, 5, 'Hm.')", [me.id]);
+    await db.as(admin.id, "select admin_cancel_rigged_roll($1)", [me.id]);
+    expect(await take(me.id)).toEqual([]);
+  });
+
+  it("is for admins only, kept from the citizen, and checks the number and message", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await expect(db.as(me.id, "select admin_rig_roll($1, 5, 'Mine')", [me.id])).rejects.toThrow(/Commissariat/);
+    await expect(db.as(me.id, "select admin_cancel_rigged_roll($1)", [me.id])).rejects.toThrow(/Commissariat/);
+    await expect(db.as(me.id, "select * from take_rigged_roll($1)", [me.id])).rejects.toThrow();
+    await expect(db.as(admin.id, "select admin_rig_roll($1, 1000000, 'x')", [me.id])).rejects.toThrow(/invalid_number/);
+    await expect(db.as(admin.id, "select admin_rig_roll($1, -1, 'x')", [me.id])).rejects.toThrow(/invalid_number/);
+    await expect(db.as(admin.id, "select admin_rig_roll($1, 5, '   ')", [me.id])).rejects.toThrow(/invalid_message/);
+    await expect(
+      db.as(admin.id, "select admin_rig_roll($1, 5, $2)", [me.id, "x".repeat(281)]),
+    ).rejects.toThrow(/invalid_message/);
+    await expect(db.as(admin.id, "select admin_rig_roll($1, 5, 'x')", [crypto.randomUUID()])).rejects.toThrow(
+      /unknown_citizen/,
+    );
+
+    await db.as(admin.id, "select admin_rig_roll($1, 5, 'Surprise')", [me.id]);
+    expect(await db.as(me.id, "select * from rigged_rolls")).toEqual([]);
+  });
+});

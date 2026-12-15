@@ -22,6 +22,17 @@ export type CoinReason =
   | "roll_prize"
   | "roll_champion";
 
+/** A citizen's next online ATZAR roll, set by an admin (migration 0035). */
+export type RiggedRoll = {
+  id: string;
+  user_id: string;
+  roll_number: number;
+  message: string;
+  set_by: string | null;
+  created_at: string;
+  used_at: string | null;
+};
+
 /** The best ATZAR roll of a day or a week, and what it won (migration 0034). */
 export type RollChampion = {
   period: "day" | "week";
@@ -569,6 +580,12 @@ export type Database = {
         Update: Partial<HatListing>;
         Relationships: [];
       };
+      rigged_rolls: {
+        Row: RiggedRoll;
+        Insert: Pick<RiggedRoll, "user_id" | "roll_number" | "message"> & Partial<RiggedRoll>;
+        Update: Partial<RiggedRoll>;
+        Relationships: [];
+      };
       roll_champions: {
         Row: RollChampion;
         Insert: Pick<RollChampion, "period" | "period_start"> & Partial<RollChampion>;
@@ -823,6 +840,18 @@ export type Database = {
       record_practice_win: {
         Args: { target_user: string; game_slug: string; puzzle_id: string };
         Returns: number;
+      };
+      admin_rig_roll: {
+        Args: { target_user: string; roll_number: number; note: string };
+        Returns: undefined;
+      };
+      admin_cancel_rigged_roll: {
+        Args: { target_user: string };
+        Returns: undefined;
+      };
+      take_rigged_roll: {
+        Args: { target_user: string };
+        Returns: { roll_number: number; message: string }[];
       };
       settle_roll_champions: {
         Args: Record<string, never>;

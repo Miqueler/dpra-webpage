@@ -133,7 +133,11 @@
       "anomaly": "Anomalous roll",
       "mythic": "Mythic roll"
     },
-    "prize": "The Ministry pays you {coins}¤"
+    "prize": "The Ministry pays you {coins}¤",
+    "rigged": {
+      "from": "A message from the Commissariat",
+      "void": "This roll was arranged. It does not count for any ranking, prize or coins."
+    }
   },
   "leaderboard": {
     "eyebrow": "Standings",

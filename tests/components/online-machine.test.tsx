@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OnlineMachineToggle } from "@/components/admin/OnlineMachineToggle";
+import { RigRollForm } from "@/components/admin/RigRollForm";
 import { OnlineMachine } from "@/components/atzar/OnlineMachine";
 import { useRouter } from "@/i18n/navigation";
 import type { RollResult } from "@/lib/atzar/machine";
@@ -102,6 +103,18 @@ describe("OnlineMachine", () => {
     // The roll counts are rendered on the server.
     await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button", { name: play("rollAgain") })).toBeEnabled();
+  });
+
+  it("shows the Commissariat's message on a rigged roll, which beats no record", async () => {
+    server(200, { ...ROLL, roll_type: "rigged", message: "The Party smiles on you.", prize: 0 });
+    renderWithIntl(<OnlineMachine freeRollAvailable extraRolls={0} personalBest={10} />);
+    await userEvent.click(rollButton());
+
+    expect(await screen.findByText("The Party smiles on you.")).toBeVisible();
+    expect(screen.getByText(play("rigged.from"))).toBeVisible();
+    expect(screen.getByText(play("rigged.void"))).toBeVisible();
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expect(screen.queryByText(play("newRecord"))).toBeNull();
   });
 
   it("shows the achievement a roll's tier has just earned", async () => {
@@ -293,5 +306,43 @@ describe("OnlineMachineToggle", () => {
       await screen.findByText("Only the Commissariat may operate the machine."),
     ).toBeVisible();
     expect(router.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("RigRollForm", () => {
+  const rig = (key: string) => text("en", `admin.rig.${key}`);
+  const USER = "11111111-1111-1111-1111-111111111111";
+
+  it("rigs a citizen's next roll with a message", async () => {
+    renderWithIntl(<RigRollForm userId={USER} waiting={null} lastUsed={null} />);
+    const submit = screen.getByRole("button", { name: rig("submit") });
+    expect(submit).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText(rig("number")), "777777");
+    await userEvent.type(screen.getByLabelText(rig("message")), "  The Party smiles on you. ");
+    await userEvent.click(submit);
+    expect(supabase.rpc).toHaveBeenCalledWith("admin_rig_roll", {
+      target_user: USER,
+      roll_number: 777777,
+      note: "The Party smiles on you.",
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent(rig("set"));
+    expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it("refuses a number out of range", async () => {
+    renderWithIntl(<RigRollForm userId={USER} waiting={null} lastUsed={null} />);
+    await userEvent.type(screen.getByLabelText(rig("number")), "1000000");
+    await userEvent.type(screen.getByLabelText(rig("message")), "Hi");
+    expect(screen.getByRole("button", { name: rig("submit") })).toBeDisabled();
+  });
+
+  it("shows the roll waiting, and calls it off", async () => {
+    renderWithIntl(<RigRollForm userId={USER} waiting={{ roll_number: 42, message: "Hm." }} lastUsed={null} />);
+    expect(screen.getByText("42")).toBeVisible();
+    expect(screen.getByText("“Hm.”")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: rig("cancel") }));
+    expect(supabase.rpc).toHaveBeenCalledWith("admin_cancel_rigged_roll", { target_user: USER });
+    expect(await screen.findByRole("status")).toHaveTextContent(rig("cancelled"));
   });
 });

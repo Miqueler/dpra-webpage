@@ -121,7 +121,10 @@ Easiest path (no CLI install needed):
    then `supabase/migrations/0034_roll_champions.sql` (100¤ for the best
    ATZAR roll of each day and 500¤ for the best of each week, paid by an
    hourly Supabase Cron job or when `/atzar` is opened; it also puts the
-   duplicate hat refunds back to what they were).
+   duplicate hat refunds back to what they were), then
+   `supabase/migrations/0035_rigged_rolls.sql` (admins can set a citizen's
+   next online ATZAR roll and a message, from the citizen's page in `/admin`;
+   that roll counts for nothing).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

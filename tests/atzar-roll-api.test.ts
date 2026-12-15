@@ -6,7 +6,7 @@ import { MAX_ROLL } from "@/lib/atzar/badges";
 import { evaluateRoll, tierAchievement } from "@/lib/atzar/machine";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { fakeSupabase, type FakeSupabase } from "./helpers/supabase";
+import { fakeQuery, fakeSupabase, routeTables, type FakeSupabase } from "./helpers/supabase";
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
@@ -32,6 +32,7 @@ beforeEach(() => {
       : name === "pay_roll_prize"
         ? { data: ROLL_PRIZES[args.roll_tier as keyof typeof ROLL_PRIZES], error: null }
         : { data: "free", error: null }) as never);
+  routeTables(admin, { atzar_settings: fakeQuery({ data: { online_enabled: true } }) });
   vi.mocked(createClient).mockResolvedValue(session as never);
   vi.mocked(createAdminClient).mockReturnValue(admin as never);
 });
@@ -124,5 +125,47 @@ describe("POST /api/atzar/roll", () => {
         ? new NextRequest("https://dpra.example.com/api/atzar/roll", { method: "POST" })
         : post(body);
     expect((await roll(request)).status).toBe(200);
+  });
+
+  describe("a rigged roll", () => {
+    function rig(roll_number: number, message: string) {
+      admin.rpc.mockImplementation((async (name: string) =>
+        name === "take_rigged_roll"
+          ? { data: [{ roll_number, message }], error: null }
+          : { data: "free", error: null }) as never);
+    }
+
+    it("shows the admin's number and message, and spends, records and pays nothing", async () => {
+      rig(777777, "The Party smiles on you.");
+      const body = await (await roll(post())).json();
+
+      expect(body).toEqual({
+        ...evaluateRoll(777777, "en"),
+        roll_type: "rigged",
+        message: "The Party smiles on you.",
+        achievements: [],
+        prize: 0,
+      });
+      expect(admin.rpc).toHaveBeenCalledWith("take_rigged_roll", { target_user: "u1" });
+      for (const name of ["record_online_play", "award_stickers", "pay_roll_prize"]) {
+        expect(admin.rpc).not.toHaveBeenCalledWith(name, expect.anything());
+      }
+    });
+
+    it("waits while the online machine is switched off", async () => {
+      rig(5, "Hm.");
+      routeTables(admin, { atzar_settings: fakeQuery({ data: { online_enabled: false } }) });
+      const response = await roll(post());
+      expect(response.status).toBe(403);
+      expect(admin.rpc).not.toHaveBeenCalled();
+    });
+
+    it("rolls normally when there is none", async () => {
+      admin.rpc.mockImplementation((async (name: string) =>
+        name === "take_rigged_roll" ? { data: [], error: null } : { data: "free", error: null }) as never);
+      const body = await (await roll(post())).json();
+      expect(body.roll_type).toBe("free");
+      expect(admin.rpc).toHaveBeenCalledWith("record_online_play", expect.anything());
+    });
   });
 });
