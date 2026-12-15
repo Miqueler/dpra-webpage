@@ -9,6 +9,7 @@ import { BulletinEditorToggle } from "@/components/admin/BulletinEditorToggle";
 import { CitizenGifts } from "@/components/admin/CitizenGifts";
 import { CitizenStickers } from "@/components/admin/CitizenStickers";
 import { CitizenRolls } from "@/components/admin/CitizenRolls";
+import { RigRollForm } from "@/components/admin/RigRollForm";
 import { DeleteCitizenButton } from "@/components/admin/DeleteCitizenButton";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -28,6 +29,7 @@ export default async function AdminCitizenPage({ params }: { params: Promise<{ l
     { data: stickers },
     { count: waiting },
     { data: ledger },
+    { data: rigged },
   ] = await Promise.all([
     supabase.rpc("admin_citizens"),
     supabase.from("bulletin_editors").select("user_id").eq("user_id", id).maybeSingle(),
@@ -44,6 +46,12 @@ export default async function AdminCitizenPage({ params }: { params: Promise<{ l
       .eq("user_id", id)
       .order("created_at", { ascending: false })
       .limit(LEDGER_LIMIT),
+    supabase
+      .from("rigged_rolls")
+      .select("roll_number, message, used_at")
+      .eq("user_id", id)
+      .order("created_at", { ascending: false })
+      .limit(5),
   ]);
   const citizen = (citizens ?? []).find((c) => c.id === id);
   if (!citizen) notFound();
@@ -154,6 +162,14 @@ export default async function AdminCitizenPage({ params }: { params: Promise<{ l
 
       <Panel title={t("actions.rolls")}>
         <CitizenRolls userId={citizen.id} />
+      </Panel>
+
+      <Panel title={t("actions.rig")}>
+        <RigRollForm
+          userId={citizen.id}
+          waiting={(rigged ?? []).find((r) => r.used_at === null) ?? null}
+          lastUsed={(rigged ?? []).find((r) => r.used_at !== null)?.used_at ?? null}
+        />
       </Panel>
 
       <Panel title={t("actions.delete")} className="border-party-red/40">

@@ -63,7 +63,8 @@
     "delete": "Elimina el ciutadà",
     "bulletin": "Notícies",
     "stickers": "Assoliments",
-    "gifts": "Regalar"
+    "gifts": "Regalar",
+    "rig": "Trucar la propera tirada"
   },
   "empty": "No s'ha trobat cap ciutadà al registre.",
   "rankForm": {
@@ -364,5 +365,24 @@
     "ledgerHint": "Els últims {count} moviments de monedes.",
     "filter": "Filtra per motiu",
     "all": "Tots"
+  },
+  "rig": {
+    "hint": "Tria què mostra la propera tirada d'aquest ciutadà a la màquina en línia, amb un missatge del Comissariat. Aquesta tirada no gasta cap de les seves tirades i no compta per a cap classificació, premi ni monedes. La màquina física no es pot trucar.",
+    "waiting": "Propera tirada",
+    "none": "No hi ha cap tirada trucada esperant.",
+    "lastUsed": "L'última tirada trucada es va tirar el {date}.",
+    "number": "Número (0–999999)",
+    "message": "Missatge",
+    "submit": "Truca la tirada",
+    "replace": "Substitueix",
+    "cancel": "Anul·la-la",
+    "range": "Un nombre enter de 0 a {max}, i un missatge de fins a {chars} caràcters.",
+    "set": "La seva propera tirada està preparada.",
+    "cancelled": "Anul·lada.",
+    "errors": {
+      "invalid_number": "El número ha d'anar de 0 a 999999.",
+      "invalid_message": "Escriu un missatge de fins a 280 caràcters.",
+      "unknown_citizen": "Aquest ciutadà ja no existeix."
+    }
   }
 }

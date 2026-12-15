@@ -63,7 +63,8 @@
     "delete": "Eliminar ciudadano",
     "bulletin": "Noticias",
     "stickers": "Logros",
-    "gifts": "Regalar"
+    "gifts": "Regalar",
+    "rig": "Amañar la próxima tirada"
   },
   "empty": "No se ha encontrado ningún ciudadano en el registro.",
   "rankForm": {
@@ -364,5 +365,24 @@
     "ledgerHint": "Los últimos {count} movimientos de monedas.",
     "filter": "Filtrar por motivo",
     "all": "Todos"
+  },
+  "rig": {
+    "hint": "Elige qué muestra la próxima tirada de este ciudadano en la máquina en línea, con un mensaje del Comisariado. Esa tirada no gasta ninguna de sus tiradas y no cuenta para ninguna clasificación, premio ni monedas. La máquina física no se puede amañar.",
+    "waiting": "Próxima tirada",
+    "none": "No hay ninguna tirada amañada esperando.",
+    "lastUsed": "La última tirada amañada se tiró el {date}.",
+    "number": "Número (0–999999)",
+    "message": "Mensaje",
+    "submit": "Amañar la tirada",
+    "replace": "Sustituir",
+    "cancel": "Anularla",
+    "range": "Un número entero de 0 a {max}, y un mensaje de hasta {chars} caracteres.",
+    "set": "Su próxima tirada está preparada.",
+    "cancelled": "Anulada.",
+    "errors": {
+      "invalid_number": "El número debe ir de 0 a 999999.",
+      "invalid_message": "Escribe un mensaje de hasta 280 caracteres.",
+      "unknown_citizen": "Ese ciudadano ya no existe."
+    }
   }
 }

@@ -133,7 +133,11 @@
       "anomaly": "Tirada anòmala",
       "mythic": "Tirada mítica"
     },
-    "prize": "El Ministeri et paga {coins}¤"
+    "prize": "El Ministeri et paga {coins}¤",
+    "rigged": {
+      "from": "Un missatge del Comissariat",
+      "void": "Aquesta tirada estava preparada. No compta per a cap classificació, premi ni monedes."
+    }
   },
   "leaderboard": {
     "eyebrow": "Classificació",

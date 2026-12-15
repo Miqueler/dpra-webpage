@@ -63,7 +63,8 @@
     "delete": "Delete citizen",
     "bulletin": "News",
     "stickers": "Achievements",
-    "gifts": "Gift"
+    "gifts": "Gift",
+    "rig": "Rig the next roll"
   },
   "empty": "No citizens found in the register.",
   "rankForm": {
@@ -364,5 +365,24 @@
     "ledgerHint": "The latest {count} coin movements.",
     "filter": "Filter by reason",
     "all": "All"
+  },
+  "rig": {
+    "hint": "Choose what this citizen's next roll on the online machine shows, with a message from the Commissariat. That roll spends none of their rolls and counts for no ranking, prize or coins. The physical machine cannot be rigged.",
+    "waiting": "Next roll",
+    "none": "No rigged roll waiting.",
+    "lastUsed": "The last rigged roll was rolled on {date}.",
+    "number": "Number (0–999999)",
+    "message": "Message",
+    "submit": "Rig the roll",
+    "replace": "Replace",
+    "cancel": "Call it off",
+    "range": "A whole number from 0 to {max}, and a message of up to {chars} characters.",
+    "set": "Their next roll is arranged.",
+    "cancelled": "Called off.",
+    "errors": {
+      "invalid_number": "The number must be from 0 to 999999.",
+      "invalid_message": "Write a message of up to 280 characters.",
+      "unknown_citizen": "That citizen no longer exists."
+    }
   }
 }
