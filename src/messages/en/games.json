@@ -414,7 +414,7 @@
   "lootbox": {
     "eyebrow": "Ministry of Supply",
     "title": "Supply crates",
-    "intro": "Every crate holds one hat, issued at random by the Ministry. Hats are found nowhere else. A hat you already have is returned to the State, which pays you for it according to its rarity.",
+    "intro": "Every crate holds one hat, issued at random by the Ministry. Hats are found nowhere else. A hat you already have is returned to the State, which pays you for it according to its rarity. Now and then a crate holds a rarer version of its hat: shiny, golden, or official, with the Party's emblem.",
     "balance": "Your balance: {coins}¤",
     "open": "Open a crate · {price}¤",
     "opening": "Opening…",
@@ -485,6 +485,23 @@
       "rare": "Rare",
       "epic": "Epic",
       "legendary": "Legendary"
+    },
+    "finishes": {
+      "shiny": {
+        "label": "Shiny",
+        "name": "Shiny {name}",
+        "found": "Shiny"
+      },
+      "golden": {
+        "label": "Golden",
+        "name": "Golden {name}",
+        "found": "Golden"
+      },
+      "official": {
+        "label": "Official",
+        "name": "Official {name}",
+        "found": "Official issue"
+      }
     }
   },
   "closed": {

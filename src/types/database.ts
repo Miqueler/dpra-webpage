@@ -196,6 +196,16 @@ export type CitizenHat = {
   hat: string;
   copies: number;
   equipped: boolean;
+  /** The finish it is worn with (migration 0032); null for plain. */
+  finish: "shiny" | "golden" | "official" | null;
+  acquired_at: string;
+};
+
+/** A finish a citizen has found for one of their hats (migration 0032). */
+export type CitizenHatFinish = {
+  user_id: string;
+  hat: string;
+  finish: "shiny" | "golden" | "official";
   acquired_at: string;
 };
 
@@ -205,6 +215,9 @@ export type OpenedLootbox = {
   duplicate: boolean;
   refund: number;
 };
+
+/** A crate opened with open_crate(): the hat, and its finish if it has one. */
+export type OpenedCrate = OpenedLootbox & { finish: CitizenHatFinish["finish"] | null };
 
 export type LootboxGift = {
   id: string;
@@ -542,6 +555,12 @@ export type Database = {
         Update: Partial<HatListing>;
         Relationships: [];
       };
+      citizen_hat_finishes: {
+        Row: CitizenHatFinish;
+        Insert: Pick<CitizenHatFinish, "user_id" | "hat" | "finish">;
+        Update: Partial<CitizenHatFinish>;
+        Relationships: [];
+      };
       citizen_hats: {
         Row: CitizenHat;
         Insert: Pick<CitizenHat, "user_id" | "hat"> & Partial<CitizenHat>;
@@ -687,6 +706,18 @@ export type Database = {
       };
       withdraw_hat_listing: {
         Args: { listing_id: string };
+        Returns: undefined;
+      };
+      open_crate: {
+        Args: Record<string, never>;
+        Returns: OpenedCrate[];
+      };
+      open_gift_crate: {
+        Args: Record<string, never>;
+        Returns: OpenedCrate[];
+      };
+      wear_hat: {
+        Args: { hat_id: string | null; finish_id?: string | null };
         Returns: undefined;
       };
       open_lootbox: {

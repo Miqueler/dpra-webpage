@@ -414,7 +414,7 @@
   "lootbox": {
     "eyebrow": "Ministerio de Abastos",
     "title": "Cajas de suministros",
-    "intro": "Cada caja contiene un sombrero, repartido al azar por el Ministerio. Los sombreros no se encuentran en ningún otro sitio. Un sombrero que ya tienes se devuelve al Estado, que te lo paga según su rareza.",
+    "intro": "Cada caja contiene un sombrero, repartido al azar por el Ministerio. Los sombreros no se encuentran en ningún otro sitio. Un sombrero que ya tienes se devuelve al Estado, que te lo paga según su rareza. De vez en cuando, una caja trae una versión más rara de su sombrero: brillante, de oro u oficial, con el emblema del Partido.",
     "balance": "Tu saldo: {coins}¤",
     "open": "Abrir una caja · {price}¤",
     "opening": "Abriendo…",
@@ -485,6 +485,23 @@
       "rare": "Raro",
       "epic": "Épico",
       "legendary": "Legendario"
+    },
+    "finishes": {
+      "shiny": {
+        "label": "Brillante",
+        "name": "{name} brillante",
+        "found": "Brillante"
+      },
+      "golden": {
+        "label": "De oro",
+        "name": "{name} de oro",
+        "found": "De oro"
+      },
+      "official": {
+        "label": "Oficial",
+        "name": "{name} oficial",
+        "found": "Edición oficial"
+      }
     }
   },
   "closed": {

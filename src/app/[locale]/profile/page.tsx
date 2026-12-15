@@ -1,3 +1,4 @@
+import type { WornHat } from "@/lib/cosmetics/hats";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +41,7 @@ export default async function ProfilePage({
   }
 
   const activityDay = gameDay();
-  const [{ data: activity }, { data: milestones }, { data: hats }] = await Promise.all([
+  const [{ data: activity }, { data: milestones }, { data: hats }, { data: finishes }] = await Promise.all([
     supabase
       .from("activity_days")
       .select("day")
@@ -48,9 +49,11 @@ export default async function ProfilePage({
       .order("day", { ascending: false })
       .limit(STREAK_DAYS),
     supabase.from("streak_milestones").select("days, coins").order("days"),
-    supabase.from("citizen_hats").select("hat, equipped").eq("user_id", auth.user!.id),
+    supabase.from("citizen_hats").select("hat, equipped, finish").eq("user_id", auth.user!.id),
+    supabase.from("citizen_hat_finishes").select("hat, finish").eq("user_id", auth.user!.id),
   ]);
-  const wornHat = (hats ?? []).find((h) => h.equipped)?.hat ?? null;
+  const wornRow = (hats ?? []).find((h) => h.equipped);
+  const wornHat: WornHat | null = wornRow ? { hat: wornRow.hat, finish: wornRow.finish } : null;
   const activeDays = (activity ?? []).map((a) => a.day);
 
   const t = await getTranslations("auth.profile");
@@ -88,7 +91,7 @@ export default async function ProfilePage({
       </PosterCard>
 
       <PosterCard className="mb-6">
-        <HatWardrobe owned={(hats ?? []).map((h) => h.hat)} worn={wornHat} />
+        <HatWardrobe owned={(hats ?? []).map((h) => h.hat)} finishes={finishes ?? []} worn={wornHat} />
       </PosterCard>
 
       <PosterCard className="mb-6">

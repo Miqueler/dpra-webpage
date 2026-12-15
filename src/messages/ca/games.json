@@ -414,7 +414,7 @@
   "lootbox": {
     "eyebrow": "Ministeri de Proveïments",
     "title": "Caixes de subministraments",
-    "intro": "Cada caixa conté un barret, repartit a l'atzar pel Ministeri. Els barrets no es troben enlloc més. Un barret que ja tens es retorna a l'Estat, que te'l paga segons la seva raresa.",
+    "intro": "Cada caixa conté un barret, repartit a l'atzar pel Ministeri. Els barrets no es troben enlloc més. Un barret que ja tens es retorna a l'Estat, que te'l paga segons la seva raresa. De tant en tant, una caixa porta una versió més rara del seu barret: brillant, d'or o oficial, amb l'emblema del Partit.",
     "balance": "El teu saldo: {coins}¤",
     "open": "Obre una caixa · {price}¤",
     "opening": "Obrint…",
@@ -485,6 +485,23 @@
       "rare": "Rar",
       "epic": "Èpic",
       "legendary": "Llegendari"
+    },
+    "finishes": {
+      "shiny": {
+        "label": "Brillant",
+        "name": "{name} brillant",
+        "found": "Brillant"
+      },
+      "golden": {
+        "label": "D'or",
+        "name": "{name} d'or",
+        "found": "D'or"
+      },
+      "official": {
+        "label": "Oficial",
+        "name": "{name} oficial",
+        "found": "Edició oficial"
+      }
     }
   },
   "closed": {

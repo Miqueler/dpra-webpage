@@ -1,3 +1,4 @@
+import type { WornHat } from "@/lib/cosmetics/hats";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -45,7 +46,7 @@ export default async function GamePage({
   const gameLocale: Locale =
     (newspeak && routing.locales.find((l) => l === query.lang)) || (locale as Locale);
   let results: DailyGameResult[] = [];
-  let hats = new Map<string, string>();
+  let hats = new Map<string, WornHat>();
   let streak = 0;
 
   if (auth.user) {

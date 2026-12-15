@@ -1884,13 +1884,26 @@ describe("lootboxes and hats", () => {
       `select jsonb_object_agg(id, rarity) as "ofRarity" from hats`,
     );
 
+    const finishesFound = async () =>
+      (await db.admin<{ n: number }>("select count(*)::int as n from citizen_hat_finishes where user_id = $1", [id]))[0].n;
+
     const seen = new Set<string>();
     let expected = 5000;
+    let duplicates = 0;
     for (let i = 0; i < 40; i++) {
+      const before = await finishesFound();
       const box = await open(id);
+      // Now and then a hat comes with a finish (0032): a new one is never a duplicate.
+      const newFinish = (await finishesFound()) > before;
       expect(box.rarity).toBe(ofRarity[box.hat]);
-      expect(box.duplicate).toBe(seen.has(box.hat));
-      expect(box.refund).toBe(box.duplicate ? refunds[box.rarity] : 0);
+      expect(box.duplicate).toBe(seen.has(box.hat) && !newFinish);
+      if (box.duplicate) {
+        // A repeated finish pays the duplicate coins times its multiplier.
+        expect([1, 3, 5, 10].map((m) => m * refunds[box.rarity])).toContain(box.refund);
+        duplicates += 1;
+      } else {
+        expect(box.refund).toBe(0);
+      }
       seen.add(box.hat);
       expected += box.refund - 100;
     }
@@ -1901,7 +1914,7 @@ describe("lootboxes and hats", () => {
     expect(owned.reduce((n, h) => n + h.copies, 0)).toBe(40);
     const ledger = await db.ledger(id);
     expect(ledger.filter(([, reason]) => reason === "lootbox_purchase")).toHaveLength(40);
-    expect(ledger.filter(([, reason]) => reason === "hat_duplicate")).toHaveLength(40 - seen.size);
+    expect(ledger.filter(([, reason]) => reason === "hat_duplicate")).toHaveLength(duplicates);
   });
 
   it("refuses a lootbox without the coins, and to visitors", async () => {
@@ -2892,5 +2905,114 @@ describe("the hat exchange", () => {
       });
       expect(await hats(seller.id)).toEqual([{ hat: "fedora", copies: 2, equipped: false }]);
     });
+  });
+});
+
+describe("hat finishes", () => {
+  type Opened = { hat: string; rarity: string; duplicate: boolean; refund: number; finish: string | null };
+
+  async function openCrates(userId: string, n: number) {
+    await db.admin("update profiles set coins = $2 where id = $1", [userId, n * 100]);
+    const opened: Opened[] = [];
+    for (let i = 0; i < n; i++) opened.push((await db.as<Opened>(userId, "select * from open_crate()"))[0]);
+    return opened;
+  }
+
+  /** Makes every crate hold a finish, for the length of `run`. */
+  async function alwaysFinished(run: () => Promise<void>) {
+    await db.admin("update hat_finishes set weight = weight * 100");
+    try {
+      await run();
+    } finally {
+      await db.admin("update hat_finishes set weight = weight / 100");
+    }
+  }
+
+  it("has the site's finishes and odds, about one crate in a hundred together", async () => {
+    const { FINISHES, FINISH_ORDER } = await import("@/lib/cosmetics/hats");
+    const rows = await db.as<{ id: string; weight: number; dupe_multiplier: number }>(
+      null,
+      "select id, weight, dupe_multiplier from hat_finishes order by weight desc",
+    );
+    expect(rows).toEqual(
+      FINISH_ORDER.map((id) => ({ id, weight: FINISHES[id].weight, dupe_multiplier: FINISHES[id].dupeMultiplier })),
+    );
+    expect(rows.reduce((sum, r) => sum + r.weight, 0)).toBeCloseTo(1);
+  });
+
+  it("opens mostly plain hats", async () => {
+    const me = await citizen();
+    const opened = await openCrates(me.id, 20);
+    expect(opened.filter((o) => o.finish === null).length).toBeGreaterThanOrEqual(17);
+    expect(await db.ledger(me.id)).toContainEqual([-100, "lootbox_purchase"]);
+  });
+
+  it("records a new finish, never as a duplicate, and pays more for a repeated one", async () => {
+    const me = await citizen();
+    await alwaysFinished(async () => {
+      // The finishes now reach 100 together: every hat has one.
+      const opened = await openCrates(me.id, 30);
+      for (const o of opened) expect(o.finish).not.toBeNull();
+
+      const finishes = await db.admin<{ hat: string; finish: string }>(
+        "select hat, finish from citizen_hat_finishes where user_id = $1",
+        [me.id],
+      );
+      const seen = new Set<string>();
+      for (const o of opened) {
+        const key = `${o.hat}/${o.finish}`;
+        expect(o.duplicate, key).toBe(seen.has(key));
+        if (o.duplicate) {
+          const [{ dupe_coins }] = await db.admin<{ dupe_coins: number }>(
+            "select dupe_coins from hat_rarities where rarity = $1",
+            [o.rarity],
+          );
+          const [{ dupe_multiplier }] = await db.admin<{ dupe_multiplier: number }>(
+            "select dupe_multiplier from hat_finishes where id = $1",
+            [o.finish],
+          );
+          expect(o.refund).toBe(dupe_coins * dupe_multiplier);
+        }
+        seen.add(key);
+      }
+      expect(new Set(finishes.map((f) => `${f.hat}/${f.finish}`))).toEqual(seen);
+    });
+  });
+
+  it("opens gifted crates with finishes too", async () => {
+    const me = await citizen();
+    const admin = await commissar();
+    await db.as(admin.id, "select admin_gift_lootboxes($1, 1)", [me.id]);
+    const [opened] = await db.as<Opened>(me.id, "select * from open_gift_crate()");
+    expect(opened).toHaveProperty("finish");
+    await expect(db.as(me.id, "select * from open_gift_crate()")).rejects.toThrow(/no_gift/);
+  });
+
+  it("wears a hat with a finish the citizen found for it, and shows others only the worn one", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    await db.admin("insert into citizen_hats (user_id, hat) values ($1, 'fedora'), ($1, 'ushanka')", [me.id]);
+    await db.admin("insert into citizen_hat_finishes (user_id, hat, finish) values ($1, 'fedora', 'golden')", [me.id]);
+
+    await expect(db.as(me.id, "select wear_hat('ushanka', 'golden')")).rejects.toThrow(/finish_not_owned/);
+    await expect(db.as(me.id, "select wear_hat('fedora', 'official')")).rejects.toThrow(/finish_not_owned/);
+    await db.as(me.id, "select wear_hat('fedora', 'golden')");
+    expect(await db.as(other.id, "select hat, finish from citizen_hats where user_id = $1", [me.id])).toEqual([
+      { hat: "fedora", finish: "golden" },
+    ]);
+    expect(await db.as(other.id, "select * from citizen_hat_finishes where user_id = $1", [me.id])).toEqual([]);
+
+    await db.as(me.id, "select wear_hat('ushanka')");
+    expect(
+      await db.admin("select hat, equipped, finish from citizen_hats where user_id = $1 order by hat", [me.id]),
+    ).toEqual([
+      { hat: "fedora", equipped: false, finish: null },
+      { hat: "ushanka", equipped: true, finish: null },
+    ]);
+    await db.as(me.id, "select wear_hat(null)");
+    expect(await db.admin("select 1 from citizen_hats where user_id = $1 and equipped", [me.id])).toEqual([]);
+    await expect(
+      db.as(me.id, "insert into citizen_hat_finishes (user_id, hat, finish) values ($1, 'ushanka', 'shiny')", [me.id]),
+    ).rejects.toThrow();
   });
 });
