@@ -92,10 +92,48 @@ describe("practice", () => {
     expect(body.view.guesses).toEqual([]);
   });
 
-  it("gives no stickers for practice, even to a citizen", async () => {
+  it("gives none of the daily achievements for practice, even to a citizen", async () => {
     signIn("22222222-2222-2222-2222-222222222222");
     const move = { kind: "combine", a: 0, op: "*", b: 1 };
     const body = await (await call("quota", { mode: "practice", practice: { id, moves: [] }, move })).json();
+    expect(admin.rpc).not.toHaveBeenCalled();
+    expect(body.stickers).toBeUndefined();
+  });
+
+  it("records a citizen's practice win and gives them the practice achievements it earns", async () => {
+    signIn("22222222-2222-2222-2222-222222222222");
+    admin.rpc.mockImplementation((async (name: string) =>
+      name === "record_practice_win"
+        ? { data: 10, error: null }
+        : { data: ["practice-newspeak-won", "practice-newspeak-10"], error: null }) as never);
+    const source = { kind: "practice", id, anyLength: true } as const;
+    const answer = puzzleFor("newspeak", source, "en").answer;
+    const body = await (
+      await call("newspeak", { mode: "practice", locale: "en", practice: { id, moves: [], anyLength: true }, move: answer })
+    ).json();
+
+    expect(body.status).toBe("won");
+    expect(admin.rpc).toHaveBeenCalledWith("record_practice_win", {
+      target_user: "22222222-2222-2222-2222-222222222222",
+      game_slug: "newspeak",
+      puzzle_id: `any:en:${id}`,
+    });
+    const calls = admin.rpc.mock.calls as unknown as [string, { sticker_ids: string[] }][];
+    const awarded = calls.find(([name]) => name === "award_stickers")![1];
+    expect(awarded.sticker_ids).toEqual(
+      expect.arrayContaining(["practice-newspeak-won", "practice-newspeak-10"]),
+    );
+    expect(awarded.sticker_ids).not.toContain("newspeak-won");
+    expect(awarded.sticker_ids.includes("practice-newspeak-long")).toBe(answer.length > 8);
+    expect(body.stickers).toEqual(["practice-newspeak-won", "practice-newspeak-10"]);
+  });
+
+  it("gives no practice achievements to a visitor", async () => {
+    const answer = puzzleFor("newspeak", { kind: "practice", id }, "en").answer;
+    const body = await (
+      await call("newspeak", { mode: "practice", locale: "en", practice: { id, moves: [] }, move: answer })
+    ).json();
+    expect(body.status).toBe("won");
     expect(admin.rpc).not.toHaveBeenCalled();
     expect(body.stickers).toBeUndefined();
   });

@@ -3,7 +3,7 @@ import { interrogation } from "@/lib/games/interrogation";
 import { newspeak } from "@/lib/games/newspeak";
 import { quota, type QuotaMove } from "@/lib/games/quota";
 import { SHOP_STICKERS, STICKER_GROUPS, STICKER_IDS, STICKERS } from "@/lib/cosmetics/catalog";
-import { FAST_INTERROGATION, stickersEarned } from "@/lib/cosmetics/earn";
+import { FAST_INTERROGATION, practiceAchievementsEarned, stickersEarned } from "@/lib/cosmetics/earn";
 import { segments } from "@/components/cosmetics/StickerArt";
 import { LOCALES, messages } from "./helpers/messages";
 
@@ -112,6 +112,46 @@ describe("stickers earned by playing", () => {
     expect(stickersEarned("newspeak", newspeak.play({ answer: "party", maxLetters: 8 }, slow), slow)).toEqual([
       "newspeak-won",
     ]);
+  });
+});
+
+describe("practice achievements", () => {
+  const quotaWon = (steps: object[]) => ({ status: "won" as const, view: { steps, numbers: [], target: 0 } });
+  const newspeakWon = (answer: string) => ({ status: "won" as const, view: { guesses: [], answer } });
+
+  it("gives each game a first win and its milestones, all in the catalogue", () => {
+    for (const slug of ["quota", "interrogation", "newspeak"] as const) {
+      const view = slug === "quota" ? { steps: [] } : slug === "newspeak" ? { answer: "party" } : {};
+      expect(practiceAchievementsEarned(slug, { status: "won", view }, 1)).toEqual([`practice-${slug}-won`]);
+      expect(practiceAchievementsEarned(slug, { status: "won", view }, 50)).toEqual([
+        `practice-${slug}-won`,
+        `practice-${slug}-10`,
+        `practice-${slug}-50`,
+      ]);
+      expect(practiceAchievementsEarned(slug, { status: "lost", view }, 50)).toEqual([]);
+    }
+    const all = ["quota", "interrogation", "newspeak"].flatMap((slug) => [
+      `practice-${slug}-won`,
+      `practice-${slug}-10`,
+      `practice-${slug}-50`,
+    ]);
+    for (const id of [...all, "practice-quota-extra", "practice-newspeak-long"]) expect(STICKER_IDS).toContain(id);
+  });
+
+  it("gives Advanced planning only for a plan met with an extra operation", () => {
+    const basic = [{ a: 2, op: "*", b: 3, result: 6 }];
+    expect(practiceAchievementsEarned("quota", quotaWon(basic), 1)).not.toContain("practice-quota-extra");
+    expect(practiceAchievementsEarned("quota", quotaWon([...basic, { a: 6, op: "^", b: 2, result: 36 }]), 1)).toContain(
+      "practice-quota-extra",
+    );
+    expect(practiceAchievementsEarned("quota", quotaWon([{ a: 4, fn: "sqrt", result: 2 }]), 1)).toContain(
+      "practice-quota-extra",
+    );
+  });
+
+  it("gives Doubleplus long only for a word of more than 8 letters", () => {
+    expect(practiceAchievementsEarned("newspeak", newspeakWon("comrades"), 1)).not.toContain("practice-newspeak-long");
+    expect(practiceAchievementsEarned("newspeak", newspeakWon("revolution"), 1)).toContain("practice-newspeak-long");
   });
 });
 

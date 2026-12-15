@@ -63,7 +63,15 @@
       "roll": "Roll",
       "score": "Score",
       "you": "you",
-      "full": "Full ranking"
+      "full": "Full ranking",
+      "prize": {
+        "day": "Best roll of the day wins {coins}¤",
+        "week": "Best roll of the week wins {coins}¤",
+        "last": {
+          "day": "Yesterday: {name}, {score}",
+          "week": "Last week: {name}, {score}"
+        }
+      }
     },
     "proposals": {
       "title": "Propose a badge",
@@ -124,7 +132,8 @@
       "epic": "Epic roll",
       "anomaly": "Anomalous roll",
       "mythic": "Mythic roll"
-    }
+    },
+    "prize": "The Ministry pays you {coins}¤"
   },
   "leaderboard": {
     "eyebrow": "Standings",

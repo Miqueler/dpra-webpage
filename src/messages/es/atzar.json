@@ -63,7 +63,15 @@
       "roll": "Tirada",
       "score": "Puntuación",
       "you": "tú",
-      "full": "Clasificación completa"
+      "full": "Clasificación completa",
+      "prize": {
+        "day": "La mejor tirada del día gana {coins}¤",
+        "week": "La mejor tirada de la semana gana {coins}¤",
+        "last": {
+          "day": "Ayer: {name}, {score}",
+          "week": "La semana pasada: {name}, {score}"
+        }
+      }
     },
     "proposals": {
       "title": "Propón una insignia",
@@ -124,7 +132,8 @@
       "epic": "Tirada épica",
       "anomaly": "Tirada anómala",
       "mythic": "Tirada mítica"
-    }
+    },
+    "prize": "El Ministerio te paga {coins}¤"
   },
   "leaderboard": {
     "eyebrow": "Clasificación",

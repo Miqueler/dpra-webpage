@@ -456,5 +456,7 @@
       "headline": "El Ministeri de l'Abundància anuncia que la ració de xocolata ha pujat a vint grams. Els mercats ho celebren.",
       "real": "1984: en realitat, la ració s'havia reduït de trenta grams a vint."
     }
-  }
+  },
+  "refresh": "Actualitza",
+  "refreshing": "Actualitzant…"
 }

@@ -5,7 +5,7 @@ import { gameDay } from "@/lib/games/day";
 import { GAMES, isGameSlug, type GameSlug } from "@/lib/games/registry";
 import { replay, type GameState } from "@/lib/games/server";
 import { MoveError, type PuzzleSource } from "@/lib/games/types";
-import { stickersEarned } from "@/lib/cosmetics/earn";
+import { practiceAchievementsEarned, stickersEarned } from "@/lib/cosmetics/earn";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { featureOpen } from "@/lib/features";
@@ -93,7 +93,7 @@ async function practice(slug: GameSlug, locale: Locale, body: Body) {
   }
   if (sent.length > GAMES[slug].maxMoves) return fail("invalid", 400);
 
-  const source: PuzzleSource = { kind: "practice", id };
+  const source: Extract<PuzzleSource, { kind: "practice" }> = { kind: "practice", id };
   if (body.practice?.anyLength === true) source.anyLength = true;
   if (body.practice?.extraOps === true) source.extraOps = true;
   let moves: unknown[];
@@ -110,8 +110,38 @@ async function practice(slug: GameSlug, locale: Locale, body: Body) {
   }
   const result = await playMove(slug, source, locale, moves, body.move);
   if (!result.ok) return fail(result.error, 400, result.state);
-  // Stickers are earned only in the daily game.
-  return NextResponse.json({ ...result.state, moves: result.moves });
+  // The daily game's achievements are earned only in the daily game;
+  // practice has its own, for citizens who are signed in.
+  if (result.state.status !== "won") return NextResponse.json({ ...result.state, moves: result.moves });
+  const stickers = await awardPractice(slug, source, locale, result.state);
+  return NextResponse.json({ ...result.state, moves: result.moves, ...(stickers.length ? { stickers } : {}) });
+}
+
+/**
+ * Records a won practice game for a signed-in citizen and gives them the
+ * practice achievements it earns. Answers with the new ones. Failing to
+ * record a win does not fail the move.
+ */
+async function awardPractice(
+  slug: GameSlug,
+  source: Extract<PuzzleSource, { kind: "practice" }>,
+  locale: Locale,
+  state: GameState,
+): Promise<string[]> {
+  const { data: auth } = await (await createClient()).auth.getUser();
+  if (!auth.user) return [];
+  const admin = createAdminClient();
+  // The same id is a different puzzle in another language or with the options.
+  const options = `${source.anyLength ? "any" : ""}${source.extraOps ? "extra" : ""}`;
+  const { data: wins, error } = await admin.rpc("record_practice_win", {
+    target_user: auth.user.id,
+    game_slug: slug,
+    puzzle_id: `${options}:${locale}:${source.id}`,
+  });
+  if (error || typeof wins !== "number") return [];
+  const earned = practiceAchievementsEarned(slug, state, wins);
+  const { data } = await admin.rpc("award_stickers", { target_user: auth.user.id, sticker_ids: earned });
+  return data ?? [];
 }
 
 async function daily(slug: GameSlug, requested: Locale, body: Body) {

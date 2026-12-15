@@ -623,3 +623,79 @@ body {
     opacity: 0;
   }
 }
+
+/* A craft that went up a rarity flashes gold. */
+@keyframes craft-upgrade {
+  0% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgb(242 193 78 / 0.9);
+  }
+  40% {
+    transform: scale(1.04);
+    box-shadow: 0 0 32px 8px rgb(242 193 78 / 0.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(242 193 78 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .craft-upgrade {
+    animation: craft-upgrade 0.9s ease-out both;
+  }
+}
+
+/* Hat finishes (src/components/cosmetics/HatImage.tsx). */
+.hat-shiny {
+  filter: saturate(1.6) brightness(1.15) drop-shadow(0 0 3px rgb(165 243 252 / 0.85));
+}
+
+.hat-golden {
+  filter: sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.2) contrast(1.05)
+    drop-shadow(0 0 4px rgb(242 193 78 / 0.8));
+}
+
+.hat-sheen {
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%);
+  background-size: 300% 100%;
+  background-position: 50% 0;
+}
+
+@keyframes hat-sheen {
+  0%,
+  35% {
+    background-position: 100% 0;
+  }
+  75%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes hat-sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hat-sheen {
+    animation: hat-sheen 3s ease-in-out infinite;
+  }
+  .hat-sparkle {
+    animation: hat-sparkle 2.1s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hat-sparkle {
+    opacity: 0.8;
+  }
+}

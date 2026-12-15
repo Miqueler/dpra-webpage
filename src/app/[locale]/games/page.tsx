@@ -17,6 +17,7 @@ const HUB = {
   achievements: { title: "stickers.hub.album", body: "stickers.hub.albumBody" },
   shop: { title: "stickers.hub.shop", body: "stickers.hub.shopBody" },
   lootbox: { title: "stickers.hub.crates", body: "stickers.hub.cratesBody" },
+  hats: { title: "stickers.hub.exchange", body: "stickers.hub.exchangeBody" },
 } as const;
 import { outcomeLabel } from "@/components/games/outcome";
 
@@ -144,7 +145,7 @@ export default async function GamesPage({
             )}
           </Link>
         </li>
-        {(["achievements", "shop", "lootbox"] as const).map((page) => (
+        {(["achievements", "shop", "lootbox", "hats"] as const).map((page) => (
           <li key={page}>
             <Link
               href={`/games/${page}`}
@@ -164,8 +165,15 @@ export default async function GamesPage({
                 </span>
               )}
               <span className="flex items-center gap-3">
-                {page === "lootbox" ? (
-                  <Image src={hatImage("ushanka")} alt="" width={40} height={40} unoptimized className="h-10 w-10" />
+                {page === "lootbox" || page === "hats" ? (
+                  <Image
+                    src={hatImage(page === "hats" ? "top-hat" : "ushanka")}
+                    alt=""
+                    width={40}
+                    height={40}
+                    unoptimized
+                    className="h-10 w-10"
+                  />
                 ) : (
                   <StickerArt
                     art={(page === "shop" ? stickerById("pi") : stickerById("op-add"))!.art}
@@ -180,6 +188,11 @@ export default async function GamesPage({
               {page === "lootbox" && gifts > 0 && (
                 <span className="border-t border-party-cream/10 pt-3 text-xs uppercase tracking-widest text-party-red">
                   {t("stickers.hub.cratesGifts", { count: gifts })}
+                </span>
+              )}
+              {page === "hats" && closed.has("hat_exchange") && (
+                <span className="border-t border-party-cream/10 pt-3 text-xs uppercase tracking-widest text-party-cream/60">
+                  {t("hub.closed")}
                 </span>
               )}
             </Link>

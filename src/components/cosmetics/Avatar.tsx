@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { clsx } from "clsx";
-import { hatById, hatImage } from "@/lib/cosmetics/hats";
+import { hatById, type WornHat } from "@/lib/cosmetics/hats";
+import { HatImage } from "./HatImage";
 
 /**
  * How a helmet sits, in fractions of `size`: it is this wide, centred, and its
@@ -47,13 +48,14 @@ export function Avatar({
 }: {
   src: string | null | undefined;
   username: string;
-  /** The hat worn, if any. */
-  hat?: string | null;
+  /** The hat worn, if any: its id, or the hat with its finish. */
+  hat?: string | WornHat | null;
   /** Width and height in pixels. */
   size: number;
   className?: string;
 }) {
-  const worn = hatById(hat);
+  const worn = hatById(typeof hat === "string" ? hat : hat?.hat);
+  const finish = typeof hat === "object" ? (hat?.finish ?? null) : null;
   if (worn?.helmet) {
     const { helmet, visor } = helmetLayout(size);
     return (
@@ -61,6 +63,7 @@ export function Avatar({
         className={clsx("relative inline-block shrink-0", className)}
         style={{ width: size, height: size }}
         data-hat={worn.id}
+        data-finish={finish ?? undefined}
       >
         <span
           className="absolute overflow-hidden"
@@ -80,13 +83,11 @@ export function Avatar({
             </span>
           )}
         </span>
-        <Image
-          src={hatImage(worn.id)}
-          alt=""
-          width={Math.round(helmet.width)}
-          height={Math.round(helmet.height)}
-          unoptimized
-          className="pointer-events-none absolute max-w-none"
+        <HatImage
+          hat={worn.id}
+          finish={finish}
+          pixels={helmet.width}
+          className="pointer-events-none absolute"
           style={helmet}
         />
       </span>
@@ -97,6 +98,7 @@ export function Avatar({
       className={clsx("relative inline-block shrink-0", className)}
       style={{ width: size, height: size }}
       data-hat={worn?.id}
+      data-finish={worn ? (finish ?? undefined) : undefined}
     >
       {src ? (
         <Image
@@ -117,13 +119,12 @@ export function Avatar({
         </span>
       )}
       {worn && (
-        <Image
-          src={hatImage(worn.id)}
-          alt=""
-          width={size}
-          height={size}
-          unoptimized
-          className="pointer-events-none absolute left-1/2 object-contain object-bottom"
+        <HatImage
+          hat={worn.id}
+          finish={finish}
+          pixels={size}
+          align="bottom"
+          className="pointer-events-none absolute left-1/2"
           style={{
             width: "85%",
             height: "75%",

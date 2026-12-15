@@ -8,7 +8,7 @@
     "inProgress": "In progress",
     "won": "Solved",
     "done": "Finished",
-    "rewards": "Finishing a daily puzzle pays DPRA coins: 15¤ for solving it, 5¤ for trying. Each game pays once a day, and every day you play keeps your streak going.",
+    "rewards": "Finishing a daily puzzle pays DPRA coins: 30¤ for solving it, 10¤ for trying. Each game pays once a day, and every day you play keeps your streak going. Practice pays 2¤ for each new puzzle solved, up to 10¤ a day.",
     "closed": "Closed by the Ministry"
   },
   "screen": {
@@ -204,7 +204,9 @@
       "shopBody": "Spend DPRA coins on mathematical achievements.",
       "crates": "Supply crates",
       "cratesBody": "100¤ a crate, one random hat inside. Hats are found nowhere else.",
-      "cratesGifts": "{count, plural, one {# gifted crate to open} other {# gifted crates to open}}"
+      "cratesGifts": "{count, plural, one {# gifted crate to open} other {# gifted crates to open}}",
+      "exchange": "Hat exchange",
+      "exchangeBody": "Craft spare hats into rarer ones, and buy and sell hats with other citizens."
     },
     "items": {
       "op-add": {
@@ -362,13 +364,57 @@
       },
       "exists-unique": {
         "name": "There exists a unique"
+      },
+      "practice-quota-won": {
+        "name": "Drill met",
+        "hint": "Meet the plan in a practice game."
+      },
+      "practice-quota-10": {
+        "name": "Ten drills",
+        "hint": "Meet the plan in 10 different practice games."
+      },
+      "practice-quota-50": {
+        "name": "Fifty drills",
+        "hint": "Meet the plan in 50 different practice games."
+      },
+      "practice-quota-extra": {
+        "name": "Advanced planning",
+        "hint": "Meet the plan in practice using one of the extra operations."
+      },
+      "practice-interrogation-won": {
+        "name": "Mock trial",
+        "hint": "Unmask the suspect in a practice game."
+      },
+      "practice-interrogation-10": {
+        "name": "Ten suspects",
+        "hint": "Unmask the suspect in 10 different practice games."
+      },
+      "practice-interrogation-50": {
+        "name": "Fifty suspects",
+        "hint": "Unmask the suspect in 50 different practice games."
+      },
+      "practice-newspeak-won": {
+        "name": "Dictionary drill",
+        "hint": "Guess the word in a practice game."
+      },
+      "practice-newspeak-10": {
+        "name": "Ten words",
+        "hint": "Guess the word in 10 different practice games."
+      },
+      "practice-newspeak-50": {
+        "name": "Fifty words",
+        "hint": "Guess the word in 50 different practice games."
+      },
+      "practice-newspeak-long": {
+        "name": "Doubleplus long",
+        "hint": "Guess a word of more than 8 letters in practice."
       }
     }
   },
   "lootbox": {
     "eyebrow": "Ministry of Supply",
     "title": "Supply crates",
-    "intro": "Every crate holds one hat, issued at random by the Ministry. Hats are found nowhere else. A hat you already have is returned to the State, which pays you for it according to its rarity.",
+    "intro": "Every crate holds one hat, issued at random by the Ministry. Hats are found nowhere else. A hat you already have is returned to the State, which pays you for it according to its rarity. Now and then a crate holds a rarer version of its hat: shiny, golden, or official, with the Party's emblem.",
     "balance": "Your balance: {coins}¤",
     "open": "Open a crate · {price}¤",
     "opening": "Opening…",
@@ -439,10 +485,108 @@
       "rare": "Rare",
       "epic": "Epic",
       "legendary": "Legendary"
+    },
+    "finishes": {
+      "shiny": {
+        "label": "Shiny",
+        "name": "Shiny {name}",
+        "found": "Shiny"
+      },
+      "golden": {
+        "label": "Golden",
+        "name": "Golden {name}",
+        "found": "Golden"
+      },
+      "official": {
+        "label": "Official",
+        "name": "Official {name}",
+        "found": "Official issue"
+      }
     }
   },
   "closed": {
     "title": "Closed by order of the Ministry",
     "body": "The Commissariat has closed this game for now. Come back later, citizen."
+  },
+  "exchange": {
+    "eyebrow": "Ministry of Supply",
+    "title": "Hat exchange",
+    "intro": "Turn spare hats into better ones at the crafting bench, or trade them with other citizens. A price can be below zero: then you pay whoever takes your hat.",
+    "balance": "Your balance: {coins}¤",
+    "loggedOut": "Only citizens may trade hats.",
+    "login": "Log in",
+    "closed": "The hat exchange is closed by order of the Commissariat. Your listings are safe, and you can still withdraw them.",
+    "closedShort": "Closed for now.",
+    "craft": {
+      "title": "Crafting bench",
+      "intro": "Burn three spare copies of hats of one rarity for a new hat. With luck it is of the next rarity up; otherwise it is another of the same rarity. Your last copy of a hat is never burned.",
+      "noSpares": "You have no spare hats to craft with. Spares are the extra copies of hats you already have.",
+      "slots": "Hats to burn",
+      "empty": "Empty slot",
+      "remove": "Take {name} out",
+      "spare": "{count, plural, =0 {no spares left} one {# spare} other {# spares}}",
+      "button": "Craft",
+      "crafting": "Crafting…",
+      "chance": "Three {rarity} hats: a chance of a {next} hat.",
+      "upgraded": "Promoted! A {rarity} hat.",
+      "same": "Another {rarity} hat. The bench was not generous today.",
+      "errors": {
+        "craft_no_spares": "You no longer have those spare hats.",
+        "craft_same_rarity": "All three hats must be of the same rarity.",
+        "craft_top_rarity": "Legendary hats cannot be crafted any higher.",
+        "feature_disabled": "The hat exchange is closed right now.",
+        "failed": "The craft failed. Try again."
+      }
+    },
+    "sell": {
+      "title": "Sell a hat",
+      "intro": "List a copy of one of your hats. It leaves your collection until it is bought or you withdraw it. You can have up to 10 hats on the market.",
+      "nothing": "You have no hats to sell. Open a supply crate first.",
+      "hat": "Hat",
+      "price": "Price (¤)",
+      "submit": "List it",
+      "listing": "Listing…",
+      "positive": "The buyer pays you {coins}¤.",
+      "free": "Free: the first citizen to take it gets it.",
+      "negative": "You pay {coins}¤ now; whoever takes the hat receives them. You get them back if you withdraw it.",
+      "range": "Enter a whole number between {min} and {max}.",
+      "lastCopy": "This is your last copy: it will leave your collection and come off your head.",
+      "confirmNegative": "Pay {coins}¤ now so that someone takes this hat?",
+      "listed": "{name} is on the market.",
+      "errors": {
+        "insufficient_coins": "You do not have enough coins to pay that price.",
+        "not_owned": "You no longer have that hat.",
+        "invalid_price": "That price is not allowed.",
+        "too_many_listings": "You already have 10 hats on the market.",
+        "feature_disabled": "The hat exchange is closed right now.",
+        "failed": "The hat could not be listed. Try again."
+      }
+    },
+    "market": {
+      "title": "On the market",
+      "count": "{count, plural, one {# hat} other {# hats}}",
+      "empty": "No hats on the market. Be the first to sell one."
+    },
+    "listing": {
+      "price": "{coins}¤",
+      "free": "Free",
+      "paid": "You receive {coins}¤",
+      "yours": "Your listing",
+      "buy": "Buy",
+      "take": "Take it",
+      "withdraw": "Withdraw",
+      "pending": "Processing…",
+      "cannotAfford": "Not enough coins",
+      "confirmBuy": "Buy {name} for {coins}¤?",
+      "confirmTake": "Take {name}? You receive {coins}¤.",
+      "confirmWithdraw": "Withdraw {name} from the market?",
+      "errors": {
+        "insufficient_coins": "You do not have enough coins.",
+        "unknown_listing": "Someone got there first: the hat is no longer on the market.",
+        "own_listing": "That hat is yours already.",
+        "feature_disabled": "The hat exchange is closed right now.",
+        "failed": "That did not work. Try again."
+      }
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { RANKS } from "@/lib/ranks";
 import { buyQuote, sellQuote } from "@/lib/market/quote";
 import { SYMBOLS } from "@/lib/market/companies";
@@ -268,21 +268,42 @@ describe("fields only the Party may change", () => {
 });
 
 describe("claim_daily_bonus", () => {
-  it("pays 10 coins once per day", async () => {
+  it("pays 20 coins once per day", async () => {
     const { id } = await citizen();
     const [today] = await db.admin<{ today: string }>("select current_date::text as today");
 
-    expect(await db.as(id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 10 }]);
-    expect(await db.profile(id)).toMatchObject({ coins: 60, last_daily_bonus_at: today.today });
+    expect(await db.as(id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 20 }]);
+    expect(await db.profile(id)).toMatchObject({ coins: 70, last_daily_bonus_at: today.today });
     expect(await db.ledger(id)).toEqual([
-      [10, "daily_bonus"],
+      [20, "daily_bonus"],
       [50, "signup_bonus"],
     ]);
 
     await expect(db.as(id, "select claim_daily_bonus()")).rejects.toThrow(
       /already been distributed/,
     );
-    expect((await db.profile(id)).coins).toBe(60);
+    expect((await db.profile(id)).coins).toBe(70);
+  });
+
+  it("pays 2 coins more for each day of streak after the first, up to 50", async () => {
+    const { id } = await citizen();
+    for (let ago = 1; ago <= 4; ago++) {
+      await db.admin(
+        "insert into activity_days (user_id, day) values ($1, (now() at time zone 'Europe/Madrid')::date - $2::int)",
+        [id, ago],
+      );
+    }
+    // Five days in a row with today.
+    expect(await db.as(id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 28 }]);
+
+    const long = await citizen();
+    for (let ago = 1; ago <= 40; ago++) {
+      await db.admin(
+        "insert into activity_days (user_id, day) values ($1, (now() at time zone 'Europe/Madrid')::date - $2::int)",
+        [long.id, ago],
+      );
+    }
+    expect(await db.as(long.id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 50 }]);
   });
 
   it("pays again the next day", async () => {
@@ -291,7 +312,7 @@ describe("claim_daily_bonus", () => {
     await db.admin("update profiles set last_daily_bonus_at = current_date - 1 where id = $1", [id]);
 
     await db.as(id, "select claim_daily_bonus()");
-    expect((await db.profile(id)).coins).toBe(70);
+    expect((await db.profile(id)).coins).toBe(90);
   });
 
   it("pays each citizen separately", async () => {
@@ -300,8 +321,8 @@ describe("claim_daily_bonus", () => {
     await db.as(a.id, "select claim_daily_bonus()");
     await db.as(b.id, "select claim_daily_bonus()");
 
-    expect((await db.profile(a.id)).coins).toBe(60);
-    expect((await db.profile(b.id)).coins).toBe(60);
+    expect((await db.profile(a.id)).coins).toBe(70);
+    expect((await db.profile(b.id)).coins).toBe(70);
   });
 
   it("pays nothing to a visitor", async () => {
@@ -1642,7 +1663,7 @@ describe("streaks and daily game rewards", () => {
     await startGame(id, "interrogation");
 
     expect(await db.ledger(id)).toEqual([
-      [10, "daily_bonus"],
+      [32, "daily_bonus"],
       [50, "signup_bonus"],
       [50, "streak_bonus"],
     ]);
@@ -1657,7 +1678,7 @@ describe("streaks and daily game rewards", () => {
     await activeDaysAgo(id, 2, 3, 4, 5, 6, 7);
     await db.as(id, "select claim_daily_bonus()");
     expect(await db.ledger(id)).toEqual([
-      [10, "daily_bonus"],
+      [20, "daily_bonus"],
       [50, "signup_bonus"],
     ]);
   });
@@ -1672,11 +1693,11 @@ describe("streaks and daily game rewards", () => {
     await finishGame(id, "quota", "lost");
 
     expect(await db.ledger(id)).toEqual([
-      [5, "game_reward"],
-      [15, "game_reward"],
+      [10, "game_reward"],
+      [30, "game_reward"],
       [50, "signup_bonus"],
     ]);
-    expect((await db.profile(id)).coins).toBe(70);
+    expect((await db.profile(id)).coins).toBe(90);
   });
 
   it("lets citizens read only their own activity, and nobody call the payers", async () => {
@@ -1884,13 +1905,26 @@ describe("lootboxes and hats", () => {
       `select jsonb_object_agg(id, rarity) as "ofRarity" from hats`,
     );
 
+    const finishesFound = async () =>
+      (await db.admin<{ n: number }>("select count(*)::int as n from citizen_hat_finishes where user_id = $1", [id]))[0].n;
+
     const seen = new Set<string>();
     let expected = 5000;
+    let duplicates = 0;
     for (let i = 0; i < 40; i++) {
+      const before = await finishesFound();
       const box = await open(id);
+      // Now and then a hat comes with a finish (0032): a new one is never a duplicate.
+      const newFinish = (await finishesFound()) > before;
       expect(box.rarity).toBe(ofRarity[box.hat]);
-      expect(box.duplicate).toBe(seen.has(box.hat));
-      expect(box.refund).toBe(box.duplicate ? refunds[box.rarity] : 0);
+      expect(box.duplicate).toBe(seen.has(box.hat) && !newFinish);
+      if (box.duplicate) {
+        // A repeated finish pays the duplicate coins times its multiplier.
+        expect([1, 3, 5, 10].map((m) => m * refunds[box.rarity])).toContain(box.refund);
+        duplicates += 1;
+      } else {
+        expect(box.refund).toBe(0);
+      }
       seen.add(box.hat);
       expected += box.refund - 100;
     }
@@ -1901,7 +1935,7 @@ describe("lootboxes and hats", () => {
     expect(owned.reduce((n, h) => n + h.copies, 0)).toBe(40);
     const ledger = await db.ledger(id);
     expect(ledger.filter(([, reason]) => reason === "lootbox_purchase")).toHaveLength(40);
-    expect(ledger.filter(([, reason]) => reason === "hat_duplicate")).toHaveLength(40 - seen.size);
+    expect(ledger.filter(([, reason]) => reason === "hat_duplicate")).toHaveLength(duplicates);
   });
 
   it("refuses a lootbox without the coins, and to visitors", async () => {
@@ -2311,7 +2345,7 @@ describe("feature switches", () => {
       "select feature, enabled from feature_switches order by feature",
     );
     expect(rows.map((r) => r.feature)).toEqual(
-      ["daily_bonus", "gifting", "interrogation", "lootboxes", "market", "newspeak", "quota", "shop"],
+      ["daily_bonus", "gifting", "hat_exchange", "interrogation", "lootboxes", "market", "newspeak", "quota", "shop"],
     );
     expect(rows.every((r) => r.enabled)).toBe(true);
     expect(await db.as(null, "select feature_enabled('quota') as open")).toEqual([{ open: true }]);
@@ -2658,5 +2692,490 @@ describe("the stock market", () => {
     const history = await db.as<{ recorded_at: string }>(null, "select * from market_history('lott', 24 * 30)");
     expect(history.length).toBeGreaterThan(10);
     expect(history.length).toBeLessThanOrEqual(481);
+  });
+});
+
+describe("practice wins", () => {
+  it("counts each practice puzzle once per game, for the server only", async () => {
+    const me = await citizen();
+    const win = async (game: string, puzzle: string) =>
+      (await db.admin<{ wins: number }>("select record_practice_win($1, $2, $3) as wins", [me.id, game, puzzle]))[0]
+        .wins;
+    expect(await win("quota", ":en:aaaaaaaa")).toBe(1);
+    expect(await win("quota", ":en:aaaaaaaa")).toBe(1);
+    expect(await win("quota", "extra:en:aaaaaaaa")).toBe(2);
+    expect(await win("newspeak", ":en:aaaaaaaa")).toBe(1);
+    await expect(db.as(me.id, "select record_practice_win($1, 'quota', 'x')", [me.id])).rejects.toThrow();
+    await expect(
+      db.as(me.id, "insert into practice_wins (user_id, game, puzzle) values ($1, 'quota', 'y')", [me.id]),
+    ).rejects.toThrow();
+    expect(await db.as(me.id, "select count(*)::int as n from practice_wins")).toEqual([{ n: 3 }]);
+    const other = await citizen();
+    expect(await db.as(other.id, "select * from practice_wins")).toEqual([]);
+  });
+});
+
+describe("the hat exchange", () => {
+  type Hat = { hat: string; copies: number; equipped: boolean };
+  const COMMONS = ["billed-cap", "winter-hat", "party-hat"];
+
+  async function hats(userId: string) {
+    return db.admin<Hat>("select hat, copies, equipped from citizen_hats where user_id = $1 order by hat", [userId]);
+  }
+
+  async function give(userId: string, hat: string, copies = 1) {
+    await db.admin(
+      `insert into citizen_hats (user_id, hat, copies) values ($1, $2, $3)
+       on conflict (user_id, hat) do update set copies = excluded.copies`,
+      [userId, hat, copies],
+    );
+  }
+
+  async function coins(userId: string) {
+    return (await db.profile(userId)).coins;
+  }
+
+  async function withExchangeClosed(run: () => Promise<void>) {
+    const admin = await commissar();
+    await db.as(admin.id, "select set_feature('hat_exchange', false)");
+    try {
+      await run();
+    } finally {
+      await db.as(admin.id, "select set_feature('hat_exchange', true)");
+    }
+  }
+
+  describe("crafting", () => {
+    const craft = (userId: string, ids: string[]) =>
+      db.as<{ crafted_hat: string; crafted_rarity: string; upgraded: boolean }>(
+        userId,
+        "select * from craft_hats($1)",
+        [ids],
+      );
+
+    it("burns three spare copies of one rarity for a hat of it or the next one up", async () => {
+      const me = await citizen();
+      await give(me.id, "billed-cap", 3);
+      await give(me.id, "winter-hat", 2);
+      const [row] = await craft(me.id, ["billed-cap", "billed-cap", "winter-hat"]);
+      expect(["common", "rare"]).toContain(row.crafted_rarity);
+      expect(row.upgraded).toBe(row.crafted_rarity === "rare");
+      const [{ rarity }] = await db.admin<{ rarity: string }>("select rarity from hats where id = $1", [row.crafted_hat]);
+      expect(rarity).toBe(row.crafted_rarity);
+
+      const after = new Map((await hats(me.id)).map((h) => [h.hat, h.copies]));
+      const plus = (hat: string) => (row.crafted_hat === hat ? 1 : 0);
+      expect(after.get("billed-cap")).toBe(1 + plus("billed-cap"));
+      expect(after.get("winter-hat")).toBe(1 + plus("winter-hat"));
+      expect([...after.values()].reduce((a, b) => a + b, 0)).toBe(3);
+    });
+
+    it("goes up a rarity some of the time, and not every time", async () => {
+      const me = await citizen();
+      const results: boolean[] = [];
+      for (let i = 0; i < 40; i++) {
+        await give(me.id, "billed-cap", 4);
+        const [row] = await craft(me.id, ["billed-cap", "billed-cap", "billed-cap"]);
+        results.push(row.upgraded);
+      }
+      expect(results).toContain(true);
+      expect(results).toContain(false);
+    });
+
+    it("never burns the last copy, and needs three hats of one rarity below legendary", async () => {
+      const me = await citizen();
+      for (const hat of COMMONS) await give(me.id, hat, 1);
+      await expect(craft(me.id, COMMONS)).rejects.toThrow(/craft_no_spares/);
+      expect((await hats(me.id)).map((h) => h.copies)).toEqual([1, 1, 1]);
+
+      await give(me.id, "billed-cap", 5);
+      await give(me.id, "ushanka", 2);
+      await expect(craft(me.id, ["billed-cap", "billed-cap"])).rejects.toThrow(/craft_needs_three/);
+      await expect(craft(me.id, ["billed-cap", "billed-cap", "ushanka"])).rejects.toThrow(/craft_same_rarity/);
+      await expect(craft(me.id, ["billed-cap", "billed-cap", "nope"])).rejects.toThrow(/craft_same_rarity/);
+
+      const { HATS } = await import("@/lib/cosmetics/hats");
+      const legendary = HATS.find((h) => h.rarity === "legendary")!.id;
+      await give(me.id, legendary, 4);
+      await expect(craft(me.id, [legendary, legendary, legendary])).rejects.toThrow(/craft_top_rarity/);
+      await expect(db.as(null, "select * from craft_hats(array['billed-cap','billed-cap','billed-cap'])")).rejects.toThrow();
+    });
+
+    it("is closed with the exchange", async () => {
+      const me = await citizen();
+      await give(me.id, "billed-cap", 4);
+      await withExchangeClosed(async () => {
+        await expect(craft(me.id, ["billed-cap", "billed-cap", "billed-cap"])).rejects.toThrow(/feature_disabled/);
+      });
+    });
+  });
+
+  describe("the market", () => {
+    const list = async (userId: string, hat: string, price: number) =>
+      (await db.as<{ id: string }>(userId, "select list_hat($1, $2) as id", [hat, price]))[0].id;
+    const buy = (userId: string, listing: string) => db.as(userId, "select buy_hat($1) as hat", [listing]);
+    const withdraw = (userId: string, listing: string) =>
+      db.as(userId, "select withdraw_hat_listing($1)", [listing]);
+
+    it("sells a hat for coins: the copy and the coins change hands", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "ushanka", 2);
+      await db.admin("update profiles set coins = 100 where id = $1", [buyer.id]);
+
+      const listing = await list(seller.id, "ushanka", 60);
+      expect(await hats(seller.id)).toEqual([{ hat: "ushanka", copies: 1, equipped: false }]);
+      expect(await db.as(buyer.id, "select hat, price from hat_listings where id = $1", [listing])).toEqual([
+        { hat: "ushanka", price: 60 },
+      ]);
+
+      expect(await buy(buyer.id, listing)).toEqual([{ hat: "ushanka" }]);
+      expect(await coins(buyer.id)).toBe(40);
+      expect(await coins(seller.id)).toBe(110);
+      expect(await hats(buyer.id)).toEqual([{ hat: "ushanka", copies: 1, equipped: false }]);
+      expect(await db.ledger(buyer.id)).toContainEqual([-60, "hat_purchase"]);
+      expect(await db.ledger(seller.id)).toContainEqual([60, "hat_sale"]);
+      expect(await db.admin("select * from hat_listings where id = $1", [listing])).toEqual([]);
+      await expect(buy(buyer.id, listing)).rejects.toThrow(/unknown_listing/);
+    });
+
+    it("takes a negative price from the seller when listing, and pays it to the buyer", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "billed-cap", 1);
+      await db.admin("update profiles set coins = 30 where id = $1", [seller.id]);
+      await expect(list(seller.id, "billed-cap", -40)).rejects.toThrow(/insufficient_coins/);
+      expect(await hats(seller.id)).toHaveLength(1);
+
+      const listing = await list(seller.id, "billed-cap", -20);
+      expect(await coins(seller.id)).toBe(10);
+      expect(await hats(seller.id)).toEqual([]);
+
+      await buy(buyer.id, listing);
+      expect(await coins(buyer.id)).toBe(70);
+      expect(await coins(seller.id)).toBe(10);
+      expect(await db.ledger(seller.id)).toContainEqual([-20, "hat_listing"]);
+      expect(await db.ledger(buyer.id)).toContainEqual([20, "hat_purchase"]);
+      expect(await hats(buyer.id)).toEqual([{ hat: "billed-cap", copies: 1, equipped: false }]);
+    });
+
+    it("gives a hat away for nothing", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "fedora", 1);
+      const listing = await list(seller.id, "fedora", 0);
+      await buy(buyer.id, listing);
+      expect(await coins(buyer.id)).toBe(50);
+      expect(await coins(seller.id)).toBe(50);
+      expect(await hats(buyer.id)).toEqual([{ hat: "fedora", copies: 1, equipped: false }]);
+    });
+
+    it("takes the last copy off the seller's head, and gives the copy and the coins back on withdrawal", async () => {
+      const seller = await citizen();
+      await give(seller.id, "sombrero", 1);
+      await db.as(seller.id, "select equip_hat('sombrero')");
+      const listing = await list(seller.id, "sombrero", -30);
+      expect(await hats(seller.id)).toEqual([]);
+      expect(await coins(seller.id)).toBe(20);
+
+      const other = await citizen();
+      await expect(withdraw(other.id, listing)).rejects.toThrow(/unknown_listing/);
+      await withdraw(seller.id, listing);
+      expect(await hats(seller.id)).toEqual([{ hat: "sombrero", copies: 1, equipped: false }]);
+      expect(await coins(seller.id)).toBe(50);
+    });
+
+    it("lets an admin withdraw any listing, back to its seller", async () => {
+      const seller = await citizen();
+      const admin = await commissar();
+      await give(seller.id, "fedora", 1);
+      const listing = await list(seller.id, "fedora", 500);
+      await withdraw(admin.id, listing);
+      expect(await hats(seller.id)).toEqual([{ hat: "fedora", copies: 1, equipped: false }]);
+      expect(await hats(admin.id)).toEqual([]);
+    });
+
+    it("refuses what cannot be sold or bought", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await expect(list(seller.id, "fedora", 10)).rejects.toThrow(/not_owned/);
+      await give(seller.id, "fedora", 20);
+      await expect(list(seller.id, "fedora", 10001)).rejects.toThrow(/invalid_price/);
+      await expect(list(seller.id, "fedora", -1001)).rejects.toThrow(/invalid_price/);
+      const listing = await list(seller.id, "fedora", 51);
+      await expect(buy(seller.id, listing)).rejects.toThrow(/own_listing/);
+      await expect(buy(buyer.id, listing)).rejects.toThrow(/insufficient_coins/);
+      expect(await db.admin("select 1 from hat_listings where id = $1", [listing])).toHaveLength(1);
+      for (let i = 1; i < 10; i++) await list(seller.id, "fedora", 1);
+      await expect(list(seller.id, "fedora", 1)).rejects.toThrow(/too_many_listings/);
+      await expect(db.as(null, "select list_hat('fedora', 1)")).rejects.toThrow();
+      await expect(
+        db.as(seller.id, "insert into hat_listings (seller, hat, price) values ($1, 'fedora', 1)", [seller.id]),
+      ).rejects.toThrow();
+    });
+
+    it("closes buying and listing with the exchange, but still lets sellers withdraw", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "fedora", 2);
+      const listing = await list(seller.id, "fedora", 0);
+      await withExchangeClosed(async () => {
+        await expect(list(seller.id, "fedora", 0)).rejects.toThrow(/feature_disabled/);
+        await expect(buy(buyer.id, listing)).rejects.toThrow(/feature_disabled/);
+        await withdraw(seller.id, listing);
+      });
+      expect(await hats(seller.id)).toEqual([{ hat: "fedora", copies: 2, equipped: false }]);
+    });
+  });
+});
+
+describe("hat finishes", () => {
+  type Opened = { hat: string; rarity: string; duplicate: boolean; refund: number; finish: string | null };
+
+  async function openCrates(userId: string, n: number) {
+    await db.admin("update profiles set coins = $2 where id = $1", [userId, n * 100]);
+    const opened: Opened[] = [];
+    for (let i = 0; i < n; i++) opened.push((await db.as<Opened>(userId, "select * from open_crate()"))[0]);
+    return opened;
+  }
+
+  /** Makes every crate hold a finish, for the length of `run`. */
+  async function alwaysFinished(run: () => Promise<void>) {
+    await db.admin("update hat_finishes set weight = weight * 100");
+    try {
+      await run();
+    } finally {
+      await db.admin("update hat_finishes set weight = weight / 100");
+    }
+  }
+
+  it("has the site's finishes and odds, about one crate in a hundred together", async () => {
+    const { FINISHES, FINISH_ORDER } = await import("@/lib/cosmetics/hats");
+    const rows = await db.as<{ id: string; weight: number; dupe_multiplier: number }>(
+      null,
+      "select id, weight, dupe_multiplier from hat_finishes order by weight desc",
+    );
+    expect(rows).toEqual(
+      FINISH_ORDER.map((id) => ({ id, weight: FINISHES[id].weight, dupe_multiplier: FINISHES[id].dupeMultiplier })),
+    );
+    expect(rows.reduce((sum, r) => sum + r.weight, 0)).toBeCloseTo(1);
+  });
+
+  it("opens mostly plain hats", async () => {
+    const me = await citizen();
+    const opened = await openCrates(me.id, 20);
+    expect(opened.filter((o) => o.finish === null).length).toBeGreaterThanOrEqual(17);
+    expect(await db.ledger(me.id)).toContainEqual([-100, "lootbox_purchase"]);
+  });
+
+  it("records a new finish, never as a duplicate, and pays more for a repeated one", async () => {
+    const me = await citizen();
+    await alwaysFinished(async () => {
+      // The finishes now reach 100 together: every hat has one.
+      const opened = await openCrates(me.id, 30);
+      for (const o of opened) expect(o.finish).not.toBeNull();
+
+      const finishes = await db.admin<{ hat: string; finish: string }>(
+        "select hat, finish from citizen_hat_finishes where user_id = $1",
+        [me.id],
+      );
+      const seen = new Set<string>();
+      for (const o of opened) {
+        const key = `${o.hat}/${o.finish}`;
+        expect(o.duplicate, key).toBe(seen.has(key));
+        if (o.duplicate) {
+          const [{ dupe_coins }] = await db.admin<{ dupe_coins: number }>(
+            "select dupe_coins from hat_rarities where rarity = $1",
+            [o.rarity],
+          );
+          const [{ dupe_multiplier }] = await db.admin<{ dupe_multiplier: number }>(
+            "select dupe_multiplier from hat_finishes where id = $1",
+            [o.finish],
+          );
+          expect(o.refund).toBe(dupe_coins * dupe_multiplier);
+        }
+        seen.add(key);
+      }
+      expect(new Set(finishes.map((f) => `${f.hat}/${f.finish}`))).toEqual(seen);
+    });
+  });
+
+  it("opens gifted crates with finishes too", async () => {
+    const me = await citizen();
+    const admin = await commissar();
+    await db.as(admin.id, "select admin_gift_lootboxes($1, 1)", [me.id]);
+    const [opened] = await db.as<Opened>(me.id, "select * from open_gift_crate()");
+    expect(opened).toHaveProperty("finish");
+    await expect(db.as(me.id, "select * from open_gift_crate()")).rejects.toThrow(/no_gift/);
+  });
+
+  it("wears a hat with a finish the citizen found for it, and shows others only the worn one", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    await db.admin("insert into citizen_hats (user_id, hat) values ($1, 'fedora'), ($1, 'ushanka')", [me.id]);
+    await db.admin("insert into citizen_hat_finishes (user_id, hat, finish) values ($1, 'fedora', 'golden')", [me.id]);
+
+    await expect(db.as(me.id, "select wear_hat('ushanka', 'golden')")).rejects.toThrow(/finish_not_owned/);
+    await expect(db.as(me.id, "select wear_hat('fedora', 'official')")).rejects.toThrow(/finish_not_owned/);
+    await db.as(me.id, "select wear_hat('fedora', 'golden')");
+    expect(await db.as(other.id, "select hat, finish from citizen_hats where user_id = $1", [me.id])).toEqual([
+      { hat: "fedora", finish: "golden" },
+    ]);
+    expect(await db.as(other.id, "select * from citizen_hat_finishes where user_id = $1", [me.id])).toEqual([]);
+
+    await db.as(me.id, "select wear_hat('ushanka')");
+    expect(
+      await db.admin("select hat, equipped, finish from citizen_hats where user_id = $1 order by hat", [me.id]),
+    ).toEqual([
+      { hat: "fedora", equipped: false, finish: null },
+      { hat: "ushanka", equipped: true, finish: null },
+    ]);
+    await db.as(me.id, "select wear_hat(null)");
+    expect(await db.admin("select 1 from citizen_hats where user_id = $1 and equipped", [me.id])).toEqual([]);
+    await expect(
+      db.as(me.id, "insert into citizen_hat_finishes (user_id, hat, finish) values ($1, 'ushanka', 'shiny')", [me.id]),
+    ).rejects.toThrow();
+  });
+});
+
+describe("more coins (0033)", () => {
+  it("pays 2 coins per new practice puzzle solved, up to 10 a day", async () => {
+    const me = await citizen();
+    const win = (puzzle: string) =>
+      db.admin("select record_practice_win($1, 'quota', $2)", [me.id, puzzle]);
+    await win(":en:aaaaaaaa");
+    await win(":en:aaaaaaaa");
+    expect((await db.profile(me.id)).coins).toBe(52);
+    for (let i = 0; i < 8; i++) await win(`:en:bbbbbbb${i}`);
+    expect((await db.profile(me.id)).coins).toBe(60);
+    const ledger = await db.ledger(me.id);
+    expect(ledger.filter(([, reason]) => reason === "practice_reward")).toHaveLength(5);
+  });
+
+  it("pays a prize for an ATZAR roll by its tier, on the server only", async () => {
+    const me = await citizen();
+    const prizes = await db.as<{ tier: string; coins: number }>(null, "select tier, coins from roll_prizes");
+    expect(Object.fromEntries(prizes.map((p) => [p.tier, p.coins]))).toEqual({
+      trash: 0,
+      common: 5,
+      uncommon: 10,
+      rare: 20,
+      epic: 40,
+      anomaly: 80,
+      mythic: 300,
+    });
+
+    expect(await db.admin("select pay_roll_prize($1, 'rare') as paid", [me.id])).toEqual([{ paid: 20 }]);
+    expect(await db.admin("select pay_roll_prize($1, 'trash') as paid", [me.id])).toEqual([{ paid: 0 }]);
+    expect(await db.ledger(me.id)).toEqual([
+      [20, "roll_prize"],
+      [50, "signup_bonus"],
+    ]);
+    await expect(db.admin("select pay_roll_prize($1, 'nonsense')", [me.id])).rejects.toThrow(/unknown_tier/);
+    await expect(db.as(me.id, "select pay_roll_prize($1, 'mythic')", [me.id])).rejects.toThrow();
+  });
+
+  it("pays less for a roll on average than an extra roll costs", async () => {
+    const { ROLL_PRIZES, ROLL_TIER_SHARE } = await import("@/lib/atzar/prizes");
+    const average = Object.entries(ROLL_TIER_SHARE).reduce(
+      (sum, [tier, share]) => sum + share * ROLL_PRIZES[tier as keyof typeof ROLL_PRIZES],
+      0,
+    );
+    expect(average).toBeGreaterThan(10);
+    expect(average).toBeLessThan(20);
+    const rows = await db.as<{ tier: string; coins: number }>(null, "select tier, coins from roll_prizes");
+    expect(Object.fromEntries(rows.map((r) => [r.tier, r.coins]))).toEqual(ROLL_PRIZES);
+  });
+});
+
+describe("roll champions (0034)", () => {
+  // Every test here settles from a clean slate, since settling remembers the last period paid.
+  beforeEach(async () => {
+    await db.admin("delete from roll_champions");
+  });
+
+  /** A roll at noon in Barcelona, `daysAgo` days ago. */
+  async function rollAgo(userId: string, daysAgo: number, score: number) {
+    await db.admin(
+      `insert into rng_sessions (user_id, score, payload, played_at)
+       values ($1, $2, jsonb_build_object('number', $2::int * 7),
+               (((now() at time zone 'Europe/Madrid')::date - $3::int)::timestamp + interval '12 hours')
+                 at time zone 'Europe/Madrid')`,
+      [userId, score, daysAgo],
+    );
+  }
+
+  const settle = async (userId: string) =>
+    (await db.as<{ n: number }>(userId, "select settle_roll_champions() as n"))[0].n;
+
+  it("pays yesterday's best roll 100 coins and last week's 500, once", async () => {
+    // Scores far above any other test's rolls, so these citizens win.
+    const champion = await citizen();
+    const second = await citizen();
+    await rollAgo(champion.id, 1, 9_000_000);
+    await rollAgo(second.id, 1, 8_000_000);
+    await rollAgo(second.id, 0, 9_500_000);
+
+    expect(await settle(second.id)).toBe(2);
+    expect(await settle(second.id)).toBe(0);
+    const [{ day }] = await db.admin<{ day: string }>(
+      "select ((now() at time zone 'Europe/Madrid')::date - 1)::text as day",
+    );
+    expect(
+      await db.admin(
+        "select user_id, score, roll, prize from roll_champions where period = 'day' and period_start = $1",
+        [day],
+      ),
+    ).toEqual([{ user_id: champion.id, score: 9_000_000, roll: 63_000_000, prize: 100 }]);
+    expect(await db.ledger(champion.id)).toContainEqual([100, "roll_champion"]);
+    // Today's roll is not settled until today ends.
+    expect(await db.ledger(second.id)).not.toContainEqual([100, "roll_champion"]);
+
+    const [week] = await db.admin<{ user_id: string | null; prize: number }>(
+      "select user_id, prize from roll_champions where period = 'week'",
+    );
+    const lastWeekWinner = await db.admin<{ user_id: string }>(
+      `select user_id from rng_sessions
+       where played_at >= (date_trunc('week', now() at time zone 'Europe/Madrid') - interval '7 days') at time zone 'Europe/Madrid'
+         and played_at < date_trunc('week', now() at time zone 'Europe/Madrid') at time zone 'Europe/Madrid'
+         and score is not null
+       order by score desc, played_at limit 1`,
+    );
+    expect(week.user_id).toBe(lastWeekWinner[0]?.user_id ?? null);
+    expect(week.prize).toBe(week.user_id ? 500 : 0);
+  });
+
+  it("gives a tie to whoever rolled first, and settles the days it missed, a week back at most", async () => {
+    const early = await citizen();
+    const late = await citizen();
+    await rollAgo(early.id, 3, 9_900_000);
+    await db.admin(
+      `insert into rng_sessions (user_id, score, played_at)
+       values ($1, 9900000, (((now() at time zone 'Europe/Madrid')::date - 3)::timestamp + interval '13 hours') at time zone 'Europe/Madrid')`,
+      [late.id],
+    );
+    // As if the days up to five days ago were settled already.
+    await db.admin(
+      "insert into roll_champions (period, period_start) values ('day', (now() at time zone 'Europe/Madrid')::date - 5)",
+    );
+    await settle(early.id);
+
+    const days = await db.admin<{ ago: number; user_id: string | null }>(
+      `select (now() at time zone 'Europe/Madrid')::date - period_start as ago, user_id
+       from roll_champions where period = 'day' order by period_start`,
+    );
+    expect(days.map((d) => d.ago)).toEqual([5, 4, 3, 2, 1]);
+    expect(days.find((d) => d.ago === 3)!.user_id).toBe(early.id);
+    expect(await db.ledger(late.id)).not.toContainEqual([100, "roll_champion"]);
+  });
+
+  it("lets citizens see the champions, but not write them", async () => {
+    const me = await citizen();
+    await settle(me.id);
+    expect((await db.as(me.id, "select * from roll_champions")).length).toBeGreaterThan(0);
+    await expect(
+      db.as(me.id, "insert into roll_champions (period, period_start) values ('day', '2000-01-01')"),
+    ).rejects.toThrow();
+    await expect(db.as(null, "select settle_roll_champions()")).rejects.toThrow();
   });
 });

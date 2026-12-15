@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TradeForm } from "@/components/market/TradeForm";
+import { MarketBoard } from "@/components/market/MarketBoard";
 import { MarketNewsList } from "@/components/market/MarketParts";
 import { PriceChart } from "@/components/market/PriceChart";
 import { MarketLeaderboard, Portfolio } from "@/components/market/Portfolio";
@@ -11,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { buyQuote, sellQuote } from "@/lib/market/quote";
 import { text } from "../helpers/messages";
 import { fakeRouter, renderWithIntl, type FakeRouter } from "../helpers/render";
-import { fakeSupabase, type FakeSupabase } from "../helpers/supabase";
+import { fakeQuery, fakeSupabase, routeTables, type FakeSupabase } from "../helpers/supabase";
 
 vi.mock("@/i18n/navigation", () => ({
   useRouter: vi.fn(),
@@ -83,6 +84,24 @@ describe("TradeForm", () => {
     await userEvent.click(submit);
     expect(await screen.findByRole("alert")).toHaveTextContent(text("en", "market.trade.errors.feature_disabled"));
     expect(router.refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("MarketBoard", () => {
+  it("refreshes the prices and the news at the press of a button", async () => {
+    const news = fakeQuery({
+      data: [{ id: 9, kind: "flash_crash", symbol: null, shock: "-6", published_at: "2026-12-12T09:00:00Z" }],
+    });
+    routeTables(supabase, { market_news: news });
+    renderWithIntl(<MarketBoard initialQuotes={[]} initialNews={[]} references={{}} updatedAt="2026-12-12T08:00:00Z" />);
+    expect(screen.queryByText(/Flash crash/)).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: text("en", "market.refresh") }));
+    expect(supabase.rpc).toHaveBeenCalledWith("market_advance");
+    expect(supabase.rpc).toHaveBeenCalledWith("market_overview");
+    expect(await screen.findByText(/Flash crash/)).toBeVisible();
+    await waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    expect(screen.getByRole("button", { name: text("en", "market.refresh") })).toBeEnabled();
   });
 });
 

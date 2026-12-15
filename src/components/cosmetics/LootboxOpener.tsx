@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition, type CSSProperties } from "react";
-import Image from "next/image";
 import { clsx } from "clsx";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { LOOTBOX_PRICE, RARITIES, hatImage, type Rarity } from "@/lib/cosmetics/hats";
+import { FINISHES, LOOTBOX_PRICE, RARITIES, type Rarity } from "@/lib/cosmetics/hats";
+import { HatImage } from "./HatImage";
 import { createClient } from "@/lib/supabase/client";
-import type { OpenedLootbox } from "@/types/database";
+import type { OpenedCrate } from "@/types/database";
 
 /** Each rarity's glow, rays and confetti. */
 const GLOW: Record<Rarity, string> = {
@@ -85,7 +85,7 @@ export function LootboxOpener({
   const router = useRouter();
   const [phase, setPhase] = useState<"idle" | "shaking" | "revealed">("idle");
   const [glow, setGlow] = useState<string | null>(null);
-  const [opened, setOpened] = useState<OpenedLootbox | null>(null);
+  const [opened, setOpened] = useState<OpenedCrate | null>(null);
   const [wearing, setWearing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -100,8 +100,8 @@ export function LootboxOpener({
     startTransition(async () => {
       const supabase = createClient();
       const { data, error } = gifted
-        ? await supabase.rpc("open_gift_lootbox")
-        : await supabase.rpc("open_lootbox");
+        ? await supabase.rpc("open_gift_crate")
+        : await supabase.rpc("open_crate");
       const box = data?.[0];
       if (error || !box) {
         setPhase("idle");
@@ -121,9 +121,9 @@ export function LootboxOpener({
     });
   }
 
-  function wear(hat: string) {
+  function wear(hat: string, finish: OpenedCrate["finish"]) {
     startTransition(async () => {
-      const { error } = await createClient().rpc("equip_hat", { hat_id: hat });
+      const { error } = await createClient().rpc("wear_hat", { hat_id: hat, finish_id: finish });
       if (error) {
         setError(t("errors.failed"));
         return;
@@ -179,15 +179,23 @@ export function LootboxOpener({
                   />
                 );
               })}
-              <Image
-                src={hatImage(opened.hat)}
-                alt=""
-                width={144}
-                height={144}
-                unoptimized
-                className="lootbox-hat relative h-32 w-32 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]"
+              <HatImage
+                hat={opened.hat}
+                finish={opened.finish}
+                pixels={144}
+                className="lootbox-hat relative h-32 w-32 drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]"
               />
             </span>
+            {opened.finish && (
+              <p
+                className={clsx(
+                  "lootbox-label font-display relative text-sm uppercase tracking-[0.3em]",
+                  FINISHES[opened.finish].text,
+                )}
+              >
+                ✦ {tHats(`finishes.${opened.finish}.found`)} ✦
+              </p>
+            )}
             <p className={clsx("lootbox-label font-display relative text-xs uppercase tracking-[0.3em]", rarity.text)}>
               {tHats(`rarities.${opened.rarity}`)}
             </p>
@@ -195,7 +203,9 @@ export function LootboxOpener({
               className="lootbox-label font-display relative text-2xl uppercase tracking-wide text-party-cream"
               style={{ animationDelay: "120ms" }}
             >
-              {tHats(`names.${opened.hat}`)}
+              {opened.finish
+                ? tHats(`finishes.${opened.finish}.name`, { name: tHats(`names.${opened.hat}`) })
+                : tHats(`names.${opened.hat}`)}
             </p>
             <p
               className="lootbox-label relative text-sm text-party-cream/70"
@@ -223,7 +233,7 @@ export function LootboxOpener({
         ) : (
           <button
             type="button"
-            onClick={() => wear(opened.hat)}
+            onClick={() => wear(opened.hat, opened.finish)}
             disabled={pending}
             className="font-display border border-party-cream/40 px-4 py-2 text-xs uppercase tracking-widest text-party-cream hover:bg-party-cream hover:text-party-black disabled:opacity-50"
           >

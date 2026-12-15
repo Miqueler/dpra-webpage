@@ -456,5 +456,7 @@
       "headline": "The Ministry of Plenty announces the chocolate ration has been raised to twenty grammes. Markets cheer.",
       "real": "Nineteen Eighty-Four: the ration was in fact cut from thirty grammes to twenty."
     }
-  }
+  },
+  "refresh": "Refresh",
+  "refreshing": "Refreshing…"
 }

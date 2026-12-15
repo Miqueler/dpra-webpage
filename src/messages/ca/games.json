@@ -8,7 +8,7 @@
     "inProgress": "En curs",
     "won": "Resolt",
     "done": "Acabat",
-    "rewards": "Acabar un enigma diari paga monedes DPRA: 15¤ per resoldre'l, 5¤ per intentar-ho. Cada joc paga un cop al dia, i cada dia que jugues manté la teva ratxa.",
+    "rewards": "Acabar un enigma diari paga monedes DPRA: 30¤ per resoldre'l, 10¤ per intentar-ho. Cada joc paga un cop al dia, i cada dia que jugues manté la teva ratxa. La pràctica paga 2¤ per cada enigma nou resolt, fins a 10¤ al dia.",
     "closed": "Tancat pel Ministeri"
   },
   "screen": {
@@ -204,7 +204,9 @@
       "shopBody": "Gasta monedes DPRA en assoliments matemàtics.",
       "crates": "Caixes de subministraments",
       "cratesBody": "100¤ la caixa, amb un barret a l'atzar a dins. Els barrets no es troben enlloc més.",
-      "cratesGifts": "{count, plural, one {# caixa regalada per obrir} other {# caixes regalades per obrir}}"
+      "cratesGifts": "{count, plural, one {# caixa regalada per obrir} other {# caixes regalades per obrir}}",
+      "exchange": "Borsa de barrets",
+      "exchangeBody": "Fabrica barrets més rars amb els repetits, i compra i ven barrets amb altres ciutadans."
     },
     "items": {
       "op-add": {
@@ -362,13 +364,57 @@
       },
       "exists-unique": {
         "name": "Existeix un únic"
+      },
+      "practice-quota-won": {
+        "name": "Simulacre complert",
+        "hint": "Compleix el pla en una partida de pràctica."
+      },
+      "practice-quota-10": {
+        "name": "Deu simulacres",
+        "hint": "Compleix el pla en 10 partides de pràctica diferents."
+      },
+      "practice-quota-50": {
+        "name": "Cinquanta simulacres",
+        "hint": "Compleix el pla en 50 partides de pràctica diferents."
+      },
+      "practice-quota-extra": {
+        "name": "Planificació avançada",
+        "hint": "Compleix el pla en pràctica fent servir una de les operacions extra."
+      },
+      "practice-interrogation-won": {
+        "name": "Judici simulat",
+        "hint": "Desemmascara el sospitós en una partida de pràctica."
+      },
+      "practice-interrogation-10": {
+        "name": "Deu sospitosos",
+        "hint": "Desemmascara el sospitós en 10 partides de pràctica diferents."
+      },
+      "practice-interrogation-50": {
+        "name": "Cinquanta sospitosos",
+        "hint": "Desemmascara el sospitós en 50 partides de pràctica diferents."
+      },
+      "practice-newspeak-won": {
+        "name": "Exercici de diccionari",
+        "hint": "Endevina la paraula en una partida de pràctica."
+      },
+      "practice-newspeak-10": {
+        "name": "Deu paraules",
+        "hint": "Endevina la paraula en 10 partides de pràctica diferents."
+      },
+      "practice-newspeak-50": {
+        "name": "Cinquanta paraules",
+        "hint": "Endevina la paraula en 50 partides de pràctica diferents."
+      },
+      "practice-newspeak-long": {
+        "name": "Doblemés llarga",
+        "hint": "Endevina en pràctica una paraula de més de 8 lletres."
       }
     }
   },
   "lootbox": {
     "eyebrow": "Ministeri de Proveïments",
     "title": "Caixes de subministraments",
-    "intro": "Cada caixa conté un barret, repartit a l'atzar pel Ministeri. Els barrets no es troben enlloc més. Un barret que ja tens es retorna a l'Estat, que te'l paga segons la seva raresa.",
+    "intro": "Cada caixa conté un barret, repartit a l'atzar pel Ministeri. Els barrets no es troben enlloc més. Un barret que ja tens es retorna a l'Estat, que te'l paga segons la seva raresa. De tant en tant, una caixa porta una versió més rara del seu barret: brillant, d'or o oficial, amb l'emblema del Partit.",
     "balance": "El teu saldo: {coins}¤",
     "open": "Obre una caixa · {price}¤",
     "opening": "Obrint…",
@@ -439,10 +485,108 @@
       "rare": "Rar",
       "epic": "Èpic",
       "legendary": "Llegendari"
+    },
+    "finishes": {
+      "shiny": {
+        "label": "Brillant",
+        "name": "{name} brillant",
+        "found": "Brillant"
+      },
+      "golden": {
+        "label": "D'or",
+        "name": "{name} d'or",
+        "found": "D'or"
+      },
+      "official": {
+        "label": "Oficial",
+        "name": "{name} oficial",
+        "found": "Edició oficial"
+      }
     }
   },
   "closed": {
     "title": "Tancat per ordre del Ministeri",
     "body": "La Comissaria ha tancat aquest joc de moment. Torna més tard, ciutadà."
+  },
+  "exchange": {
+    "eyebrow": "Ministeri de Proveïments",
+    "title": "Borsa de barrets",
+    "intro": "Converteix els barrets repetits en millors al taller, o intercanvia'ls amb altres ciutadans. Un preu pot ser negatiu: aleshores pagues a qui s'endugui el teu barret.",
+    "balance": "El teu saldo: {coins}¤",
+    "loggedOut": "Només els ciutadans poden comerciar amb barrets.",
+    "login": "Inicia sessió",
+    "closed": "La borsa de barrets està tancada per ordre del Comissariat. Els teus anuncis són segurs i encara els pots retirar.",
+    "closedShort": "Tancat de moment.",
+    "craft": {
+      "title": "Taller",
+      "intro": "Crema tres còpies repetides de barrets d'una mateixa raresa per obtenir-ne un de nou. Amb sort serà de la raresa següent; si no, un altre de la mateixa raresa. Mai no es crema la teva última còpia d'un barret.",
+      "noSpares": "No tens barrets repetits per fabricar. Els repetits són les còpies de més de barrets que ja tens.",
+      "slots": "Barrets per cremar",
+      "empty": "Espai buit",
+      "remove": "Treu {name}",
+      "spare": "{count, plural, =0 {no queden repetits} one {# repetit} other {# repetits}}",
+      "button": "Fabrica",
+      "crafting": "Fabricant…",
+      "chance": "Tres barrets {rarity}: una possibilitat d'un barret {next}.",
+      "upgraded": "Ascendit! Un barret {rarity}.",
+      "same": "Un altre barret {rarity}. Avui el taller no ha estat generós.",
+      "errors": {
+        "craft_no_spares": "Ja no tens aquests barrets repetits.",
+        "craft_same_rarity": "Els tres barrets han de ser de la mateixa raresa.",
+        "craft_top_rarity": "Els barrets llegendaris no poden millorar més.",
+        "feature_disabled": "La borsa de barrets està tancada ara mateix.",
+        "failed": "No s'ha pogut fabricar. Torna-ho a provar."
+      }
+    },
+    "sell": {
+      "title": "Ven un barret",
+      "intro": "Anuncia una còpia d'un dels teus barrets. Surt de la teva col·lecció fins que algú el compri o el retiris. Pots tenir fins a 10 barrets a la venda.",
+      "nothing": "No tens barrets per vendre. Obre primer una caixa de proveïments.",
+      "hat": "Barret",
+      "price": "Preu (¤)",
+      "submit": "Posa'l a la venda",
+      "listing": "Anunciant…",
+      "positive": "El comprador et paga {coins}¤.",
+      "free": "Gratis: se l'endú el primer ciutadà que l'agafi.",
+      "negative": "Pagues {coins}¤ ara; qui s'endugui el barret les rep. Te les tornem si el retires.",
+      "range": "Escriu un nombre enter entre {min} i {max}.",
+      "lastCopy": "És la teva última còpia: sortirà de la teva col·lecció i del teu cap.",
+      "confirmNegative": "Pagar {coins}¤ ara perquè algú s'endugui aquest barret?",
+      "listed": "{name} és a la venda.",
+      "errors": {
+        "insufficient_coins": "No tens prou monedes per pagar aquest preu.",
+        "not_owned": "Ja no tens aquest barret.",
+        "invalid_price": "Aquest preu no està permès.",
+        "too_many_listings": "Ja tens 10 barrets a la venda.",
+        "feature_disabled": "La borsa de barrets està tancada ara mateix.",
+        "failed": "No s'ha pogut anunciar el barret. Torna-ho a provar."
+      }
+    },
+    "market": {
+      "title": "A la venda",
+      "count": "{count, plural, one {# barret} other {# barrets}}",
+      "empty": "No hi ha barrets a la venda. Sigues el primer a vendre'n un."
+    },
+    "listing": {
+      "price": "{coins}¤",
+      "free": "Gratis",
+      "paid": "Reps {coins}¤",
+      "yours": "El teu anunci",
+      "buy": "Compra",
+      "take": "Me l'emporto",
+      "withdraw": "Retira",
+      "pending": "Processant…",
+      "cannotAfford": "No tens prou monedes",
+      "confirmBuy": "Comprar {name} per {coins}¤?",
+      "confirmTake": "T'endus {name}? Reps {coins}¤.",
+      "confirmWithdraw": "Retirar {name} de la venda?",
+      "errors": {
+        "insufficient_coins": "No tens prou monedes.",
+        "unknown_listing": "Algú se t'ha avançat: el barret ja no és a la venda.",
+        "own_listing": "Aquest barret ja és teu.",
+        "feature_disabled": "La borsa de barrets està tancada ara mateix.",
+        "failed": "No ha funcionat. Torna-ho a provar."
+      }
+    }
   }
 }

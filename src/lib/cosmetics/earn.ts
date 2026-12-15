@@ -1,5 +1,5 @@
 import type { InterrogationMove, InterrogationView } from "@/lib/games/interrogation";
-import type { NewspeakView } from "@/lib/games/newspeak";
+import { MAX_LETTERS, type NewspeakView } from "@/lib/games/newspeak";
 import type { Operator, QuotaMove, QuotaView } from "@/lib/games/quota";
 import type { GameSlug } from "@/lib/games/registry";
 import type { GameStatus } from "@/lib/games/types";
@@ -56,4 +56,33 @@ export function stickersEarned(
   }
 
   return [...new Set(earned)];
+}
+
+/** Different practice puzzles solved in a game for each count achievement. */
+export const PRACTICE_MILESTONES = [10, 50] as const;
+
+/**
+ * The practice achievements a won practice game earns. `wins` is how many
+ * different practice puzzles of that game the citizen has now solved.
+ */
+export function practiceAchievementsEarned(
+  slug: GameSlug,
+  state: { status: GameStatus; view: unknown },
+  wins: number,
+): string[] {
+  if (state.status !== "won") return [];
+  const earned = [`practice-${slug}-won`];
+  for (const milestone of PRACTICE_MILESTONES) {
+    if (wins >= milestone) earned.push(`practice-${slug}-${milestone}`);
+  }
+
+  if (slug === "quota") {
+    const steps = (state.view as QuotaView).steps;
+    const basic = new Set<string>(Object.keys(OPERATOR_STICKERS));
+    if (steps.some((step) => !("op" in step) || !basic.has(step.op))) earned.push("practice-quota-extra");
+  } else if (slug === "newspeak") {
+    const view = state.view as NewspeakView;
+    if ((view.answer?.length ?? 0) > MAX_LETTERS) earned.push("practice-newspeak-long");
+  }
+  return earned;
 }

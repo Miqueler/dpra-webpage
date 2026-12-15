@@ -54,8 +54,20 @@ describe("Avatar", () => {
     const helmet = container.querySelector('img[src*="/hats/astronaut-helmet.svg"]')!;
     // Drawn after the picture, so on top of it; and wider than it, around it.
     expect(picture.compareDocumentPosition(helmet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(parseFloat((helmet as HTMLElement).style.width)).toBeGreaterThan(64);
+    expect(parseFloat((helmet.parentElement as HTMLElement).style.width)).toBeGreaterThan(64);
     expect(parseFloat((picture.parentElement as HTMLElement).style.width)).toBeLessThan(64);
+  });
+
+  it("draws a hat's finish", () => {
+    const { container } = renderWithIntl(
+      <Avatar src={null} username="ana" hat={{ hat: "ushanka", finish: "official" }} size={64} />,
+    );
+    expect(container.querySelector('[data-finish="official"]')).not.toBeNull();
+    expect(container.querySelector('img[src*="/dpra-logo.svg"]')).not.toBeNull();
+
+    const golden = renderWithIntl(<Avatar src={null} username="b" hat={{ hat: "fedora", finish: "golden" }} size={64} />);
+    expect(golden.container.querySelector('img[src*="/hats/fedora.svg"]')).toHaveClass("hat-golden");
+    expect(golden.container.querySelector(".hat-sheen")).not.toBeNull();
   });
 
   it("ignores a hat it does not know", () => {
@@ -79,12 +91,33 @@ describe("LootboxOpener", () => {
     expect(reveal).toHaveTextContent(text("en", "games.hats.names.ushanka"));
     expect(reveal).toHaveTextContent(text("en", "games.hats.rarities.rare"));
     expect(reveal).toHaveTextContent(lootbox("new"));
-    expect(supabase.rpc).toHaveBeenCalledWith("open_lootbox");
+    expect(supabase.rpc).toHaveBeenCalledWith("open_crate");
     expect(router.refresh).toHaveBeenCalledTimes(1);
 
     await userEvent.click(screen.getByRole("button", { name: lootbox("wear") }));
-    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("equip_hat", { hat_id: "ushanka" }));
+    await waitFor(() =>
+      expect(supabase.rpc).toHaveBeenCalledWith("wear_hat", { hat_id: "ushanka", finish_id: undefined }),
+    );
     expect(await screen.findByText(lootbox("wearing"))).toBeVisible();
+  });
+
+  it("announces a rarer version, and wears the hat with it", async () => {
+    supabase.rpc.mockResolvedValueOnce({
+      data: [{ hat: "ushanka", rarity: "rare", duplicate: false, refund: 0, finish: "golden" }],
+      error: null,
+    } as never);
+    renderWithIntl(<LootboxOpener affordable suspense={false} />);
+    await userEvent.click(openButton());
+
+    const reveal = await screen.findByRole("status");
+    expect(reveal).toHaveTextContent(text("en", "games.hats.finishes.golden.found"));
+    expect(reveal).toHaveTextContent(fill(text("en", "games.hats.finishes.golden.name"), { name: "Ushanka" }));
+    expect(reveal.querySelector('[data-finish="golden"]')).not.toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: lootbox("wear") }));
+    await waitFor(() =>
+      expect(supabase.rpc).toHaveBeenCalledWith("wear_hat", { hat_id: "ushanka", finish_id: "golden" }),
+    );
   });
 
   it("says what a duplicate paid, and offers no wearing it again", async () => {
@@ -131,17 +164,39 @@ describe("LootboxOpener", () => {
 
 describe("HatWardrobe", () => {
   it("wears the hat chosen, or none", async () => {
-    renderWithIntl(<HatWardrobe owned={["fedora", "ushanka"]} worn="fedora" />);
+    renderWithIntl(<HatWardrobe owned={["fedora", "ushanka"]} worn={{ hat: "fedora", finish: null }} />);
     const fedora = screen.getByRole("radio", { name: /Fedora/ });
     expect(fedora).toHaveAttribute("aria-checked", "true");
 
     await userEvent.click(screen.getByRole("radio", { name: /Ushanka/ }));
-    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("equip_hat", { hat_id: "ushanka" }));
+    await waitFor(() =>
+      expect(supabase.rpc).toHaveBeenCalledWith("wear_hat", { hat_id: "ushanka", finish_id: null }),
+    );
     await waitFor(() => expect(screen.getByRole("radio", { name: /Ushanka/ })).toHaveAttribute("aria-checked", "true"));
 
     await userEvent.click(screen.getByRole("radio", { name: new RegExp(text("en", "auth.profile.hat.none")) }));
-    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("equip_hat", { hat_id: null }));
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("wear_hat", { hat_id: null, finish_id: null }));
     expect(router.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("offers each finish found for a hat, and wears the hat with it", async () => {
+    renderWithIntl(
+      <HatWardrobe
+        owned={["fedora"]}
+        finishes={[{ hat: "fedora", finish: "shiny" }]}
+        worn={{ hat: "fedora", finish: "shiny" }}
+      />,
+    );
+    const shiny = fill(text("en", "games.hats.finishes.shiny.name"), { name: "Fedora" });
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
+    expect(screen.getByRole("radio", { name: new RegExp(shiny) })).toHaveAttribute("aria-checked", "true");
+
+    await userEvent.click(screen.getByRole("radio", { name: /^Fedora/ }));
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("wear_hat", { hat_id: "fedora", finish_id: null }));
+    await userEvent.click(screen.getByRole("radio", { name: new RegExp(shiny) }));
+    await waitFor(() =>
+      expect(supabase.rpc).toHaveBeenCalledWith("wear_hat", { hat_id: "fedora", finish_id: "shiny" }),
+    );
   });
 
   it("points to the crates when there are no hats yet", () => {
@@ -192,7 +247,7 @@ describe("gifted crates", () => {
     renderWithIntl(<LootboxOpener affordable={false} gifts={2} suspense={false} />);
     await userEvent.click(screen.getByRole("button", { name: `${lootbox("openGift")} (2)` }));
     expect(await screen.findByRole("status")).toHaveTextContent(text("en", "games.hats.names.fedora"));
-    expect(supabase.rpc).toHaveBeenCalledWith("open_gift_lootbox");
+    expect(supabase.rpc).toHaveBeenCalledWith("open_gift_crate");
   });
 
   it("gifts a crate by username and shows the achievement it earned", async () => {

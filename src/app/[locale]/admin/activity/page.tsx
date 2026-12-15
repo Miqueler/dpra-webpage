@@ -24,6 +24,12 @@ const REASONS = [
   "lootbox_gift",
   "stock_purchase",
   "stock_sale",
+  "hat_purchase",
+  "hat_sale",
+  "hat_listing",
+  "practice_reward",
+  "roll_prize",
+  "roll_champion",
 ] as const satisfies readonly CoinReason[];
 
 export default async function AdminActivityPage({

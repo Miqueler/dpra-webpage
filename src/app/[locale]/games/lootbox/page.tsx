@@ -3,7 +3,7 @@ import { clsx } from "clsx";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { HATS, LOOTBOX_PRICE, RARITIES, RARITY_ORDER, hatImage } from "@/lib/cosmetics/hats";
+import { FINISHES, FINISH_ORDER, HATS, LOOTBOX_PRICE, RARITIES, RARITY_ORDER, hatImage } from "@/lib/cosmetics/hats";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LootboxOpener } from "@/components/cosmetics/LootboxOpener";
 import { GiftLootboxForm } from "@/components/cosmetics/GiftLootboxForm";
@@ -21,6 +21,8 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
 
   let coins: number | null = null;
   let copies = new Map<string, number>();
+  // The finishes found for each hat.
+  const found = new Map<string, Set<string>>();
   // Crates gifted to this citizen and not opened yet, and who they came from.
   let gifts = 0;
   let givers: string[] = [];
@@ -28,7 +30,7 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
   let friends: string[] = [];
   if (auth.user) {
     const me = auth.user.id;
-    const [{ data: profile }, { data: hats }, { data: giftRows }, { data: friendRows }] = await Promise.all([
+    const [{ data: profile }, { data: hats }, { data: giftRows }, { data: friendRows }, { data: finishRows }] = await Promise.all([
       supabase.from("profiles").select("coins").eq("id", me).single(),
       supabase.from("citizen_hats").select("hat, copies").eq("user_id", me),
       supabase
@@ -36,9 +38,11 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
         .select("recipient, sender, from_admin, opened_at")
         .or(`recipient.eq.${me},sender.eq.${me}`),
       supabase.from("friendships").select("user_id, friend_id").eq("status", "accepted").or(`user_id.eq.${me},friend_id.eq.${me}`),
+      supabase.from("citizen_hat_finishes").select("hat, finish").eq("user_id", me),
     ]);
     coins = profile?.coins ?? 0;
     copies = new Map((hats ?? []).map((h) => [h.hat, h.copies]));
+    for (const row of finishRows ?? []) found.set(row.hat, (found.get(row.hat) ?? new Set()).add(row.finish));
 
     const waiting = (giftRows ?? []).filter((g) => g.recipient === me && g.opened_at === null);
     gifts = waiting.length;
@@ -154,6 +158,11 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
                       {count && count > 1 && (
                         <span className="text-[10px] text-party-cream/50">{t("copies", { count })}</span>
                       )}
+                      {FINISH_ORDER.filter((finish) => found.get(hat.id)?.has(finish)).map((finish) => (
+                        <span key={finish} className={clsx("text-[9px] uppercase tracking-widest", FINISHES[finish].text)}>
+                          ✦ {tHats(`finishes.${finish}.label`)}
+                        </span>
+                      ))}
                     </li>
                   );
                 })}

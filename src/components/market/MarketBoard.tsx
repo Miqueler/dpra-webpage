@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { change } from "@/lib/market/quote";
 import { formatMarketTime, formatPrice, toQuote, type CompanyQuote } from "@/lib/market/format";
@@ -28,8 +28,9 @@ export function MarketBoard({
   const [quotes, setQuotes] = useState(initialQuotes);
   const [news, setNews] = useState(initialNews);
   const [updated, setUpdated] = useState(updatedAt);
+  const router = useRouter();
 
-  useMarketRefresh(async () => {
+  const { refreshNow, refreshing } = useMarketRefresh(async () => {
     const supabase = createClient();
     await supabase.rpc("market_advance");
     const [overview, latest] = await Promise.all([
@@ -53,9 +54,26 @@ export function MarketBoard({
           <h2 id="board-title" className="font-display text-xl uppercase tracking-wide text-party-cream">
             {t("board.title")}
           </h2>
-          <p className="text-xs text-party-cream/50" aria-live="polite">
-            {t("updated", { time: formatMarketTime(updated, locale, false) })}
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-xs text-party-cream/50" aria-live="polite">
+              {t("updated", { time: formatMarketTime(updated, locale, false) })}
+            </p>
+            <button
+              type="button"
+              onClick={async () => {
+                await refreshNow();
+                // The portfolio and the leaderboard are drawn on the server.
+                router.refresh();
+              }}
+              disabled={refreshing}
+              className="flex items-center gap-1.5 border border-party-cream/25 px-2.5 py-1 text-xs uppercase tracking-widest text-party-cream/70 hover:border-atzar-gold hover:text-atzar-gold disabled:cursor-wait disabled:opacity-60"
+            >
+              <span aria-hidden className={refreshing ? "inline-block animate-spin" : "inline-block"}>
+                ↻
+              </span>
+              {refreshing ? t("refreshing") : t("refresh")}
+            </button>
+          </div>
         </div>
         <div className="overflow-x-auto border border-party-cream/15 bg-party-black-soft">
           <table className="w-full text-sm">

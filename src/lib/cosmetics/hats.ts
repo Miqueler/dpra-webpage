@@ -31,6 +31,37 @@ export const RARITIES: Record<Rarity, RarityInfo> = {
 
 export const RARITY_ORDER: Rarity[] = ["common", "rare", "epic", "legendary"];
 
+/**
+ * Rarer versions of a hat, found now and then in a crate (migration 0032):
+ * about one crate in a hundred together. They are rows of public.hat_finishes.
+ */
+export type Finish = "shiny" | "golden" | "official";
+
+export type FinishInfo = {
+  /** Chance out of 100 that a crate's hat has this finish. */
+  weight: number;
+  /** A duplicate of a finish pays the hat's duplicate coins times this. */
+  dupeMultiplier: number;
+  /** Tailwind classes for its colour. */
+  text: string;
+};
+
+export const FINISHES: Record<Finish, FinishInfo> = {
+  shiny: { weight: 0.6, dupeMultiplier: 3, text: "text-cyan-200" },
+  golden: { weight: 0.3, dupeMultiplier: 5, text: "text-atzar-gold-bright" },
+  official: { weight: 0.1, dupeMultiplier: 10, text: "text-party-red" },
+};
+
+/** The commonest first. */
+export const FINISH_ORDER: Finish[] = ["shiny", "golden", "official"];
+
+export function isFinish(value: unknown): value is Finish {
+  return typeof value === "string" && value in FINISHES;
+}
+
+/** A hat as it is worn: which one, and its finish if any. */
+export type WornHat = { hat: string; finish: Finish | null };
+
 export type Hat = {
   id: string;
   rarity: Rarity;

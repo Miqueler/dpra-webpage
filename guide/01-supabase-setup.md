@@ -107,7 +107,21 @@ Easiest path (no CLI install needed):
    now leads to them), then
    `supabase/migrations/0029_stock_market.sql` (the stock market at
    `/games/market`, which moves every minute through Supabase Cron — see
-   [10-stock-market.md](./10-stock-market.md)).
+   [10-stock-market.md](./10-stock-market.md)), then
+   `supabase/migrations/0030_practice_achievements.sql` (achievements for
+   practice mode in each daily game, and the practice wins they count), then
+   `supabase/migrations/0031_hat_exchange.sql` (the hat exchange at
+   `/games/hats`: crafting spare hats into rarer ones, and a market where
+   citizens sell hats to each other, even at a negative price), then
+   `supabase/migrations/0032_hat_finishes.sql` (shiny, golden and official
+   versions of hats, found in about one crate in a hundred), then
+   `supabase/migrations/0033_more_coins.sql` (more coins: a bigger daily
+   ration that grows with the streak, bigger game rewards, practice
+   rewards and ATZAR prizes; see [PROP.md](./PROP.md), "The coin supply"),
+   then `supabase/migrations/0034_roll_champions.sql` (100¤ for the best
+   ATZAR roll of each day and 500¤ for the best of each week, paid by an
+   hourly Supabase Cron job or when `/atzar` is opened; it also puts the
+   duplicate hat refunds back to what they were).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

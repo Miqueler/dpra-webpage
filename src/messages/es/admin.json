@@ -140,7 +140,13 @@
     "hat_duplicate": "Sombrero repetido",
     "lootbox_gift": "Regalo de caja",
     "stock_purchase": "Compra de acciones",
-    "stock_sale": "Venta de acciones"
+    "stock_sale": "Venta de acciones",
+    "hat_purchase": "Sombrero comprado en la bolsa",
+    "hat_sale": "Sombrero vendido en la bolsa",
+    "hat_listing": "Sombrero anunciado a precio negativo",
+    "practice_reward": "Acertijo de práctica resuelto",
+    "roll_prize": "Premio de tirada de ATZAR",
+    "roll_champion": "Mejor tirada de un día o una semana"
   },
   "stickers": {
     "title": "Logros",
@@ -333,7 +339,8 @@
       "lootboxes": "Cajas de suministros",
       "gifting": "Regalar cajas",
       "daily_bonus": "Ración diaria",
-      "market": "Bolsa"
+      "market": "Bolsa",
+      "hat_exchange": "Bolsa de sombreros"
     },
     "hints": {
       "newspeak": "El reto diario y la práctica.",
@@ -342,8 +349,9 @@
       "shop": "Comprar logros con monedas.",
       "lootboxes": "Comprar y abrir cajas, también las regaladas. Las cajas regaladas esperan a que se reabra.",
       "gifting": "Ciudadanos que se compran cajas entre sí. Los regalos de la Comisaría no se ven afectados.",
-      "daily_bonus": "La ración diaria de 10¤ de la página de perfil.",
-      "market": "Comprar y vender acciones. El mercado sigue moviéndose mientras está cerrado; los ciudadanos conservan sus acciones."
+      "daily_bonus": "La ración diaria de la página de perfil: 20¤, y 2¤ más por cada día de racha, hasta 50¤.",
+      "market": "Comprar y vender acciones. El mercado sigue moviéndose mientras está cerrado; los ciudadanos conservan sus acciones.",
+      "hat_exchange": "Fabricar sombreros y la bolsa de sombreros. Los ciudadanos pueden retirar sus anuncios aunque esté cerrada."
     },
     "open": "Abierto",
     "closed": "Cerrado",

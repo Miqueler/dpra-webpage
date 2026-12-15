@@ -14,7 +14,34 @@ export type CoinReason =
   | "hat_duplicate"
   | "lootbox_gift"
   | "stock_purchase"
-  | "stock_sale";
+  | "stock_sale"
+  | "hat_purchase"
+  | "hat_sale"
+  | "hat_listing"
+  | "practice_reward"
+  | "roll_prize"
+  | "roll_champion";
+
+/** The best ATZAR roll of a day or a week, and what it won (migration 0034). */
+export type RollChampion = {
+  period: "day" | "week";
+  period_start: string;
+  user_id: string | null;
+  score: number | null;
+  roll: number | null;
+  prize: number;
+  settled_at: string;
+};
+
+/** A hat on the market (migration 0031). */
+export type HatListing = {
+  id: string;
+  seller: string;
+  hat: string;
+  /** Coins the buyer pays; negative when the seller pays the buyer. */
+  price: number;
+  created_at: string;
+};
 
 export type Profile = {
   id: string;
@@ -183,6 +210,16 @@ export type CitizenHat = {
   hat: string;
   copies: number;
   equipped: boolean;
+  /** The finish it is worn with (migration 0032); null for plain. */
+  finish: "shiny" | "golden" | "official" | null;
+  acquired_at: string;
+};
+
+/** A finish a citizen has found for one of their hats (migration 0032). */
+export type CitizenHatFinish = {
+  user_id: string;
+  hat: string;
+  finish: "shiny" | "golden" | "official";
   acquired_at: string;
 };
 
@@ -192,6 +229,9 @@ export type OpenedLootbox = {
   duplicate: boolean;
   refund: number;
 };
+
+/** A crate opened with open_crate(): the hat, and its finish if it has one. */
+export type OpenedCrate = OpenedLootbox & { finish: CitizenHatFinish["finish"] | null };
 
 export type LootboxGift = {
   id: string;
@@ -237,7 +277,8 @@ export type Feature =
   | "lootboxes"
   | "gifting"
   | "daily_bonus"
-  | "market";
+  | "market"
+  | "hat_exchange";
 
 export type FeatureSwitch = {
   feature: Feature;
@@ -522,6 +563,24 @@ export type Database = {
         Update: Partial<LootboxGift>;
         Relationships: [];
       };
+      hat_listings: {
+        Row: HatListing;
+        Insert: Pick<HatListing, "seller" | "hat" | "price"> & Partial<HatListing>;
+        Update: Partial<HatListing>;
+        Relationships: [];
+      };
+      roll_champions: {
+        Row: RollChampion;
+        Insert: Pick<RollChampion, "period" | "period_start"> & Partial<RollChampion>;
+        Update: Partial<RollChampion>;
+        Relationships: [];
+      };
+      citizen_hat_finishes: {
+        Row: CitizenHatFinish;
+        Insert: Pick<CitizenHatFinish, "user_id" | "hat" | "finish">;
+        Update: Partial<CitizenHatFinish>;
+        Relationships: [];
+      };
       citizen_hats: {
         Row: CitizenHat;
         Insert: Pick<CitizenHat, "user_id" | "hat"> & Partial<CitizenHat>;
@@ -653,6 +712,34 @@ export type Database = {
         Args: { spot: string };
         Returns: { liked: boolean; likes: number }[];
       };
+      craft_hats: {
+        Args: { hat_ids: string[] };
+        Returns: { crafted_hat: string; crafted_rarity: string; upgraded: boolean }[];
+      };
+      list_hat: {
+        Args: { hat_id: string; asking: number };
+        Returns: string;
+      };
+      buy_hat: {
+        Args: { listing_id: string };
+        Returns: string;
+      };
+      withdraw_hat_listing: {
+        Args: { listing_id: string };
+        Returns: undefined;
+      };
+      open_crate: {
+        Args: Record<string, never>;
+        Returns: OpenedCrate[];
+      };
+      open_gift_crate: {
+        Args: Record<string, never>;
+        Returns: OpenedCrate[];
+      };
+      wear_hat: {
+        Args: { hat_id: string | null; finish_id?: string | null };
+        Returns: undefined;
+      };
       open_lootbox: {
         Args: Record<string, never>;
         Returns: OpenedLootbox[];
@@ -732,6 +819,18 @@ export type Database = {
       remove_sticker: {
         Args: { target_user: string; sticker_id: string };
         Returns: undefined;
+      };
+      record_practice_win: {
+        Args: { target_user: string; game_slug: string; puzzle_id: string };
+        Returns: number;
+      };
+      settle_roll_champions: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      pay_roll_prize: {
+        Args: { target_user: string; roll_tier: string };
+        Returns: number;
       };
       award_stickers: {
         Args: { target_user: string; sticker_ids: string[] };

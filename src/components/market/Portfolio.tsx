@@ -1,3 +1,4 @@
+import type { WornHat } from "@/lib/cosmetics/hats";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Avatar } from "@/components/cosmetics/Avatar";
@@ -69,7 +70,7 @@ export function MarketLeaderboard({
 }: {
   rows: MarketLeaderboardRow[];
   /** The hat each trader wears, by their id. */
-  hats?: Map<string, string>;
+  hats?: Map<string, string | WornHat>;
 }) {
   const t = useTranslations("market.leaderboard");
   const locale = useLocale();
