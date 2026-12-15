@@ -109,7 +109,10 @@ Easiest path (no CLI install needed):
    `/games/market`, which moves every minute through Supabase Cron — see
    [10-stock-market.md](./10-stock-market.md)), then
    `supabase/migrations/0030_practice_achievements.sql` (achievements for
-   practice mode in each daily game, and the practice wins they count).
+   practice mode in each daily game, and the practice wins they count), then
+   `supabase/migrations/0031_hat_exchange.sql` (the hat exchange at
+   `/games/hats`: crafting spare hats into rarer ones, and a market where
+   citizens sell hats to each other, even at a negative price).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

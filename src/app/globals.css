@@ -623,3 +623,25 @@ body {
     opacity: 0;
   }
 }
+
+/* A craft that went up a rarity flashes gold. */
+@keyframes craft-upgrade {
+  0% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgb(242 193 78 / 0.9);
+  }
+  40% {
+    transform: scale(1.04);
+    box-shadow: 0 0 32px 8px rgb(242 193 78 / 0.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgb(242 193 78 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .craft-upgrade {
+    animation: craft-upgrade 0.9s ease-out both;
+  }
+}

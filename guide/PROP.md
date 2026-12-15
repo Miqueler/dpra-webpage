@@ -175,13 +175,13 @@ against other citizens, and games that happen in the real faculty.
 
 ## 2. Economy, cosmetics and rewards
 
-**Hat trading** (M)
+**Hat trading** (M) — *built as a market rather than swaps: the hat exchange at `/games/hats` (migration 0031)*
 : Citizens offer a duplicate hat for another citizen's hat. Both have to
   accept, and the swap happens in one database function. Duplicates finally
   have a use beyond the refund.
   *Reuses*: citizen_hats copies, gifting functions as a model.
 
-**Hat crafting** (S)
+**Hat crafting** (S) — *built, with a chance of the next rarity up rather than a sure one: `/games/hats` (migration 0031)*
 : Burn three duplicates of one rarity to get a hat of the next rarity up. It's
   a coin sink and turns duplicates into progress.
 

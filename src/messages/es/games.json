@@ -204,7 +204,9 @@
       "shopBody": "Gasta monedas DPRA en logros matemáticos.",
       "crates": "Cajas de suministros",
       "cratesBody": "100¤ la caja, con un sombrero al azar dentro. Los sombreros no se encuentran en otro sitio.",
-      "cratesGifts": "{count, plural, one {# caja regalada por abrir} other {# cajas regaladas por abrir}}"
+      "cratesGifts": "{count, plural, one {# caja regalada por abrir} other {# cajas regaladas por abrir}}",
+      "exchange": "Bolsa de sombreros",
+      "exchangeBody": "Fabrica sombreros más raros con los repetidos, y compra y vende sombreros con otros ciudadanos."
     },
     "items": {
       "op-add": {
@@ -488,5 +490,86 @@
   "closed": {
     "title": "Cerrado por orden del Ministerio",
     "body": "La Comisaría ha cerrado este juego por ahora. Vuelve más tarde, ciudadano."
+  },
+  "exchange": {
+    "eyebrow": "Ministerio de Abastos",
+    "title": "Bolsa de sombreros",
+    "intro": "Convierte tus sombreros repetidos en mejores en el taller, o intercámbialos con otros ciudadanos. Un precio puede ser negativo: entonces pagas a quien se lleve tu sombrero.",
+    "balance": "Tu saldo: {coins}¤",
+    "loggedOut": "Solo los ciudadanos pueden comerciar con sombreros.",
+    "login": "Inicia sesión",
+    "closed": "La bolsa de sombreros está cerrada por orden del Comisariado. Tus anuncios están a salvo y puedes retirarlos igualmente.",
+    "closedShort": "Cerrado por ahora.",
+    "craft": {
+      "title": "Taller",
+      "intro": "Quema tres copias repetidas de sombreros de una misma rareza para obtener uno nuevo. Con suerte será de la rareza siguiente; si no, otro de la misma rareza. Nunca se quema tu última copia de un sombrero.",
+      "noSpares": "No tienes sombreros repetidos para fabricar. Los repetidos son las copias de más de sombreros que ya tienes.",
+      "slots": "Sombreros a quemar",
+      "empty": "Hueco vacío",
+      "remove": "Quitar {name}",
+      "spare": "{count, plural, =0 {no quedan repetidos} one {# repetido} other {# repetidos}}",
+      "button": "Fabricar",
+      "crafting": "Fabricando…",
+      "chance": "Tres sombreros {rarity}: una posibilidad de un sombrero {next}.",
+      "upgraded": "¡Ascendido! Un sombrero {rarity}.",
+      "same": "Otro sombrero {rarity}. El taller no ha sido generoso hoy.",
+      "errors": {
+        "craft_no_spares": "Ya no tienes esos sombreros repetidos.",
+        "craft_same_rarity": "Los tres sombreros deben ser de la misma rareza.",
+        "craft_top_rarity": "Los sombreros legendarios no pueden mejorar más.",
+        "feature_disabled": "La bolsa de sombreros está cerrada ahora mismo.",
+        "failed": "No se ha podido fabricar. Inténtalo de nuevo."
+      }
+    },
+    "sell": {
+      "title": "Vender un sombrero",
+      "intro": "Anuncia una copia de uno de tus sombreros. Sale de tu colección hasta que alguien lo compre o lo retires. Puedes tener hasta 10 sombreros a la venta.",
+      "nothing": "No tienes sombreros para vender. Abre antes una caja de suministros.",
+      "hat": "Sombrero",
+      "price": "Precio (¤)",
+      "submit": "Ponerlo a la venta",
+      "listing": "Anunciando…",
+      "positive": "El comprador te paga {coins}¤.",
+      "free": "Gratis: se lo lleva el primer ciudadano que lo coja.",
+      "negative": "Pagas {coins}¤ ahora; quien se lleve el sombrero los recibe. Te los devolvemos si lo retiras.",
+      "range": "Escribe un número entero entre {min} y {max}.",
+      "lastCopy": "Es tu última copia: saldrá de tu colección y de tu cabeza.",
+      "confirmNegative": "¿Pagar {coins}¤ ahora para que alguien se lleve este sombrero?",
+      "listed": "{name} está a la venta.",
+      "errors": {
+        "insufficient_coins": "No tienes monedas suficientes para pagar ese precio.",
+        "not_owned": "Ya no tienes ese sombrero.",
+        "invalid_price": "Ese precio no está permitido.",
+        "too_many_listings": "Ya tienes 10 sombreros a la venta.",
+        "feature_disabled": "La bolsa de sombreros está cerrada ahora mismo.",
+        "failed": "No se ha podido anunciar el sombrero. Inténtalo de nuevo."
+      }
+    },
+    "market": {
+      "title": "A la venta",
+      "count": "{count, plural, one {# sombrero} other {# sombreros}}",
+      "empty": "No hay sombreros a la venta. Sé el primero en vender uno."
+    },
+    "listing": {
+      "price": "{coins}¤",
+      "free": "Gratis",
+      "paid": "Recibes {coins}¤",
+      "yours": "Tu anuncio",
+      "buy": "Comprar",
+      "take": "Llevármelo",
+      "withdraw": "Retirar",
+      "pending": "Procesando…",
+      "cannotAfford": "No tienes monedas suficientes",
+      "confirmBuy": "¿Comprar {name} por {coins}¤?",
+      "confirmTake": "¿Llevarte {name}? Recibes {coins}¤.",
+      "confirmWithdraw": "¿Retirar {name} de la venta?",
+      "errors": {
+        "insufficient_coins": "No tienes monedas suficientes.",
+        "unknown_listing": "Alguien se te ha adelantado: el sombrero ya no está a la venta.",
+        "own_listing": "Ese sombrero ya es tuyo.",
+        "feature_disabled": "La bolsa de sombreros está cerrada ahora mismo.",
+        "failed": "No ha funcionado. Inténtalo de nuevo."
+      }
+    }
   }
 }

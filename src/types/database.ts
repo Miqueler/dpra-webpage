@@ -14,7 +14,20 @@ export type CoinReason =
   | "hat_duplicate"
   | "lootbox_gift"
   | "stock_purchase"
-  | "stock_sale";
+  | "stock_sale"
+  | "hat_purchase"
+  | "hat_sale"
+  | "hat_listing";
+
+/** A hat on the market (migration 0031). */
+export type HatListing = {
+  id: string;
+  seller: string;
+  hat: string;
+  /** Coins the buyer pays; negative when the seller pays the buyer. */
+  price: number;
+  created_at: string;
+};
 
 export type Profile = {
   id: string;
@@ -237,7 +250,8 @@ export type Feature =
   | "lootboxes"
   | "gifting"
   | "daily_bonus"
-  | "market";
+  | "market"
+  | "hat_exchange";
 
 export type FeatureSwitch = {
   feature: Feature;
@@ -522,6 +536,12 @@ export type Database = {
         Update: Partial<LootboxGift>;
         Relationships: [];
       };
+      hat_listings: {
+        Row: HatListing;
+        Insert: Pick<HatListing, "seller" | "hat" | "price"> & Partial<HatListing>;
+        Update: Partial<HatListing>;
+        Relationships: [];
+      };
       citizen_hats: {
         Row: CitizenHat;
         Insert: Pick<CitizenHat, "user_id" | "hat"> & Partial<CitizenHat>;
@@ -652,6 +672,22 @@ export type Database = {
       toggle_sticker_like: {
         Args: { spot: string };
         Returns: { liked: boolean; likes: number }[];
+      };
+      craft_hats: {
+        Args: { hat_ids: string[] };
+        Returns: { crafted_hat: string; crafted_rarity: string; upgraded: boolean }[];
+      };
+      list_hat: {
+        Args: { hat_id: string; asking: number };
+        Returns: string;
+      };
+      buy_hat: {
+        Args: { listing_id: string };
+        Returns: string;
+      };
+      withdraw_hat_listing: {
+        Args: { listing_id: string };
+        Returns: undefined;
       };
       open_lootbox: {
         Args: Record<string, never>;

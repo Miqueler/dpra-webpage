@@ -2311,7 +2311,7 @@ describe("feature switches", () => {
       "select feature, enabled from feature_switches order by feature",
     );
     expect(rows.map((r) => r.feature)).toEqual(
-      ["daily_bonus", "gifting", "interrogation", "lootboxes", "market", "newspeak", "quota", "shop"],
+      ["daily_bonus", "gifting", "hat_exchange", "interrogation", "lootboxes", "market", "newspeak", "quota", "shop"],
     );
     expect(rows.every((r) => r.enabled)).toBe(true);
     expect(await db.as(null, "select feature_enabled('quota') as open")).toEqual([{ open: true }]);
@@ -2678,5 +2678,219 @@ describe("practice wins", () => {
     expect(await db.as(me.id, "select count(*)::int as n from practice_wins")).toEqual([{ n: 3 }]);
     const other = await citizen();
     expect(await db.as(other.id, "select * from practice_wins")).toEqual([]);
+  });
+});
+
+describe("the hat exchange", () => {
+  type Hat = { hat: string; copies: number; equipped: boolean };
+  const COMMONS = ["billed-cap", "winter-hat", "party-hat"];
+
+  async function hats(userId: string) {
+    return db.admin<Hat>("select hat, copies, equipped from citizen_hats where user_id = $1 order by hat", [userId]);
+  }
+
+  async function give(userId: string, hat: string, copies = 1) {
+    await db.admin(
+      `insert into citizen_hats (user_id, hat, copies) values ($1, $2, $3)
+       on conflict (user_id, hat) do update set copies = excluded.copies`,
+      [userId, hat, copies],
+    );
+  }
+
+  async function coins(userId: string) {
+    return (await db.profile(userId)).coins;
+  }
+
+  async function withExchangeClosed(run: () => Promise<void>) {
+    const admin = await commissar();
+    await db.as(admin.id, "select set_feature('hat_exchange', false)");
+    try {
+      await run();
+    } finally {
+      await db.as(admin.id, "select set_feature('hat_exchange', true)");
+    }
+  }
+
+  describe("crafting", () => {
+    const craft = (userId: string, ids: string[]) =>
+      db.as<{ crafted_hat: string; crafted_rarity: string; upgraded: boolean }>(
+        userId,
+        "select * from craft_hats($1)",
+        [ids],
+      );
+
+    it("burns three spare copies of one rarity for a hat of it or the next one up", async () => {
+      const me = await citizen();
+      await give(me.id, "billed-cap", 3);
+      await give(me.id, "winter-hat", 2);
+      const [row] = await craft(me.id, ["billed-cap", "billed-cap", "winter-hat"]);
+      expect(["common", "rare"]).toContain(row.crafted_rarity);
+      expect(row.upgraded).toBe(row.crafted_rarity === "rare");
+      const [{ rarity }] = await db.admin<{ rarity: string }>("select rarity from hats where id = $1", [row.crafted_hat]);
+      expect(rarity).toBe(row.crafted_rarity);
+
+      const after = new Map((await hats(me.id)).map((h) => [h.hat, h.copies]));
+      const plus = (hat: string) => (row.crafted_hat === hat ? 1 : 0);
+      expect(after.get("billed-cap")).toBe(1 + plus("billed-cap"));
+      expect(after.get("winter-hat")).toBe(1 + plus("winter-hat"));
+      expect([...after.values()].reduce((a, b) => a + b, 0)).toBe(3);
+    });
+
+    it("goes up a rarity some of the time, and not every time", async () => {
+      const me = await citizen();
+      const results: boolean[] = [];
+      for (let i = 0; i < 40; i++) {
+        await give(me.id, "billed-cap", 4);
+        const [row] = await craft(me.id, ["billed-cap", "billed-cap", "billed-cap"]);
+        results.push(row.upgraded);
+      }
+      expect(results).toContain(true);
+      expect(results).toContain(false);
+    });
+
+    it("never burns the last copy, and needs three hats of one rarity below legendary", async () => {
+      const me = await citizen();
+      for (const hat of COMMONS) await give(me.id, hat, 1);
+      await expect(craft(me.id, COMMONS)).rejects.toThrow(/craft_no_spares/);
+      expect((await hats(me.id)).map((h) => h.copies)).toEqual([1, 1, 1]);
+
+      await give(me.id, "billed-cap", 5);
+      await give(me.id, "ushanka", 2);
+      await expect(craft(me.id, ["billed-cap", "billed-cap"])).rejects.toThrow(/craft_needs_three/);
+      await expect(craft(me.id, ["billed-cap", "billed-cap", "ushanka"])).rejects.toThrow(/craft_same_rarity/);
+      await expect(craft(me.id, ["billed-cap", "billed-cap", "nope"])).rejects.toThrow(/craft_same_rarity/);
+
+      const { HATS } = await import("@/lib/cosmetics/hats");
+      const legendary = HATS.find((h) => h.rarity === "legendary")!.id;
+      await give(me.id, legendary, 4);
+      await expect(craft(me.id, [legendary, legendary, legendary])).rejects.toThrow(/craft_top_rarity/);
+      await expect(db.as(null, "select * from craft_hats(array['billed-cap','billed-cap','billed-cap'])")).rejects.toThrow();
+    });
+
+    it("is closed with the exchange", async () => {
+      const me = await citizen();
+      await give(me.id, "billed-cap", 4);
+      await withExchangeClosed(async () => {
+        await expect(craft(me.id, ["billed-cap", "billed-cap", "billed-cap"])).rejects.toThrow(/feature_disabled/);
+      });
+    });
+  });
+
+  describe("the market", () => {
+    const list = async (userId: string, hat: string, price: number) =>
+      (await db.as<{ id: string }>(userId, "select list_hat($1, $2) as id", [hat, price]))[0].id;
+    const buy = (userId: string, listing: string) => db.as(userId, "select buy_hat($1) as hat", [listing]);
+    const withdraw = (userId: string, listing: string) =>
+      db.as(userId, "select withdraw_hat_listing($1)", [listing]);
+
+    it("sells a hat for coins: the copy and the coins change hands", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "ushanka", 2);
+      await db.admin("update profiles set coins = 100 where id = $1", [buyer.id]);
+
+      const listing = await list(seller.id, "ushanka", 60);
+      expect(await hats(seller.id)).toEqual([{ hat: "ushanka", copies: 1, equipped: false }]);
+      expect(await db.as(buyer.id, "select hat, price from hat_listings where id = $1", [listing])).toEqual([
+        { hat: "ushanka", price: 60 },
+      ]);
+
+      expect(await buy(buyer.id, listing)).toEqual([{ hat: "ushanka" }]);
+      expect(await coins(buyer.id)).toBe(40);
+      expect(await coins(seller.id)).toBe(110);
+      expect(await hats(buyer.id)).toEqual([{ hat: "ushanka", copies: 1, equipped: false }]);
+      expect(await db.ledger(buyer.id)).toContainEqual([-60, "hat_purchase"]);
+      expect(await db.ledger(seller.id)).toContainEqual([60, "hat_sale"]);
+      expect(await db.admin("select * from hat_listings where id = $1", [listing])).toEqual([]);
+      await expect(buy(buyer.id, listing)).rejects.toThrow(/unknown_listing/);
+    });
+
+    it("takes a negative price from the seller when listing, and pays it to the buyer", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "billed-cap", 1);
+      await db.admin("update profiles set coins = 30 where id = $1", [seller.id]);
+      await expect(list(seller.id, "billed-cap", -40)).rejects.toThrow(/insufficient_coins/);
+      expect(await hats(seller.id)).toHaveLength(1);
+
+      const listing = await list(seller.id, "billed-cap", -20);
+      expect(await coins(seller.id)).toBe(10);
+      expect(await hats(seller.id)).toEqual([]);
+
+      await buy(buyer.id, listing);
+      expect(await coins(buyer.id)).toBe(70);
+      expect(await coins(seller.id)).toBe(10);
+      expect(await db.ledger(seller.id)).toContainEqual([-20, "hat_listing"]);
+      expect(await db.ledger(buyer.id)).toContainEqual([20, "hat_purchase"]);
+      expect(await hats(buyer.id)).toEqual([{ hat: "billed-cap", copies: 1, equipped: false }]);
+    });
+
+    it("gives a hat away for nothing", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "fedora", 1);
+      const listing = await list(seller.id, "fedora", 0);
+      await buy(buyer.id, listing);
+      expect(await coins(buyer.id)).toBe(50);
+      expect(await coins(seller.id)).toBe(50);
+      expect(await hats(buyer.id)).toEqual([{ hat: "fedora", copies: 1, equipped: false }]);
+    });
+
+    it("takes the last copy off the seller's head, and gives the copy and the coins back on withdrawal", async () => {
+      const seller = await citizen();
+      await give(seller.id, "sombrero", 1);
+      await db.as(seller.id, "select equip_hat('sombrero')");
+      const listing = await list(seller.id, "sombrero", -30);
+      expect(await hats(seller.id)).toEqual([]);
+      expect(await coins(seller.id)).toBe(20);
+
+      const other = await citizen();
+      await expect(withdraw(other.id, listing)).rejects.toThrow(/unknown_listing/);
+      await withdraw(seller.id, listing);
+      expect(await hats(seller.id)).toEqual([{ hat: "sombrero", copies: 1, equipped: false }]);
+      expect(await coins(seller.id)).toBe(50);
+    });
+
+    it("lets an admin withdraw any listing, back to its seller", async () => {
+      const seller = await citizen();
+      const admin = await commissar();
+      await give(seller.id, "fedora", 1);
+      const listing = await list(seller.id, "fedora", 500);
+      await withdraw(admin.id, listing);
+      expect(await hats(seller.id)).toEqual([{ hat: "fedora", copies: 1, equipped: false }]);
+      expect(await hats(admin.id)).toEqual([]);
+    });
+
+    it("refuses what cannot be sold or bought", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await expect(list(seller.id, "fedora", 10)).rejects.toThrow(/not_owned/);
+      await give(seller.id, "fedora", 20);
+      await expect(list(seller.id, "fedora", 10001)).rejects.toThrow(/invalid_price/);
+      await expect(list(seller.id, "fedora", -1001)).rejects.toThrow(/invalid_price/);
+      const listing = await list(seller.id, "fedora", 51);
+      await expect(buy(seller.id, listing)).rejects.toThrow(/own_listing/);
+      await expect(buy(buyer.id, listing)).rejects.toThrow(/insufficient_coins/);
+      expect(await db.admin("select 1 from hat_listings where id = $1", [listing])).toHaveLength(1);
+      for (let i = 1; i < 10; i++) await list(seller.id, "fedora", 1);
+      await expect(list(seller.id, "fedora", 1)).rejects.toThrow(/too_many_listings/);
+      await expect(db.as(null, "select list_hat('fedora', 1)")).rejects.toThrow();
+      await expect(
+        db.as(seller.id, "insert into hat_listings (seller, hat, price) values ($1, 'fedora', 1)", [seller.id]),
+      ).rejects.toThrow();
+    });
+
+    it("closes buying and listing with the exchange, but still lets sellers withdraw", async () => {
+      const seller = await citizen();
+      const buyer = await citizen();
+      await give(seller.id, "fedora", 2);
+      const listing = await list(seller.id, "fedora", 0);
+      await withExchangeClosed(async () => {
+        await expect(list(seller.id, "fedora", 0)).rejects.toThrow(/feature_disabled/);
+        await expect(buy(buyer.id, listing)).rejects.toThrow(/feature_disabled/);
+        await withdraw(seller.id, listing);
+      });
+      expect(await hats(seller.id)).toEqual([{ hat: "fedora", copies: 2, equipped: false }]);
+    });
   });
 });
