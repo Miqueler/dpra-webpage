@@ -7,6 +7,12 @@ import type { BestRoll } from "@/types/database";
 export type BestRollPeriod = "day" | "week" | "all";
 export const BEST_ROLL_PERIODS: BestRollPeriod[] = ["day", "week", "all"];
 
+/** What the best roll of a day and of a week wins when it ends (migration 0034). */
+export const CHAMPION_PRIZES = { day: 100, week: 500 } as const;
+
+/** The last day's or week's winner: who, and with what score. */
+export type Champion = { username: string; score: number };
+
 /**
  * The best ATZAR rolls of the day, the week and all time: who rolled, the
  * number rolled and its score. Each citizen appears once per list.
@@ -14,10 +20,13 @@ export const BEST_ROLL_PERIODS: BestRollPeriod[] = ["day", "week", "all"];
 export async function BestRolls({
   lists,
   username,
+  champions = {},
 }: {
   lists: Record<BestRollPeriod, BestRoll[]>;
   /** The citizen looking, to point out their own rows. */
   username: string;
+  /** Yesterday's and last week's winners, if any. */
+  champions?: Partial<Record<"day" | "week", Champion>>;
 }) {
   const t = await getTranslations("atzar.dashboard.ranking");
 
@@ -51,6 +60,21 @@ export async function BestRolls({
               >
                 {t(period)}
               </h4>
+              {period !== "all" && (
+                <div className="mb-2 text-xs">
+                  <p className="font-display uppercase tracking-widest text-atzar-gold-bright">
+                    {t(`prize.${period}`, { coins: CHAMPION_PRIZES[period] })}
+                  </p>
+                  {champions[period] && (
+                    <p className="mt-1 text-party-cream/50">
+                      {t(`prize.last.${period}`, {
+                        name: champions[period].username,
+                        score: champions[period].score,
+                      })}
+                    </p>
+                  )}
+                </div>
+              )}
               {rows.length === 0 ? (
                 <p className="text-sm text-party-cream/40">{t("empty")}</p>
               ) : (

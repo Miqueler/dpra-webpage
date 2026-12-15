@@ -19,7 +19,19 @@ export type CoinReason =
   | "hat_sale"
   | "hat_listing"
   | "practice_reward"
-  | "roll_prize";
+  | "roll_prize"
+  | "roll_champion";
+
+/** The best ATZAR roll of a day or a week, and what it won (migration 0034). */
+export type RollChampion = {
+  period: "day" | "week";
+  period_start: string;
+  user_id: string | null;
+  score: number | null;
+  roll: number | null;
+  prize: number;
+  settled_at: string;
+};
 
 /** A hat on the market (migration 0031). */
 export type HatListing = {
@@ -557,6 +569,12 @@ export type Database = {
         Update: Partial<HatListing>;
         Relationships: [];
       };
+      roll_champions: {
+        Row: RollChampion;
+        Insert: Pick<RollChampion, "period" | "period_start"> & Partial<RollChampion>;
+        Update: Partial<RollChampion>;
+        Relationships: [];
+      };
       citizen_hat_finishes: {
         Row: CitizenHatFinish;
         Insert: Pick<CitizenHatFinish, "user_id" | "hat" | "finish">;
@@ -804,6 +822,10 @@ export type Database = {
       };
       record_practice_win: {
         Args: { target_user: string; game_slug: string; puzzle_id: string };
+        Returns: number;
+      };
+      settle_roll_champions: {
+        Args: Record<string, never>;
         Returns: number;
       };
       pay_roll_prize: {

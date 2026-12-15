@@ -145,7 +145,8 @@
     "hat_sale": "Sombrero vendido en la bolsa",
     "hat_listing": "Sombrero anunciado a precio negativo",
     "practice_reward": "Acertijo de práctica resuelto",
-    "roll_prize": "Premio de tirada de ATZAR"
+    "roll_prize": "Premio de tirada de ATZAR",
+    "roll_champion": "Mejor tirada de un día o una semana"
   },
   "stickers": {
     "title": "Logros",

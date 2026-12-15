@@ -261,7 +261,7 @@ are destroyed again: balances grow slowly, prices stay meaningful, and there's
 always something to save for. The sinks should stay attractive, so the fix is
 on the income side, plus making sinks give a little back.
 
-**Built in migration 0033:**
+**Built in migrations 0033 and 0034:**
 
 | Change | Before | After |
 |--------|--------|-------|
@@ -269,7 +269,10 @@ on the income side, plus making sinks give a little back.
 | Daily games | 15¤ solved, 5¤ tried | 30¤ solved, 10¤ tried |
 | Practice | nothing | 2¤ per new puzzle solved, up to 10¤ a day |
 | ATZAR rolls | nothing | a prize by tier: 0, 5, 10, 20, 40, 80 or 300¤, about 16¤ on average |
-| Duplicate hats | 25/50/100/250¤ | 40/80/160/400¤ by rarity |
+| Best ATZAR roll | nothing | 100¤ for the best roll of each day, 500¤ for the best of each week (0034) |
+
+Duplicate hats were raised to 40/80/160/400¤ at first, and put back to
+25/50/100/250¤ in 0034: crates should stay a real sink.
 
 A citizen who does everything now earns about 150–200¤ a day: a crate a day,
 and some left over. Crates, extra rolls (−4¤ on average after the prize) and
@@ -287,10 +290,11 @@ the shop still take more than they give back.
   difficulty. There are about 40 to earn, so it's a few hundred coins over a
   citizen's life, paid exactly when they're most engaged.
 
-**Weekly prizes** (S)
+**Weekly prizes** (S) — *built for ATZAR: the best roll of each day and week (0034)*
 : The best ATZAR roll of the week, the best market trader and the longest
   streak each win coins on Monday, paid by a Supabase Cron job. It's a source
-  only the most active can reach, and a reason to check the rankings.
+  only the most active can reach, and a reason to check the rankings. The
+  trader and streak prizes are still to do.
 
 **Admin event codes, referrals and the login calendar** (S)
 : See above. Event codes in particular are the spec's "special events where
@@ -821,8 +825,8 @@ Rules of thumb that follow from these limits:
 
 - **Economy:** seasonal crates, more cosmetic slots, battle pass, People's
   Bank, collection rewards; and to balance the coin supply (section 2.1): a
-  one-off stimulus, achievements that pay, weekly prizes, sticker conquests
-  that pay, market dividends.
+  one-off stimulus, achievements that pay, weekly prizes for traders and
+  streaks, sticker conquests that pay, market dividends.
 - **Social:** public citizen profiles, activity feed, denunciations, citizen
   record, regiments, comments on sticker spots.
 - **Lore:** Ministry of Truth newsroom, Leader's daily quote, Two-Minute Hate,

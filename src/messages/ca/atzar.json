@@ -63,7 +63,15 @@
       "roll": "Tirada",
       "score": "Puntuació",
       "you": "tu",
-      "full": "Classificació completa"
+      "full": "Classificació completa",
+      "prize": {
+        "day": "La millor tirada del dia guanya {coins}¤",
+        "week": "La millor tirada de la setmana guanya {coins}¤",
+        "last": {
+          "day": "Ahir: {name}, {score}",
+          "week": "La setmana passada: {name}, {score}"
+        }
+      }
     },
     "proposals": {
       "title": "Proposa una insígnia",

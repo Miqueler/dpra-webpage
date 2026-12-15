@@ -117,8 +117,11 @@ Easiest path (no CLI install needed):
    versions of hats, found in about one crate in a hundred), then
    `supabase/migrations/0033_more_coins.sql` (more coins: a bigger daily
    ration that grows with the streak, bigger game rewards, practice
-   rewards, ATZAR prizes and bigger duplicate refunds; see
-   [PROP.md](./PROP.md), "The coin supply").
+   rewards and ATZAR prizes; see [PROP.md](./PROP.md), "The coin supply"),
+   then `supabase/migrations/0034_roll_champions.sql` (100¤ for the best
+   ATZAR roll of each day and 500¤ for the best of each week, paid by an
+   hourly Supabase Cron job or when `/atzar` is opened; it also puts the
+   duplicate hat refunds back to what they were).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

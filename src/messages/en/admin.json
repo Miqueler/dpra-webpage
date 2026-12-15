@@ -145,7 +145,8 @@
     "hat_sale": "Hat sold on the market",
     "hat_listing": "Hat listed at a negative price",
     "practice_reward": "Practice puzzle solved",
-    "roll_prize": "ATZAR roll prize"
+    "roll_prize": "ATZAR roll prize",
+    "roll_champion": "Best roll of a day or week"
   },
   "stickers": {
     "title": "Achievements",

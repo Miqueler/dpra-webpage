@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { RANKS } from "@/lib/ranks";
 import { buyQuote, sellQuote } from "@/lib/market/quote";
 import { SYMBOLS } from "@/lib/market/companies";
@@ -3085,5 +3085,97 @@ describe("more coins (0033)", () => {
     expect(average).toBeLessThan(20);
     const rows = await db.as<{ tier: string; coins: number }>(null, "select tier, coins from roll_prizes");
     expect(Object.fromEntries(rows.map((r) => [r.tier, r.coins]))).toEqual(ROLL_PRIZES);
+  });
+});
+
+describe("roll champions (0034)", () => {
+  // Every test here settles from a clean slate, since settling remembers the last period paid.
+  beforeEach(async () => {
+    await db.admin("delete from roll_champions");
+  });
+
+  /** A roll at noon in Barcelona, `daysAgo` days ago. */
+  async function rollAgo(userId: string, daysAgo: number, score: number) {
+    await db.admin(
+      `insert into rng_sessions (user_id, score, payload, played_at)
+       values ($1, $2, jsonb_build_object('number', $2::int * 7),
+               (((now() at time zone 'Europe/Madrid')::date - $3::int)::timestamp + interval '12 hours')
+                 at time zone 'Europe/Madrid')`,
+      [userId, score, daysAgo],
+    );
+  }
+
+  const settle = async (userId: string) =>
+    (await db.as<{ n: number }>(userId, "select settle_roll_champions() as n"))[0].n;
+
+  it("pays yesterday's best roll 100 coins and last week's 500, once", async () => {
+    // Scores far above any other test's rolls, so these citizens win.
+    const champion = await citizen();
+    const second = await citizen();
+    await rollAgo(champion.id, 1, 9_000_000);
+    await rollAgo(second.id, 1, 8_000_000);
+    await rollAgo(second.id, 0, 9_500_000);
+
+    expect(await settle(second.id)).toBe(2);
+    expect(await settle(second.id)).toBe(0);
+    const [{ day }] = await db.admin<{ day: string }>(
+      "select ((now() at time zone 'Europe/Madrid')::date - 1)::text as day",
+    );
+    expect(
+      await db.admin(
+        "select user_id, score, roll, prize from roll_champions where period = 'day' and period_start = $1",
+        [day],
+      ),
+    ).toEqual([{ user_id: champion.id, score: 9_000_000, roll: 63_000_000, prize: 100 }]);
+    expect(await db.ledger(champion.id)).toContainEqual([100, "roll_champion"]);
+    // Today's roll is not settled until today ends.
+    expect(await db.ledger(second.id)).not.toContainEqual([100, "roll_champion"]);
+
+    const [week] = await db.admin<{ user_id: string | null; prize: number }>(
+      "select user_id, prize from roll_champions where period = 'week'",
+    );
+    const lastWeekWinner = await db.admin<{ user_id: string }>(
+      `select user_id from rng_sessions
+       where played_at >= (date_trunc('week', now() at time zone 'Europe/Madrid') - interval '7 days') at time zone 'Europe/Madrid'
+         and played_at < date_trunc('week', now() at time zone 'Europe/Madrid') at time zone 'Europe/Madrid'
+         and score is not null
+       order by score desc, played_at limit 1`,
+    );
+    expect(week.user_id).toBe(lastWeekWinner[0]?.user_id ?? null);
+    expect(week.prize).toBe(week.user_id ? 500 : 0);
+  });
+
+  it("gives a tie to whoever rolled first, and settles the days it missed, a week back at most", async () => {
+    const early = await citizen();
+    const late = await citizen();
+    await rollAgo(early.id, 3, 9_900_000);
+    await db.admin(
+      `insert into rng_sessions (user_id, score, played_at)
+       values ($1, 9900000, (((now() at time zone 'Europe/Madrid')::date - 3)::timestamp + interval '13 hours') at time zone 'Europe/Madrid')`,
+      [late.id],
+    );
+    // As if the days up to five days ago were settled already.
+    await db.admin(
+      "insert into roll_champions (period, period_start) values ('day', (now() at time zone 'Europe/Madrid')::date - 5)",
+    );
+    await settle(early.id);
+
+    const days = await db.admin<{ ago: number; user_id: string | null }>(
+      `select (now() at time zone 'Europe/Madrid')::date - period_start as ago, user_id
+       from roll_champions where period = 'day' order by period_start`,
+    );
+    expect(days.map((d) => d.ago)).toEqual([5, 4, 3, 2, 1]);
+    expect(days.find((d) => d.ago === 3)!.user_id).toBe(early.id);
+    expect(await db.ledger(late.id)).not.toContainEqual([100, "roll_champion"]);
+  });
+
+  it("lets citizens see the champions, but not write them", async () => {
+    const me = await citizen();
+    await settle(me.id);
+    expect((await db.as(me.id, "select * from roll_champions")).length).toBeGreaterThan(0);
+    await expect(
+      db.as(me.id, "insert into roll_champions (period, period_start) values ('day', '2000-01-01')"),
+    ).rejects.toThrow();
+    await expect(db.as(null, "select settle_roll_champions()")).rejects.toThrow();
   });
 });

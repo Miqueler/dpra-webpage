@@ -145,7 +145,8 @@
     "hat_sale": "Barret venut a la borsa",
     "hat_listing": "Barret anunciat a preu negatiu",
     "practice_reward": "Enigma de pràctica resolt",
-    "roll_prize": "Premi de tirada d'ATZAR"
+    "roll_prize": "Premi de tirada d'ATZAR",
+    "roll_champion": "Millor tirada d'un dia o una setmana"
   },
   "stickers": {
     "title": "Assoliments",

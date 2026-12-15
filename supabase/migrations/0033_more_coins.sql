@@ -8,7 +8,6 @@
 --   daily games        15¤/5¤ → 30¤/10¤ for solving/trying, once a game a day
 --   practice           nothing → 2¤ per new puzzle solved, up to 10¤ a day
 --   ATZAR              nothing → a prize for every roll by its tier, 0¤ to 300¤
---   duplicate hats     25/50/100/250¤ → 40/80/160/400¤ by rarity
 --
 -- Crates, rolls and the shop still take more than they give back on average:
 -- coins still leave the Republic, just not faster than they come in.
@@ -136,14 +135,6 @@ $$;
 
 revoke execute on function public.reward_daily_game(uuid, text, date, boolean)
   from public, anon, authenticated;
-
--- ---------------------------------------------------------------------------
--- Duplicate hats pay more
--- ---------------------------------------------------------------------------
-update public.hat_rarities set dupe_coins = 40 where rarity = 'common';
-update public.hat_rarities set dupe_coins = 80 where rarity = 'rare';
-update public.hat_rarities set dupe_coins = 160 where rarity = 'epic';
-update public.hat_rarities set dupe_coins = 400 where rarity = 'legendary';
 
 -- ---------------------------------------------------------------------------
 -- Practice: 2¤ per new puzzle solved, up to 10¤ a day

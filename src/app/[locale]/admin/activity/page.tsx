@@ -29,6 +29,7 @@ const REASONS = [
   "hat_listing",
   "practice_reward",
   "roll_prize",
+  "roll_champion",
 ] as const satisfies readonly CoinReason[];
 
 export default async function AdminActivityPage({

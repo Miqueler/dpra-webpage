@@ -23,10 +23,10 @@ export type RarityInfo = {
 export const LOOTBOX_PRICE = 100;
 
 export const RARITIES: Record<Rarity, RarityInfo> = {
-  common: { weight: 60, dupeCoins: 40, text: "text-party-cream/80", border: "border-party-cream/40" },
-  rare: { weight: 28, dupeCoins: 80, text: "text-sky-300", border: "border-sky-400" },
-  epic: { weight: 10, dupeCoins: 160, text: "text-fuchsia-300", border: "border-fuchsia-400" },
-  legendary: { weight: 2, dupeCoins: 400, text: "text-atzar-gold-bright", border: "border-atzar-gold-bright" },
+  common: { weight: 60, dupeCoins: 25, text: "text-party-cream/80", border: "border-party-cream/40" },
+  rare: { weight: 28, dupeCoins: 50, text: "text-sky-300", border: "border-sky-400" },
+  epic: { weight: 10, dupeCoins: 100, text: "text-fuchsia-300", border: "border-fuchsia-400" },
+  legendary: { weight: 2, dupeCoins: 250, text: "text-atzar-gold-bright", border: "border-atzar-gold-bright" },
 };
 
 export const RARITY_ORDER: Rarity[] = ["common", "rare", "epic", "legendary"];

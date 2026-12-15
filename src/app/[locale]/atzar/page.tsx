@@ -4,7 +4,7 @@ import { fetchPlayerStats } from "@/lib/atzar/stats";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { AtzarMark } from "@/components/atzar/AtzarMark";
-import { BEST_ROLL_PERIODS, BestRolls } from "@/components/atzar/BestRolls";
+import { BEST_ROLL_PERIODS, BestRolls, type Champion } from "@/components/atzar/BestRolls";
 import { BuyRollButton } from "@/components/atzar/BuyRollButton";
 import { LinkMachineForm } from "@/components/atzar/LinkMachineForm";
 import { StreakBadge } from "@/components/atzar/StreakBadge";
@@ -70,10 +70,36 @@ export default async function AtzarDashboardPage({
 
   const stats = await fetchPlayerStats(supabase, auth.user.id, today);
 
-  const [day, week, all] = await Promise.all(
-    BEST_ROLL_PERIODS.map((period) => supabase.rpc("best_rolls", { period, max_rows: 5 })),
-  );
+  // Pays the best rolls of the days and weeks that have ended, if Cron has not
+  // yet. Harmless if it has.
+  await supabase.rpc("settle_roll_champions");
+  const latestChampion = (period: "day" | "week") =>
+    supabase
+      .from("roll_champions")
+      .select("user_id, score")
+      .eq("period", period)
+      .not("user_id", "is", null)
+      .order("period_start", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+  const [[day, week, all], latestDay, latestWeek] = await Promise.all([
+    Promise.all(BEST_ROLL_PERIODS.map((period) => supabase.rpc("best_rolls", { period, max_rows: 5 }))),
+    latestChampion("day"),
+    latestChampion("week"),
+  ]);
   const bestRolls = { day: day.data ?? [], week: week.data ?? [], all: all.data ?? [] };
+  const championRows = { day: latestDay.data, week: latestWeek.data };
+  const championIds = Object.values(championRows).flatMap((row) => (row?.user_id ? [row.user_id] : []));
+  const { data: championProfiles } = championIds.length
+    ? await supabase.from("profiles").select("id, username").in("id", championIds)
+    : { data: [] as { id: string; username: string }[] };
+  const championName = new Map((championProfiles ?? []).map((p) => [p.id, p.username]));
+  const champions: Partial<Record<"day" | "week", Champion>> = {};
+  for (const period of ["day", "week"] as const) {
+    const row = championRows[period];
+    const name = row?.user_id ? championName.get(row.user_id) : undefined;
+    if (row && name && row.score !== null) champions[period] = { username: name, score: row.score };
+  }
 
   if (!profile) {
     return null;
@@ -107,7 +133,7 @@ export default async function AtzarDashboardPage({
         </div>
       </PosterCard>
 
-      <BestRolls lists={bestRolls} username={profile.username} />
+      <BestRolls lists={bestRolls} username={profile.username} champions={champions} />
 
       {settings?.online_enabled && (
         <PosterCard className="mb-6 flex flex-col gap-4 border-atzar-gold bg-atzar-black/60 sm:flex-row sm:items-center sm:justify-between">
