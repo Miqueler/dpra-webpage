@@ -2660,3 +2660,23 @@ describe("the stock market", () => {
     expect(history.length).toBeLessThanOrEqual(481);
   });
 });
+
+describe("practice wins", () => {
+  it("counts each practice puzzle once per game, for the server only", async () => {
+    const me = await citizen();
+    const win = async (game: string, puzzle: string) =>
+      (await db.admin<{ wins: number }>("select record_practice_win($1, $2, $3) as wins", [me.id, game, puzzle]))[0]
+        .wins;
+    expect(await win("quota", ":en:aaaaaaaa")).toBe(1);
+    expect(await win("quota", ":en:aaaaaaaa")).toBe(1);
+    expect(await win("quota", "extra:en:aaaaaaaa")).toBe(2);
+    expect(await win("newspeak", ":en:aaaaaaaa")).toBe(1);
+    await expect(db.as(me.id, "select record_practice_win($1, 'quota', 'x')", [me.id])).rejects.toThrow();
+    await expect(
+      db.as(me.id, "insert into practice_wins (user_id, game, puzzle) values ($1, 'quota', 'y')", [me.id]),
+    ).rejects.toThrow();
+    expect(await db.as(me.id, "select count(*)::int as n from practice_wins")).toEqual([{ n: 3 }]);
+    const other = await citizen();
+    expect(await db.as(other.id, "select * from practice_wins")).toEqual([]);
+  });
+});

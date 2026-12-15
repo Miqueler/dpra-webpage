@@ -51,16 +51,30 @@ export const STICKERS: Sticker[] = [
   { id: "quota-met", group: "quota", art: { shape: "shield", lines: ["100%", "PLAN"], bg: RED, fg: GOLD_BRIGHT } },
   { id: "quota-all-ops", group: "quota", art: { shape: "square", lines: ["+ −", "× ÷"], bg: BLACK, fg: GOLD_BRIGHT } },
   { id: "quota-six", group: "quota", art: { shape: "hex", lines: ["6/6"], bg: CREAM, fg: RED } },
+  // Practice: the Five-Year Plan's drills.
+  { id: "practice-quota-won", group: "quota", art: { shape: "square", lines: ["DRILL", "x = 24"], bg: GREY, fg: CREAM } },
+  { id: "practice-quota-10", group: "quota", art: { shape: "hex", lines: ["10", "DRILLS"], bg: GREEN, fg: GOLD_BRIGHT } },
+  { id: "practice-quota-50", group: "quota", art: { shape: "star", lines: ["50"], bg: GOLD_BRIGHT, fg: GREEN } },
+  { id: "practice-quota-extra", group: "quota", art: { shape: "circle", lines: ["√ ^ log", "n!"], bg: PURPLE, fg: GOLD_BRIGHT } },
 
   // The Interrogation.
   { id: "interrogation-won", group: "interrogation", art: { shape: "shield", lines: ["x = ?", "FOUND"], bg: BLACK, fg: CREAM } },
   { id: "interrogation-fast", group: "interrogation", art: { shape: "square", lines: ["log₂ n"], bg: BLUE, fg: GOLD_BRIGHT } },
   { id: "interrogation-one-shot", group: "interrogation", art: { shape: "square", lines: ["∎", "Q.E.D."], bg: CREAM, fg: BLACK } },
+  // Practice: mock interrogations.
+  { id: "practice-interrogation-won", group: "interrogation", art: { shape: "square", lines: ["MOCK", "TRIAL"], bg: GREY, fg: CREAM } },
+  { id: "practice-interrogation-10", group: "interrogation", art: { shape: "hex", lines: ["10", "SUSPECTS"], bg: BLUE, fg: CREAM } },
+  { id: "practice-interrogation-50", group: "interrogation", art: { shape: "star", lines: ["50"], bg: GOLD_BRIGHT, fg: BLUE } },
 
   // Newspeak.
   { id: "newspeak-won", group: "newspeak", art: { shape: "banner", lines: ["UNGOOD", "→ BAD"], bg: RED, fg: CREAM } },
   { id: "newspeak-quick", group: "newspeak", art: { shape: "circle", lines: ["2+2=5"], bg: BLACK, fg: RED } },
   { id: "newspeak-polyglot", group: "newspeak", art: { shape: "banner", lines: ["CA · ES · EN"], bg: GOLD, fg: BLACK } },
+  // Practice: dictionary drills.
+  { id: "practice-newspeak-won", group: "newspeak", art: { shape: "banner", lines: ["DRILL", "DOUBLEPLUS"], bg: GREY, fg: CREAM } },
+  { id: "practice-newspeak-10", group: "newspeak", art: { shape: "hex", lines: ["10", "WORDS"], bg: RED, fg: CREAM } },
+  { id: "practice-newspeak-50", group: "newspeak", art: { shape: "star", lines: ["50"], bg: GOLD_BRIGHT, fg: RED } },
+  { id: "practice-newspeak-long", group: "newspeak", art: { shape: "banner", lines: ["n > 8"], bg: BLACK, fg: GOLD_BRIGHT } },
 
   // Streaks: days in a row with some activity.
   { id: "streak-7", group: "streak", art: { shape: "star", lines: ["7"], bg: GOLD_BRIGHT, fg: BLACK } },

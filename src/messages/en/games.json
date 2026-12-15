@@ -362,6 +362,50 @@
       },
       "exists-unique": {
         "name": "There exists a unique"
+      },
+      "practice-quota-won": {
+        "name": "Drill met",
+        "hint": "Meet the plan in a practice game."
+      },
+      "practice-quota-10": {
+        "name": "Ten drills",
+        "hint": "Meet the plan in 10 different practice games."
+      },
+      "practice-quota-50": {
+        "name": "Fifty drills",
+        "hint": "Meet the plan in 50 different practice games."
+      },
+      "practice-quota-extra": {
+        "name": "Advanced planning",
+        "hint": "Meet the plan in practice using one of the extra operations."
+      },
+      "practice-interrogation-won": {
+        "name": "Mock trial",
+        "hint": "Unmask the suspect in a practice game."
+      },
+      "practice-interrogation-10": {
+        "name": "Ten suspects",
+        "hint": "Unmask the suspect in 10 different practice games."
+      },
+      "practice-interrogation-50": {
+        "name": "Fifty suspects",
+        "hint": "Unmask the suspect in 50 different practice games."
+      },
+      "practice-newspeak-won": {
+        "name": "Dictionary drill",
+        "hint": "Guess the word in a practice game."
+      },
+      "practice-newspeak-10": {
+        "name": "Ten words",
+        "hint": "Guess the word in 10 different practice games."
+      },
+      "practice-newspeak-50": {
+        "name": "Fifty words",
+        "hint": "Guess the word in 50 different practice games."
+      },
+      "practice-newspeak-long": {
+        "name": "Doubleplus long",
+        "hint": "Guess a word of more than 8 letters in practice."
       }
     }
   },

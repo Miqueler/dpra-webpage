@@ -362,6 +362,50 @@
       },
       "exists-unique": {
         "name": "Existeix un únic"
+      },
+      "practice-quota-won": {
+        "name": "Simulacre complert",
+        "hint": "Compleix el pla en una partida de pràctica."
+      },
+      "practice-quota-10": {
+        "name": "Deu simulacres",
+        "hint": "Compleix el pla en 10 partides de pràctica diferents."
+      },
+      "practice-quota-50": {
+        "name": "Cinquanta simulacres",
+        "hint": "Compleix el pla en 50 partides de pràctica diferents."
+      },
+      "practice-quota-extra": {
+        "name": "Planificació avançada",
+        "hint": "Compleix el pla en pràctica fent servir una de les operacions extra."
+      },
+      "practice-interrogation-won": {
+        "name": "Judici simulat",
+        "hint": "Desemmascara el sospitós en una partida de pràctica."
+      },
+      "practice-interrogation-10": {
+        "name": "Deu sospitosos",
+        "hint": "Desemmascara el sospitós en 10 partides de pràctica diferents."
+      },
+      "practice-interrogation-50": {
+        "name": "Cinquanta sospitosos",
+        "hint": "Desemmascara el sospitós en 50 partides de pràctica diferents."
+      },
+      "practice-newspeak-won": {
+        "name": "Exercici de diccionari",
+        "hint": "Endevina la paraula en una partida de pràctica."
+      },
+      "practice-newspeak-10": {
+        "name": "Deu paraules",
+        "hint": "Endevina la paraula en 10 partides de pràctica diferents."
+      },
+      "practice-newspeak-50": {
+        "name": "Cinquanta paraules",
+        "hint": "Endevina la paraula en 50 partides de pràctica diferents."
+      },
+      "practice-newspeak-long": {
+        "name": "Doblemés llarga",
+        "hint": "Endevina en pràctica una paraula de més de 8 lletres."
       }
     }
   },

@@ -733,6 +733,10 @@ export type Database = {
         Args: { target_user: string; sticker_id: string };
         Returns: undefined;
       };
+      record_practice_win: {
+        Args: { target_user: string; game_slug: string; puzzle_id: string };
+        Returns: number;
+      };
       award_stickers: {
         Args: { target_user: string; sticker_ids: string[] };
         Returns: string[];

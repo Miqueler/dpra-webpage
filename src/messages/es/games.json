@@ -362,6 +362,50 @@
       },
       "exists-unique": {
         "name": "Existe un único"
+      },
+      "practice-quota-won": {
+        "name": "Simulacro cumplido",
+        "hint": "Cumple el plan en una partida de práctica."
+      },
+      "practice-quota-10": {
+        "name": "Diez simulacros",
+        "hint": "Cumple el plan en 10 partidas de práctica distintas."
+      },
+      "practice-quota-50": {
+        "name": "Cincuenta simulacros",
+        "hint": "Cumple el plan en 50 partidas de práctica distintas."
+      },
+      "practice-quota-extra": {
+        "name": "Planificación avanzada",
+        "hint": "Cumple el plan en práctica usando una de las operaciones extra."
+      },
+      "practice-interrogation-won": {
+        "name": "Juicio simulado",
+        "hint": "Desenmascara al sospechoso en una partida de práctica."
+      },
+      "practice-interrogation-10": {
+        "name": "Diez sospechosos",
+        "hint": "Desenmascara al sospechoso en 10 partidas de práctica distintas."
+      },
+      "practice-interrogation-50": {
+        "name": "Cincuenta sospechosos",
+        "hint": "Desenmascara al sospechoso en 50 partidas de práctica distintas."
+      },
+      "practice-newspeak-won": {
+        "name": "Ejercicio de diccionario",
+        "hint": "Adivina la palabra en una partida de práctica."
+      },
+      "practice-newspeak-10": {
+        "name": "Diez palabras",
+        "hint": "Adivina la palabra en 10 partidas de práctica distintas."
+      },
+      "practice-newspeak-50": {
+        "name": "Cincuenta palabras",
+        "hint": "Adivina la palabra en 50 partidas de práctica distintas."
+      },
+      "practice-newspeak-long": {
+        "name": "Doblemás larga",
+        "hint": "Adivina en práctica una palabra de más de 8 letras."
       }
     }
   },
