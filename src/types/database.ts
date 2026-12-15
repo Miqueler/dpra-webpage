@@ -17,7 +17,9 @@ export type CoinReason =
   | "stock_sale"
   | "hat_purchase"
   | "hat_sale"
-  | "hat_listing";
+  | "hat_listing"
+  | "practice_reward"
+  | "roll_prize";
 
 /** A hat on the market (migration 0031). */
 export type HatListing = {
@@ -802,6 +804,10 @@ export type Database = {
       };
       record_practice_win: {
         Args: { target_user: string; game_slug: string; puzzle_id: string };
+        Returns: number;
+      };
+      pay_roll_prize: {
+        Args: { target_user: string; roll_tier: string };
         Returns: number;
       };
       award_stickers: {

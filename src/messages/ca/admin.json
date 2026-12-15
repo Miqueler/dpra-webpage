@@ -143,7 +143,9 @@
     "stock_sale": "Venda d'accions",
     "hat_purchase": "Barret comprat a la borsa",
     "hat_sale": "Barret venut a la borsa",
-    "hat_listing": "Barret anunciat a preu negatiu"
+    "hat_listing": "Barret anunciat a preu negatiu",
+    "practice_reward": "Enigma de pràctica resolt",
+    "roll_prize": "Premi de tirada d'ATZAR"
   },
   "stickers": {
     "title": "Assoliments",
@@ -346,7 +348,7 @@
       "shop": "Comprar assoliments amb monedes.",
       "lootboxes": "Comprar i obrir caixes, també les regalades. Les caixes regalades esperen que es reobri.",
       "gifting": "Ciutadans que es compren caixes entre ells. Els regals de la Comissaria no en queden afectats.",
-      "daily_bonus": "La ració diària de 10¤ de la pàgina de perfil.",
+      "daily_bonus": "La ració diària de la pàgina de perfil: 20¤, i 2¤ més per cada dia de ratxa, fins a 50¤.",
       "market": "Comprar i vendre accions. El mercat continua movent-se mentre és tancat; els ciutadans conserven les seves accions.",
       "hat_exchange": "Fabricar barrets i la borsa de barrets. Els ciutadans poden retirar els anuncis encara que estigui tancada."
     },

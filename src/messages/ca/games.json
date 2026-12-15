@@ -8,7 +8,7 @@
     "inProgress": "En curs",
     "won": "Resolt",
     "done": "Acabat",
-    "rewards": "Acabar un enigma diari paga monedes DPRA: 15¤ per resoldre'l, 5¤ per intentar-ho. Cada joc paga un cop al dia, i cada dia que jugues manté la teva ratxa.",
+    "rewards": "Acabar un enigma diari paga monedes DPRA: 30¤ per resoldre'l, 10¤ per intentar-ho. Cada joc paga un cop al dia, i cada dia que jugues manté la teva ratxa. La pràctica paga 2¤ per cada enigma nou resolt, fins a 10¤ al dia.",
     "closed": "Tancat pel Ministeri"
   },
   "screen": {

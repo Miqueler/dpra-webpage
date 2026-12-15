@@ -228,6 +228,102 @@ against other citizens, and games that happen in the real faculty.
 : Finishing a rarity tier of hats, or a whole achievement page, gives a
   unique bonus: a title, a frame, or a gold border on the album.
 
+### 2.1 The coin supply: more coins out than in
+
+**The problem.** Coins left the Republic faster than they came in. Before
+migration 0033, a citizen who did everything every day earned about 70¤:
+
+| Source | Per day |
+|--------|---------|
+| Daily ration | 10¤ |
+| The three daily games (15¤ a win, 5¤ a try) | up to 45¤ |
+| Streak milestones, spread over the first month | about 14¤ |
+| **Total** | **about 70¤** |
+
+Against that, the things worth doing with coins cost a lot more:
+
+| Sink | Cost | Gives back |
+|------|------|-----------|
+| A supply crate | 100¤ | about 44¤ on average in duplicates, once most hats are found; nothing before |
+| An extra ATZAR roll | 20¤ | nothing |
+| An achievement from the shop | 60–150¤ | nothing |
+| A gifted crate | 100¤ | nothing to the giver |
+| The stock market | 1% levy each way | the market itself creates and destroys coins as prices move; zero on average, minus the levy |
+| The hat market, crafting | nothing destroyed | coins only change hands |
+
+So a citizen could open one crate every day and a half, and only by doing
+everything. Most citizens do less, so balances drained to zero and stayed
+there. Once they're at zero, they stop spending, and the economy stops.
+
+**The principle.** Citizens should earn enough from playing to spend most of
+it, but not all of it. A good target is that about 70–80% of the coins created
+are destroyed again: balances grow slowly, prices stay meaningful, and there's
+always something to save for. The sinks should stay attractive, so the fix is
+on the income side, plus making sinks give a little back.
+
+**Built in migration 0033:**
+
+| Change | Before | After |
+|--------|--------|-------|
+| Daily ration | 10¤ | 20¤, plus 2¤ per day of streak after the first, up to 50¤ |
+| Daily games | 15¤ solved, 5¤ tried | 30¤ solved, 10¤ tried |
+| Practice | nothing | 2¤ per new puzzle solved, up to 10¤ a day |
+| ATZAR rolls | nothing | a prize by tier: 0, 5, 10, 20, 40, 80 or 300¤, about 16¤ on average |
+| Duplicate hats | 25/50/100/250¤ | 40/80/160/400¤ by rarity |
+
+A citizen who does everything now earns about 150–200¤ a day: a crate a day,
+and some left over. Crates, extra rolls (−4¤ on average after the prize) and
+the shop still take more than they give back.
+
+**More ways to create coins**, roughly cheapest first:
+
+**One-off stimulus** (S)
+: The Commissariat pays every citizen, say, 200¤ as a "Five-Year Plan
+  dividend", with the bulk gifts on the admin page. It refills the balances
+  that drained before 0033 without waiting for them to earn it back.
+
+**Achievements pay** (S)
+: Every earned achievement pays a one-off sum the first time, say 10–25¤ by
+  difficulty. There are about 40 to earn, so it's a few hundred coins over a
+  citizen's life, paid exactly when they're most engaged.
+
+**Weekly prizes** (S)
+: The best ATZAR roll of the week, the best market trader and the longest
+  streak each win coins on Monday, paid by a Supabase Cron job. It's a source
+  only the most active can reach, and a reason to check the rankings.
+
+**Admin event codes, referrals and the login calendar** (S)
+: See above. Event codes in particular are the spec's "special events where
+  admins give coins", and they put coins where the Party is physically present.
+
+**Sticker conquests pay** (S)
+: Posting a sticker spot pays 5¤ per sticker, up to 50¤ a day, and each like a
+  post receives pays its author 1¤, up to 20¤ a day. It ties the economy to the
+  real-world sticker takeover. It needs moderation, since a fake post would
+  be worth coins.
+
+**Market dividends** (M)
+: Once a day, each company pays its shareholders a small dividend, say 0.2% of
+  the shares' value, more for "safe" sectors. Holding shares becomes a slow
+  source of coins, and the market is no longer zero-sum before the levy.
+
+**The People's Bank** (M)
+: See above: deposits paid back with interest after a week. It's a source
+  for patient citizens and a sink when the Ministry "revises" the rate.
+
+**Missions** (M)
+: See above. Daily and weekly missions are the natural place to pay most
+  coins, because they can steer citizens towards parts of the site that need
+  traffic.
+
+**How to watch it.** The activity page in `/admin` lists every ledger reason.
+Compare what the sources (ration, games, prizes, streaks, practice,
+duplicates, sales) add up to over a week with what the sinks (crates, rolls,
+shop, gifts, purchases) take. If sinks pass about 80% of sources again, raise
+a source; if balances only grow and nobody spends, add a sink or raise a
+price. All the amounts above are constants in a single migration each, so they
+are cheap to tune.
+
 ---
 
 ## 3. Social features
@@ -724,7 +820,9 @@ Rules of thumb that follow from these limits:
 **Other features:**
 
 - **Economy:** seasonal crates, more cosmetic slots, battle pass, People's
-  Bank, collection rewards.
+  Bank, collection rewards; and to balance the coin supply (section 2.1): a
+  one-off stimulus, achievements that pay, weekly prizes, sticker conquests
+  that pay, market dividends.
 - **Social:** public citizen profiles, activity feed, denunciations, citizen
   record, regiments, comments on sticker spots.
 - **Lore:** Ministry of Truth newsroom, Leader's daily quote, Two-Minute Hate,

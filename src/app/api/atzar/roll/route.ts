@@ -46,11 +46,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "no_rolls" }, { status: 409 });
   }
 
-  // An achievement that cannot be stored is not worth failing the roll over.
-  const { data: achievements } = await createAdminClient().rpc("award_stickers", {
-    target_user: auth.user.id,
-    sticker_ids: [tierAchievement(result.tier)],
-  });
+  // The achievement and the coins for the roll's tier. Neither is worth
+  // failing the roll over if it cannot be stored.
+  const admin = createAdminClient();
+  const [{ data: achievements }, { data: prize }] = await Promise.all([
+    admin.rpc("award_stickers", { target_user: auth.user.id, sticker_ids: [tierAchievement(result.tier)] }),
+    admin.rpc("pay_roll_prize", { target_user: auth.user.id, roll_tier: result.tier }),
+  ]);
 
-  return NextResponse.json({ ...result, roll_type: outcome, achievements: achievements ?? [] });
+  return NextResponse.json({
+    ...result,
+    roll_type: outcome,
+    achievements: achievements ?? [],
+    prize: typeof prize === "number" ? prize : 0,
+  });
 }

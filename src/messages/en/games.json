@@ -8,7 +8,7 @@
     "inProgress": "In progress",
     "won": "Solved",
     "done": "Finished",
-    "rewards": "Finishing a daily puzzle pays DPRA coins: 15¤ for solving it, 5¤ for trying. Each game pays once a day, and every day you play keeps your streak going.",
+    "rewards": "Finishing a daily puzzle pays DPRA coins: 30¤ for solving it, 10¤ for trying. Each game pays once a day, and every day you play keeps your streak going. Practice pays 2¤ for each new puzzle solved, up to 10¤ a day.",
     "closed": "Closed by the Ministry"
   },
   "screen": {

@@ -89,12 +89,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: insertError.message }, { status: 500 });
   }
 
-  // The achievement for the roll's tier; one that cannot be stored is not
-  // worth failing the play over.
-  await supabase.rpc("award_stickers", {
-    target_user: userId,
-    sticker_ids: [tierAchievement(tierOfScore(body.score))],
-  });
+  // The achievement and the coins for the roll's tier; neither is worth
+  // failing the play over if it cannot be stored.
+  const tier = tierOfScore(body.score);
+  await Promise.all([
+    supabase.rpc("award_stickers", { target_user: userId, sticker_ids: [tierAchievement(tier)] }),
+    supabase.rpc("pay_roll_prize", { target_user: userId, roll_tier: tier }),
+  ]);
 
   return NextResponse.json({ ok: true });
 }

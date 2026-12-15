@@ -124,7 +124,8 @@
       "epic": "Epic roll",
       "anomaly": "Anomalous roll",
       "mythic": "Mythic roll"
-    }
+    },
+    "prize": "The Ministry pays you {coins}¤"
   },
   "leaderboard": {
     "eyebrow": "Standings",

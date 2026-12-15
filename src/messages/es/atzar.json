@@ -124,7 +124,8 @@
       "epic": "Tirada épica",
       "anomaly": "Tirada anómala",
       "mythic": "Tirada mítica"
-    }
+    },
+    "prize": "El Ministerio te paga {coins}¤"
   },
   "leaderboard": {
     "eyebrow": "Clasificación",

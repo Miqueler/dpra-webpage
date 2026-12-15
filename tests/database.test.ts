@@ -268,21 +268,42 @@ describe("fields only the Party may change", () => {
 });
 
 describe("claim_daily_bonus", () => {
-  it("pays 10 coins once per day", async () => {
+  it("pays 20 coins once per day", async () => {
     const { id } = await citizen();
     const [today] = await db.admin<{ today: string }>("select current_date::text as today");
 
-    expect(await db.as(id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 10 }]);
-    expect(await db.profile(id)).toMatchObject({ coins: 60, last_daily_bonus_at: today.today });
+    expect(await db.as(id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 20 }]);
+    expect(await db.profile(id)).toMatchObject({ coins: 70, last_daily_bonus_at: today.today });
     expect(await db.ledger(id)).toEqual([
-      [10, "daily_bonus"],
+      [20, "daily_bonus"],
       [50, "signup_bonus"],
     ]);
 
     await expect(db.as(id, "select claim_daily_bonus()")).rejects.toThrow(
       /already been distributed/,
     );
-    expect((await db.profile(id)).coins).toBe(60);
+    expect((await db.profile(id)).coins).toBe(70);
+  });
+
+  it("pays 2 coins more for each day of streak after the first, up to 50", async () => {
+    const { id } = await citizen();
+    for (let ago = 1; ago <= 4; ago++) {
+      await db.admin(
+        "insert into activity_days (user_id, day) values ($1, (now() at time zone 'Europe/Madrid')::date - $2::int)",
+        [id, ago],
+      );
+    }
+    // Five days in a row with today.
+    expect(await db.as(id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 28 }]);
+
+    const long = await citizen();
+    for (let ago = 1; ago <= 40; ago++) {
+      await db.admin(
+        "insert into activity_days (user_id, day) values ($1, (now() at time zone 'Europe/Madrid')::date - $2::int)",
+        [long.id, ago],
+      );
+    }
+    expect(await db.as(long.id, "select claim_daily_bonus() as paid")).toEqual([{ paid: 50 }]);
   });
 
   it("pays again the next day", async () => {
@@ -291,7 +312,7 @@ describe("claim_daily_bonus", () => {
     await db.admin("update profiles set last_daily_bonus_at = current_date - 1 where id = $1", [id]);
 
     await db.as(id, "select claim_daily_bonus()");
-    expect((await db.profile(id)).coins).toBe(70);
+    expect((await db.profile(id)).coins).toBe(90);
   });
 
   it("pays each citizen separately", async () => {
@@ -300,8 +321,8 @@ describe("claim_daily_bonus", () => {
     await db.as(a.id, "select claim_daily_bonus()");
     await db.as(b.id, "select claim_daily_bonus()");
 
-    expect((await db.profile(a.id)).coins).toBe(60);
-    expect((await db.profile(b.id)).coins).toBe(60);
+    expect((await db.profile(a.id)).coins).toBe(70);
+    expect((await db.profile(b.id)).coins).toBe(70);
   });
 
   it("pays nothing to a visitor", async () => {
@@ -1642,7 +1663,7 @@ describe("streaks and daily game rewards", () => {
     await startGame(id, "interrogation");
 
     expect(await db.ledger(id)).toEqual([
-      [10, "daily_bonus"],
+      [32, "daily_bonus"],
       [50, "signup_bonus"],
       [50, "streak_bonus"],
     ]);
@@ -1657,7 +1678,7 @@ describe("streaks and daily game rewards", () => {
     await activeDaysAgo(id, 2, 3, 4, 5, 6, 7);
     await db.as(id, "select claim_daily_bonus()");
     expect(await db.ledger(id)).toEqual([
-      [10, "daily_bonus"],
+      [20, "daily_bonus"],
       [50, "signup_bonus"],
     ]);
   });
@@ -1672,11 +1693,11 @@ describe("streaks and daily game rewards", () => {
     await finishGame(id, "quota", "lost");
 
     expect(await db.ledger(id)).toEqual([
-      [5, "game_reward"],
-      [15, "game_reward"],
+      [10, "game_reward"],
+      [30, "game_reward"],
       [50, "signup_bonus"],
     ]);
-    expect((await db.profile(id)).coins).toBe(70);
+    expect((await db.profile(id)).coins).toBe(90);
   });
 
   it("lets citizens read only their own activity, and nobody call the payers", async () => {
@@ -3014,5 +3035,55 @@ describe("hat finishes", () => {
     await expect(
       db.as(me.id, "insert into citizen_hat_finishes (user_id, hat, finish) values ($1, 'ushanka', 'shiny')", [me.id]),
     ).rejects.toThrow();
+  });
+});
+
+describe("more coins (0033)", () => {
+  it("pays 2 coins per new practice puzzle solved, up to 10 a day", async () => {
+    const me = await citizen();
+    const win = (puzzle: string) =>
+      db.admin("select record_practice_win($1, 'quota', $2)", [me.id, puzzle]);
+    await win(":en:aaaaaaaa");
+    await win(":en:aaaaaaaa");
+    expect((await db.profile(me.id)).coins).toBe(52);
+    for (let i = 0; i < 8; i++) await win(`:en:bbbbbbb${i}`);
+    expect((await db.profile(me.id)).coins).toBe(60);
+    const ledger = await db.ledger(me.id);
+    expect(ledger.filter(([, reason]) => reason === "practice_reward")).toHaveLength(5);
+  });
+
+  it("pays a prize for an ATZAR roll by its tier, on the server only", async () => {
+    const me = await citizen();
+    const prizes = await db.as<{ tier: string; coins: number }>(null, "select tier, coins from roll_prizes");
+    expect(Object.fromEntries(prizes.map((p) => [p.tier, p.coins]))).toEqual({
+      trash: 0,
+      common: 5,
+      uncommon: 10,
+      rare: 20,
+      epic: 40,
+      anomaly: 80,
+      mythic: 300,
+    });
+
+    expect(await db.admin("select pay_roll_prize($1, 'rare') as paid", [me.id])).toEqual([{ paid: 20 }]);
+    expect(await db.admin("select pay_roll_prize($1, 'trash') as paid", [me.id])).toEqual([{ paid: 0 }]);
+    expect(await db.ledger(me.id)).toEqual([
+      [20, "roll_prize"],
+      [50, "signup_bonus"],
+    ]);
+    await expect(db.admin("select pay_roll_prize($1, 'nonsense')", [me.id])).rejects.toThrow(/unknown_tier/);
+    await expect(db.as(me.id, "select pay_roll_prize($1, 'mythic')", [me.id])).rejects.toThrow();
+  });
+
+  it("pays less for a roll on average than an extra roll costs", async () => {
+    const { ROLL_PRIZES, ROLL_TIER_SHARE } = await import("@/lib/atzar/prizes");
+    const average = Object.entries(ROLL_TIER_SHARE).reduce(
+      (sum, [tier, share]) => sum + share * ROLL_PRIZES[tier as keyof typeof ROLL_PRIZES],
+      0,
+    );
+    expect(average).toBeGreaterThan(10);
+    expect(average).toBeLessThan(20);
+    const rows = await db.as<{ tier: string; coins: number }>(null, "select tier, coins from roll_prizes");
+    expect(Object.fromEntries(rows.map((r) => [r.tier, r.coins]))).toEqual(ROLL_PRIZES);
   });
 });

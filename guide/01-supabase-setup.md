@@ -114,7 +114,11 @@ Easiest path (no CLI install needed):
    `/games/hats`: crafting spare hats into rarer ones, and a market where
    citizens sell hats to each other, even at a negative price), then
    `supabase/migrations/0032_hat_finishes.sql` (shiny, golden and official
-   versions of hats, found in about one crate in a hundred).
+   versions of hats, found in about one crate in a hundred), then
+   `supabase/migrations/0033_more_coins.sql` (more coins: a bigger daily
+   ration that grows with the streak, bigger game rewards, practice
+   rewards, ATZAR prizes and bigger duplicate refunds; see
+   [PROP.md](./PROP.md), "The coin supply").
    Run the files in number order.
 
 ### Alternative: Supabase CLI

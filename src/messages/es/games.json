@@ -8,7 +8,7 @@
     "inProgress": "En curso",
     "won": "Resuelto",
     "done": "Terminado",
-    "rewards": "Terminar un acertijo diario paga monedas DPRA: 15¤ por resolverlo, 5¤ por intentarlo. Cada juego paga una vez al día, y cada día que juegas mantiene tu racha.",
+    "rewards": "Terminar un acertijo diario paga monedas DPRA: 30¤ por resolverlo, 10¤ por intentarlo. Cada juego paga una vez al día, y cada día que juegas mantiene tu racha. La práctica paga 2¤ por cada acertijo nuevo resuelto, hasta 10¤ al día.",
     "closed": "Cerrado por el Ministerio"
   },
   "screen": {

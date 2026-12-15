@@ -124,7 +124,8 @@
       "epic": "Tirada èpica",
       "anomaly": "Tirada anòmala",
       "mythic": "Tirada mítica"
-    }
+    },
+    "prize": "El Ministeri et paga {coins}¤"
   },
   "leaderboard": {
     "eyebrow": "Classificació",

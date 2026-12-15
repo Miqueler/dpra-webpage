@@ -1,3 +1,4 @@
+import { ROLL_PRIZES } from "@/lib/atzar/prizes";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as roll } from "@/app/api/atzar/roll/route";
@@ -25,8 +26,12 @@ beforeEach(() => {
   session = fakeSupabase();
   admin = fakeSupabase();
   session.auth.getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null } as never);
-  admin.rpc.mockImplementation((async (name: string, args: { sticker_ids?: string[] }) =>
-    name === "award_stickers" ? { data: args.sticker_ids, error: null } : { data: "free", error: null }) as never);
+  admin.rpc.mockImplementation((async (name: string, args: { sticker_ids?: string[]; roll_tier?: string }) =>
+    name === "award_stickers"
+      ? { data: args.sticker_ids, error: null }
+      : name === "pay_roll_prize"
+        ? { data: ROLL_PRIZES[args.roll_tier as keyof typeof ROLL_PRIZES], error: null }
+        : { data: "free", error: null }) as never);
   vi.mocked(createClient).mockResolvedValue(session as never);
   vi.mocked(createAdminClient).mockReturnValue(admin as never);
 });
@@ -49,7 +54,12 @@ describe("POST /api/atzar/roll", () => {
     expect(body.number).toBeLessThanOrEqual(MAX_ROLL);
     // The score sent back is the one the badges give that number.
     const scored = evaluateRoll(body.number, "en");
-    expect(body).toEqual({ ...scored, roll_type: "free", achievements: [tierAchievement(scored.tier)] });
+    expect(body).toEqual({
+      ...scored,
+      roll_type: "free",
+      achievements: [tierAchievement(scored.tier)],
+      prize: ROLL_PRIZES[scored.tier],
+    });
 
     expect(admin.rpc).toHaveBeenCalledWith("record_online_play", {
       target_user: "u1",
@@ -69,6 +79,12 @@ describe("POST /api/atzar/roll", () => {
       target_user: "u1",
       sticker_ids: [`atzar-${body.tier}`],
     });
+  });
+
+  it("pays the prize for the roll's tier", async () => {
+    const body = await (await roll(post())).json();
+    expect(admin.rpc).toHaveBeenCalledWith("pay_roll_prize", { target_user: "u1", roll_tier: body.tier });
+    expect(body.prize).toBe(ROLL_PRIZES[body.tier as keyof typeof ROLL_PRIZES]);
   });
 
   it("answers with no achievements when the citizen already had it", async () => {

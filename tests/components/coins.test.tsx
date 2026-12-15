@@ -44,6 +44,16 @@ describe("DailyBonusButton", () => {
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
+  it("says how much the ration was, since it grows with the streak", async () => {
+    supabase.rpc.mockResolvedValue({ data: 34, error: null } as never);
+    renderWithIntl(<DailyBonusButton alreadyClaimed={false} />);
+    expect(screen.getByText(text("en", "auth.profile.dailyBonusHint"))).toBeVisible();
+    await userEvent.click(claim());
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      text("en", "auth.profile.dailyBonusReceived").replace("{coins}", "34"),
+    );
+  });
+
   it("shows the error and does not refresh when the claim is refused", async () => {
     supabase.rpc.mockResolvedValue({ error: { message: "Already distributed today." } });
     renderWithIntl(<DailyBonusButton alreadyClaimed={false} />);

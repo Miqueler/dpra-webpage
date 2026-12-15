@@ -143,7 +143,9 @@
     "stock_sale": "Share sale",
     "hat_purchase": "Hat bought on the market",
     "hat_sale": "Hat sold on the market",
-    "hat_listing": "Hat listed at a negative price"
+    "hat_listing": "Hat listed at a negative price",
+    "practice_reward": "Practice puzzle solved",
+    "roll_prize": "ATZAR roll prize"
   },
   "stickers": {
     "title": "Achievements",
@@ -346,7 +348,7 @@
       "shop": "Buying achievements with coins.",
       "lootboxes": "Buying and opening crates, gifted ones included. Gifted crates wait until it reopens.",
       "gifting": "Citizens buying crates for each other. The Commissariat's gifts are unaffected.",
-      "daily_bonus": "The 10¤ daily ration on the profile page.",
+      "daily_bonus": "The daily ration on the profile page: 20¤, and 2¤ more for each day of streak, up to 50¤.",
       "market": "Buying and selling shares. The market keeps moving while closed; citizens keep their shares.",
       "hat_exchange": "Crafting hats and the hat market. Citizens can still withdraw their listings while it is closed."
     },

@@ -58,7 +58,7 @@ export function OnlineMachine({
   const locale = useLocale();
   const router = useRouter();
   // `from` is the tick the reveal starts at: 0 for the full show.
-  const [run, setRun] = useState<{ result: RollResult; from: number; achievements: string[] } | null>(null);
+  const [run, setRun] = useState<{ result: RollResult; from: number; achievements: string[]; prize: number } | null>(null);
   const [frame, setFrame] = useState({ tick: 0, spin: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<RollError | null>(null);
@@ -139,7 +139,9 @@ export function OnlineMachine({
       const from = still ? lastTick(rolled) - 1 : 0;
       setFrame({ tick: from, spin: randomDigits(String(rolled.number).length) });
       const achievements = Array.isArray(body.achievements) ? (body.achievements as string[]) : [];
-      setRun({ result: rolled, from, achievements });
+      // Coins the roll's tier pays (migration 0033).
+      const prize = typeof body.prize === "number" ? body.prize : 0;
+      setRun({ result: rolled, from, achievements, prize });
     } catch {
       setError("failed");
     } finally {
@@ -302,6 +304,9 @@ export function OnlineMachine({
               <p className="atzar-tier-name font-display mt-3 text-sm uppercase tracking-[0.3em]">
                 {t(`tiers.${result.tier}`)}
               </p>
+              {run && run.prize > 0 && (
+                <p className="font-display mt-2 text-lg text-atzar-gold-bright">{t("prize", { coins: run.prize })}</p>
+              )}
               {result.badges.length === 0 ? (
                 <p className="mt-2 text-xs text-party-cream/50">{t("noBadges")}</p>
               ) : (
