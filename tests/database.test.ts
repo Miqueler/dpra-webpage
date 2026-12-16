@@ -3230,3 +3230,76 @@ describe("rigged rolls (0035)", () => {
     expect(await db.as(me.id, "select * from rigged_rolls")).toEqual([]);
   });
 });
+
+describe("market api keys (0036)", () => {
+  const sha256 = async (token: string) => {
+    const { createHash } = await import("node:crypto");
+    return createHash("sha256").update(token).digest("hex");
+  };
+  const use = (hash: string) =>
+    db.admin<{ key_id: string; user_id: string; can_trade: boolean; rate_limited: boolean }>(
+      "select * from api_key_use($1)",
+      [hash],
+    );
+
+  it("makes a key shown once, keeps only its hash, and finds its owner by it", async () => {
+    const me = await citizen();
+    const [made] = await db.as<{ id: string; token: string }>(me.id, "select * from create_api_key('  My bot ', true)");
+    expect(made.token).toMatch(/^dpra_[0-9a-f]{64}$/);
+
+    const [row] = await db.as<Record<string, unknown>>(me.id, "select * from api_keys");
+    expect(row).toMatchObject({ id: made.id, name: "My bot", prefix: made.token.slice(0, 11), can_trade: true });
+    expect(row.key_hash).toBe(await sha256(made.token));
+    expect(JSON.stringify(row)).not.toContain(made.token);
+
+    expect(await use(await sha256(made.token))).toEqual([
+      { key_id: made.id, user_id: me.id, can_trade: true, rate_limited: false },
+    ]);
+    expect(await use(await sha256("dpra_nope"))).toEqual([]);
+  });
+
+  it("allows 60 requests a minute for each key", async () => {
+    const me = await citizen();
+    const [made] = await db.as<{ token: string }>(me.id, "select * from create_api_key('Busy', false)");
+    const hash = await sha256(made.token);
+    for (let i = 0; i < 59; i += 1) await use(hash);
+    expect((await use(hash))[0].rate_limited).toBe(false);
+    expect((await use(hash))[0].rate_limited).toBe(true);
+    await db.admin("update api_keys set window_start = window_start - interval '1 minute'");
+    expect((await use(hash))[0].rate_limited).toBe(false);
+  });
+
+  it("keeps keys to their owner, five at most, and deletes them", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    for (let i = 0; i < 5; i += 1) await db.as(me.id, "select * from create_api_key($1)", [`Bot ${i}`]);
+    await expect(db.as(me.id, "select * from create_api_key('Sixth')")).rejects.toThrow(/too_many_keys/);
+    await expect(db.as(me.id, "select * from create_api_key('   ')")).rejects.toThrow(/invalid_name/);
+    await expect(db.as(null, "select * from create_api_key('Anon')")).rejects.toThrow();
+    await expect(db.as(me.id, "select * from api_key_use('x')")).rejects.toThrow();
+    expect(await db.as(other.id, "select * from api_keys")).toEqual([]);
+
+    const [first] = await db.as<{ id: string }>(me.id, "select id from api_keys order by created_at limit 1");
+    await db.as(other.id, "select delete_api_key($1)", [first.id]);
+    expect(await db.as(me.id, "select count(*)::int as n from api_keys")).toEqual([{ n: 5 }]);
+    await db.as(me.id, "select delete_api_key($1)", [first.id]);
+    expect(await db.as(me.id, "select count(*)::int as n from api_keys")).toEqual([{ n: 4 }]);
+  });
+
+  it("trades for a key's owner with the same rules, from the server only", async () => {
+    const me = await citizen();
+    await db.admin("update profiles set coins = 5000 where id = $1", [me.id]);
+    const [bought] = await db.admin<{ bought: number; paid: number }>("select * from market_buy_for($1, 'plty', 10)", [me.id]);
+    expect(bought.bought).toBe(10);
+    const [sold] = await db.admin<{ sold: number }>("select * from market_sell_for($1, 'PLTY', 4)", [me.id]);
+    expect(sold.sold).toBe(4);
+    expect(await db.admin("select shares from market_holdings where user_id = $1", [me.id])).toEqual([{ shares: 6 }]);
+    await expect(db.admin("select * from market_sell_for($1, 'PLTY', 7)", [me.id])).rejects.toThrow(/not_enough_shares/);
+    await expect(db.as(me.id, "select * from market_buy_for($1, 'PLTY', 1)", [me.id])).rejects.toThrow();
+    await expect(db.as(me.id, "select * from market_sell_for($1, 'PLTY', 1)", [me.id])).rejects.toThrow();
+
+    await db.admin("update feature_switches set enabled = false where feature = 'market'");
+    await expect(db.admin("select * from market_buy_for($1, 'PLTY', 1)", [me.id])).rejects.toThrow(/feature_disabled/);
+    await db.admin("update feature_switches set enabled = true where feature = 'market'");
+  });
+});

@@ -345,6 +345,20 @@ export type MarketTrade = {
   traded_at: string;
 };
 
+/** A citizen's key for the market API (migration 0036). Only its hash is kept. */
+export type ApiKey = {
+  id: string;
+  user_id: string;
+  name: string;
+  prefix: string;
+  key_hash: string;
+  can_trade: boolean;
+  created_at: string;
+  last_used_at: string | null;
+  window_start: string | null;
+  window_requests: number;
+};
+
 export type MarketOverviewRow = {
   symbol: string;
   sector: string;
@@ -560,6 +574,12 @@ export type Database = {
         Row: MarketHolding;
         Insert: MarketHolding;
         Update: Partial<MarketHolding>;
+        Relationships: [];
+      };
+      api_keys: {
+        Row: ApiKey;
+        Insert: Pick<ApiKey, "user_id" | "name" | "prefix" | "key_hash"> & Partial<ApiKey>;
+        Update: Partial<ApiKey>;
         Relationships: [];
       };
       market_trades: {
@@ -792,6 +812,26 @@ export type Database = {
       market_sell: {
         Args: { company: string; shares: number };
         Returns: { sold: number; received: number; price: number | string }[];
+      };
+      market_buy_for: {
+        Args: { target_user: string; company: string; shares: number };
+        Returns: { bought: number; paid: number; price: number | string }[];
+      };
+      market_sell_for: {
+        Args: { target_user: string; company: string; shares: number };
+        Returns: { sold: number; received: number; price: number | string }[];
+      };
+      create_api_key: {
+        Args: { key_name: string; trading?: boolean };
+        Returns: { id: string; token: string }[];
+      };
+      delete_api_key: {
+        Args: { key_id: string };
+        Returns: undefined;
+      };
+      api_key_use: {
+        Args: { hash: string };
+        Returns: { key_id: string; user_id: string; can_trade: boolean; rate_limited: boolean }[];
       };
       market_overview: {
         Args: Record<string, never>;

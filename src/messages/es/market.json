@@ -458,5 +458,66 @@
     }
   },
   "refresh": "Actualizar",
-  "refreshing": "Actualizando…"
+  "refreshing": "Actualizando…",
+  "bots": {
+    "link": "🤖 Escribe un bot que opere por ti",
+    "back": "Volver al mercado",
+    "eyebrow": "Ministerio de la Abundancia · Oficina de Operaciones Automáticas",
+    "title": "Bots del mercado",
+    "intro": "Los programas pueden operar en el mercado por ti. Crea una clave de API aquí abajo, dásela a tu programa y podrá leer precios, historial y noticias, consultar tu cartera, y comprar y vender con tus monedas, con las mismas reglas que todo el mundo.",
+    "loggedOut": "Inicia sesión para crear claves de API.",
+    "login": "Iniciar sesión",
+    "keys": {
+      "title": "Tus claves de API",
+      "hint": "Para vigilar el mercado basta con una clave que solo lee. Activa las operaciones solo para un programa que deba comprar y vender con tus monedas.",
+      "none": "Aún no tienes ninguna clave de API.",
+      "name": "Nombre de la clave, como «Mi bot»",
+      "create": "Crear una clave",
+      "canTrade": "Esta clave puede comprar y vender",
+      "canTradeHint": "Cualquiera que tenga la clave puede gastar tus monedas en acciones.",
+      "made": "Tu nueva clave «{name}»:",
+      "copy": "Copiar",
+      "copied": "Copiada",
+      "onlyOnce": "Guárdala ahora: solo se muestra esta vez. Si la pierdes, bórrala y crea otra.",
+      "trades": "opera",
+      "readOnly": "solo lee",
+      "created": "creada el {date}",
+      "used": "usada por última vez el {date}",
+      "neverUsed": "nunca usada",
+      "delete": "Borrar",
+      "confirmDelete": "¿Borrar la clave «{name}»? Los programas que la usan dejarán de funcionar.",
+      "full": "Tienes {max} claves, el máximo. Borra una para crear otra.",
+      "errors": {
+        "too_many_keys": "Ya tienes 5 claves. Borra una primero.",
+        "invalid_name": "Ponle a la clave un nombre de hasta 40 caracteres.",
+        "failed": "No ha funcionado. Vuelve a intentarlo."
+      }
+    },
+    "start": {
+      "title": "Para empezar",
+      "sdk": "Con el SDK de TypeScript (Node 18 o posterior, Deno o Bun):",
+      "sdkWhere": "El SDK, su documentación y un bot de ejemplo están en la",
+      "sdkLink": "carpeta sdk del código de la web.",
+      "http": "O desde cualquier lenguaje, por HTTP, con la clave en la cabecera Authorization:"
+    },
+    "endpoints": {
+      "title": "Endpoints",
+      "me": "De quién es la clave, sus monedas y si la clave puede operar.",
+      "market": "Todas las empresas y su precio, y si se puede operar.",
+      "company": "Una empresa.",
+      "history": "Los precios de una empresa en las últimas horas, hasta un año.",
+      "news": "Las últimas noticias, de la más nueva a la más antigua, con cuánto movieron el precio.",
+      "portfolio": "Tus monedas y acciones, y lo que darían si las vendieras.",
+      "trades": "Tus propias operaciones, de la más nueva a la más antigua.",
+      "orders": "Comprar o vender al momento, con un cuerpo JSON:",
+      "leaderboard": "Los ciudadanos que más han ganado en el mercado."
+    },
+    "rules": {
+      "title": "Reglas",
+      "limit": "Cada clave puede hacer 60 peticiones por minuto. El mercado se mueve una vez por minuto, así que preguntar más a menudo no le dice nada nuevo a un bot.",
+      "same": "Los bots operan a los mismos precios, con el mismo impuesto del 1% y los mismos límites, que los ciudadanos en la web.",
+      "secret": "Una clave vale tanto como tu contraseña para el mercado: no la compartas nunca ni la pongas en código público. Borra las claves que ya no uses.",
+      "errors": "Los errores responden JSON con un código y un mensaje:"
+    }
+  }
 }

@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TradeForm } from "@/components/market/TradeForm";
+import { ApiKeys, MAX_KEYS, type ApiKeyRow } from "@/components/market/ApiKeys";
 import { MarketBoard } from "@/components/market/MarketBoard";
 import { MarketNewsList } from "@/components/market/MarketParts";
 import { PriceChart } from "@/components/market/PriceChart";
@@ -182,5 +183,55 @@ describe("MarketLeaderboard", () => {
     expect(screen.getByRole("img", { name: "julia" })).toHaveTextContent("j");
     expect(container.querySelector('[data-hat="ushanka"]')).not.toBeNull();
     expect(screen.getByText("−30¤")).toBeVisible();
+  });
+});
+
+describe("ApiKeys", () => {
+  const k = (key: string) => text("en", `market.bots.keys.${key}`);
+  const TOKEN = `dpra_${"c4".repeat(32)}`;
+  const KEY: ApiKeyRow = {
+    id: "k1",
+    name: "Old bot",
+    prefix: "dpra_c4c4c4",
+    can_trade: false,
+    created_at: "2026-12-01T10:00:00Z",
+    last_used_at: null,
+  };
+
+  it("makes a trading key and shows it once", async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ id: "k2", token: TOKEN }], error: null });
+    renderWithIntl(<ApiKeys keys={[KEY]} />);
+    expect(screen.getByText("Old bot")).toBeVisible();
+    expect(screen.getByText(`· ${k("readOnly")}`)).toBeVisible();
+
+    await userEvent.type(screen.getByLabelText(k("name")), " Trader ");
+    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(screen.getByRole("button", { name: k("create") }));
+
+    expect(supabase.rpc).toHaveBeenCalledWith("create_api_key", { key_name: "Trader", trading: true });
+    expect(await screen.findByText(TOKEN)).toBeVisible();
+    expect(screen.getByText(k("onlyOnce"))).toBeVisible();
+    expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it("deletes a key once confirmed", async () => {
+    renderWithIntl(<ApiKeys keys={[KEY]} />);
+    await userEvent.click(screen.getByRole("button", { name: k("delete") }));
+    expect(window.confirm).toHaveBeenCalled();
+    await waitFor(() => expect(supabase.rpc).toHaveBeenCalledWith("delete_api_key", { key_id: "k1" }));
+  });
+
+  it("makes no more than the most keys allowed", () => {
+    renderWithIntl(<ApiKeys keys={Array.from({ length: MAX_KEYS }, (_, i) => ({ ...KEY, id: `k${i}` }))} />);
+    expect(screen.getByRole("button", { name: k("create") })).toBeDisabled();
+    expect(screen.getByText(text("en", "market.bots.keys.full").replace("{max}", String(MAX_KEYS)))).toBeVisible();
+  });
+
+  it("says why a key was not made", async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: "too_many_keys" } });
+    renderWithIntl(<ApiKeys keys={[]} />);
+    await userEvent.type(screen.getByLabelText(k("name")), "Bot");
+    await userEvent.click(screen.getByRole("button", { name: k("create") }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(k("errors.too_many_keys"));
   });
 });

@@ -458,5 +458,66 @@
     }
   },
   "refresh": "Actualitza",
-  "refreshing": "Actualitzant…"
+  "refreshing": "Actualitzant…",
+  "bots": {
+    "link": "🤖 Escriu un bot que operi per tu",
+    "back": "Torna al mercat",
+    "eyebrow": "Ministeri de l'Abundància · Oficina d'Operacions Automàtiques",
+    "title": "Bots del mercat",
+    "intro": "Els programes poden operar al mercat per tu. Crea una clau d'API aquí sota, dona-la al teu programa i podrà llegir preus, historial i notícies, consultar la teva cartera, i comprar i vendre amb les teves monedes, amb les mateixes regles que tothom.",
+    "loggedOut": "Inicia la sessió per crear claus d'API.",
+    "login": "Inicia la sessió",
+    "keys": {
+      "title": "Les teves claus d'API",
+      "hint": "Per vigilar el mercat n'hi ha prou amb una clau que només llegeix. Activa les operacions només per a un programa que hagi de comprar i vendre amb les teves monedes.",
+      "none": "Encara no tens cap clau d'API.",
+      "name": "Nom de la clau, com ara «El meu bot»",
+      "create": "Crea una clau",
+      "canTrade": "Aquesta clau pot comprar i vendre",
+      "canTradeHint": "Qualsevol que tingui la clau pot gastar les teves monedes en accions.",
+      "made": "La teva nova clau «{name}»:",
+      "copy": "Copia",
+      "copied": "Copiada",
+      "onlyOnce": "Guarda-la ara: només es mostra aquesta vegada. Si la perds, esborra-la i crea'n una altra.",
+      "trades": "opera",
+      "readOnly": "només llegeix",
+      "created": "creada el {date}",
+      "used": "usada per última vegada el {date}",
+      "neverUsed": "mai usada",
+      "delete": "Esborra",
+      "confirmDelete": "Vols esborrar la clau «{name}»? Els programes que la fan servir deixaran de funcionar.",
+      "full": "Tens {max} claus, el màxim. Esborra'n una per crear-ne una altra.",
+      "errors": {
+        "too_many_keys": "Ja tens 5 claus. Esborra'n una primer.",
+        "invalid_name": "Posa a la clau un nom de fins a 40 caràcters.",
+        "failed": "No ha funcionat. Torna-ho a provar."
+      }
+    },
+    "start": {
+      "title": "Per començar",
+      "sdk": "Amb l'SDK de TypeScript (Node 18 o posterior, Deno o Bun):",
+      "sdkWhere": "L'SDK, la seva documentació i un bot d'exemple són a la",
+      "sdkLink": "carpeta sdk del codi del web.",
+      "http": "O des de qualsevol llenguatge, per HTTP, amb la clau a la capçalera Authorization:"
+    },
+    "endpoints": {
+      "title": "Endpoints",
+      "me": "De qui és la clau, les seves monedes i si la clau pot operar.",
+      "market": "Totes les empreses i el seu preu, i si es pot operar.",
+      "company": "Una empresa.",
+      "history": "Els preus d'una empresa en les últimes hores, fins a un any.",
+      "news": "Les últimes notícies, de la més nova a la més antiga, amb quant van moure el preu.",
+      "portfolio": "Les teves monedes i accions, i el que donarien si les venguessis.",
+      "trades": "Les teves pròpies operacions, de la més nova a la més antiga.",
+      "orders": "Comprar o vendre a l'instant, amb un cos JSON:",
+      "leaderboard": "Els ciutadans que més han guanyat al mercat."
+    },
+    "rules": {
+      "title": "Regles",
+      "limit": "Cada clau pot fer 60 peticions per minut. El mercat es mou un cop per minut, així que preguntar més sovint no li diu res de nou a un bot.",
+      "same": "Els bots operen als mateixos preus, amb el mateix impost de l'1% i els mateixos límits, que els ciutadans al web.",
+      "secret": "Una clau val tant com la teva contrasenya per al mercat: no la comparteixis mai ni la posis en codi públic. Esborra les claus que ja no facis servir.",
+      "errors": "Els errors responen JSON amb un codi i un missatge:"
+    }
+  }
 }

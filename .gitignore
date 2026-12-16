@@ -6,3 +6,7 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# The bot SDK build (sdk/)
+/sdk/dist
+/sdk/node_modules
