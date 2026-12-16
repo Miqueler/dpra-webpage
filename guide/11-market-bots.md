@@ -11,8 +11,9 @@ three parts:
    `Authorization: Bearer dpra_...`. The server hashes the key, looks it up
    with `api_key_use()`, and reads or trades with the service role, only for
    the key's citizen. Shared code is in `src/lib/api/`.
-3. **The TypeScript SDK**, in `sdk/`, which wraps the API. See
-   [sdk/README.md](../sdk/README.md).
+3. **The TypeScript SDK**, which wraps the API. It lives in its own
+   repository; [sdk/README.md](../sdk/README.md) is the full brief for
+   building it.
 
 Bots can use any language: the SDK is a convenience, and the API is plain
 HTTP with JSON.
@@ -40,7 +41,7 @@ Orders follow the same rules as the trade form on the site:
 `market_buy_for()` and `market_sell_for()` do the trading, and the site's
 `market_buy()` and `market_sell()` now call them. To work out what an order
 will cost before sending it, use the formulas in `src/lib/market/quote.ts`
-(the SDK has the same functions).
+(the SDK should have the same functions).
 
 ### Errors
 
@@ -74,34 +75,22 @@ problem:
   reads, or
 - delete keys: `delete from api_keys where user_id = '...'` in the SQL editor.
 
-## Should the SDK live in this repo?
+## The SDK
 
-**For now, yes: in `sdk/`, as its own package.** The reasons:
+The SDK lives in its own repository, so it can be published to npm with its
+own versions, and people can contribute to it without the site's code.
+[sdk/README.md](../sdk/README.md) explains what it must do, how the API
+behaves, and how to test it.
 
-- **The API and the SDK change together.** A new field or endpoint is one
-  commit and one review, not two pull requests that must be released in
-  step.
-- **The tests check both together.** `tests/sdk.test.ts` runs the SDK against
-  the real route handlers, and checks that its quote formulas match the
-  site's. A separate repo would need a published API spec, or a running site,
-  to catch the two drifting apart.
-- **The API is new.** It will change while citizens try it, and the SDK is
-  small (no dependencies, a few hundred lines).
+When it exists, set `SDK_URL` in
+`src/app/[locale]/games/market/bots/page.tsx` to its address: the page then
+shows the SDK example and a link to it.
 
-The SDK is kept separate inside the repo: it has its own `package.json` and
-`tsconfig.json`, imports nothing from `src/`, and builds on its own
-(`cd sdk && npm install && npm run build`). Moving it out later is a copy.
+The API and the SDK must not drift apart. When an endpoint changes here:
 
-**Move it to its own repo when** any of these happen:
-
-- it is published to npm and gets its own version numbers and changelog;
-- people outside the project want to contribute to it, but should not need
-  the site's code (or access to it, if this repo is private);
-- SDKs in other languages (Python, for example) are added, which are easier
-  to keep together in one SDK repo; or
-- the API is stable, versioned (`/api/v1` already is), and described by an
-  OpenAPI spec that the SDK repos can be generated from or tested against.
-
-Note: the link on `/games/market/bots` points to `sdk/` on GitHub. If this
-repo is private, citizens cannot read it there: publish the SDK to npm, or
-move it to a public repo, first.
+- add fields freely: the SDK ignores what it does not know;
+- never rename or remove a field, or change what one means, under `/api/v1`:
+  make `/api/v2` instead, and keep `/api/v1` until the SDK has moved;
+- update `sdk/README.md` and this guide in the same commit; and
+- if `src/lib/market/quote.ts` or the trading functions change, update the
+  test values in `sdk/README.md`.

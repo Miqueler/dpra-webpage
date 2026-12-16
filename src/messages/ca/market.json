@@ -496,8 +496,8 @@
     "start": {
       "title": "Per començar",
       "sdk": "Amb l'SDK de TypeScript (Node 18 o posterior, Deno o Bun):",
-      "sdkWhere": "L'SDK, la seva documentació i un bot d'exemple són a la",
-      "sdkLink": "carpeta sdk del codi del web.",
+      "sdkWhere": "L'SDK, la seva documentació i un bot d'exemple són al",
+      "sdkLink": "seu repositori.",
       "http": "O des de qualsevol llenguatge, per HTTP, amb la clau a la capçalera Authorization:"
     },
     "endpoints": {

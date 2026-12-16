@@ -496,8 +496,8 @@
     "start": {
       "title": "Getting started",
       "sdk": "With the TypeScript SDK (Node 18 or newer, Deno or Bun):",
-      "sdkWhere": "The SDK, its documentation and an example bot are in the",
-      "sdkLink": "sdk folder of the site's code.",
+      "sdkWhere": "The SDK, its documentation and an example bot are in",
+      "sdkLink": "its repository.",
       "http": "Or from any language, over HTTP, with the key in the Authorization header:"
     },
     "endpoints": {

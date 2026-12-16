@@ -18,7 +18,11 @@ const ENDPOINTS = [
   ["GET", "/api/v1/leaderboard?limit=10", "leaderboard"],
 ] as const;
 
-const SDK_URL = "https://github.com/Miqueler/dpra-webpage/tree/main/sdk";
+/**
+ * The SDK's repository, once it exists (see sdk/README.md). While null, the
+ * page shows only the HTTP examples.
+ */
+const SDK_URL: string | null = null;
 
 export default async function MarketBotsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -91,16 +95,20 @@ await runBot({
         <h2 id="start-title" className="font-display mb-3 text-xl uppercase tracking-wide text-party-cream">
           {t("start.title")}
         </h2>
-        <p className="mb-2 text-sm text-party-cream/70">{t("start.sdk")}</p>
-        <pre className="mb-2 overflow-x-auto border border-party-cream/15 bg-party-black p-3 text-xs text-party-cream/90">
-          <code>{sdk}</code>
-        </pre>
-        <p className="mb-6 text-xs text-party-cream/50">
-          {t("start.sdkWhere")}{" "}
-          <a href={SDK_URL} className="text-party-red underline underline-offset-4" target="_blank" rel="noreferrer">
-            {t("start.sdkLink")}
-          </a>
-        </p>
+        {SDK_URL && (
+          <>
+            <p className="mb-2 text-sm text-party-cream/70">{t("start.sdk")}</p>
+            <pre className="mb-2 overflow-x-auto border border-party-cream/15 bg-party-black p-3 text-xs text-party-cream/90">
+              <code>{sdk}</code>
+            </pre>
+            <p className="mb-6 text-xs text-party-cream/50">
+              {t("start.sdkWhere")}{" "}
+              <a href={SDK_URL} className="text-party-red underline underline-offset-4" target="_blank" rel="noreferrer">
+                {t("start.sdkLink")}
+              </a>
+            </p>
+          </>
+        )}
         <p className="mb-2 text-sm text-party-cream/70">{t("start.http")}</p>
         <pre className="overflow-x-auto border border-party-cream/15 bg-party-black p-3 text-xs text-party-cream/90">
           <code>{curl}</code>

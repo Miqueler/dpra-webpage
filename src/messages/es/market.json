@@ -496,8 +496,8 @@
     "start": {
       "title": "Para empezar",
       "sdk": "Con el SDK de TypeScript (Node 18 o posterior, Deno o Bun):",
-      "sdkWhere": "El SDK, su documentación y un bot de ejemplo están en la",
-      "sdkLink": "carpeta sdk del código de la web.",
+      "sdkWhere": "El SDK, su documentación y un bot de ejemplo están en",
+      "sdkLink": "su repositorio.",
       "http": "O desde cualquier lenguaje, por HTTP, con la clave en la cabecera Authorization:"
     },
     "endpoints": {
