@@ -495,10 +495,13 @@
     },
     "start": {
       "title": "Per començar",
-      "sdk": "Amb l'SDK de TypeScript (Node 18 o posterior, Deno o Bun):",
-      "sdkWhere": "L'SDK, la seva documentació i un bot d'exemple són al",
-      "sdkLink": "seu repositori.",
-      "http": "O des de qualsevol llenguatge, per HTTP, amb la clau a la capçalera Authorization:"
+      "sdk": "Els SDK, en TypeScript, Python i C++, fan les peticions, els reintents i els càlculs per tu. La seva documentació, un tutorial i bots d'exemple són al",
+      "sdkLink": "repositori DPRA-Stock.",
+      "http": "O des de qualsevol llenguatge, per HTTP, amb la clau a la capçalera Authorization:",
+      "install": "Encara no són a npm ni a PyPI: compila'ls des del repositori. Per a TypeScript (Node 18 o posterior):",
+      "bot": "Un bot que compra TLSC quan és un 5% per sota del preu d'ahir, mirant-ho cada minut:",
+      "sandbox": "Per provar un bot sense gastar monedes, executa el sandbox: un mercat fals al teu propi ordinador.",
+      "sandboxLink": "Com fer servir el sandbox."
     },
     "endpoints": {
       "title": "Endpoints",

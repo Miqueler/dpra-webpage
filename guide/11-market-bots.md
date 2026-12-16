@@ -11,9 +11,9 @@ three parts:
    `Authorization: Bearer dpra_...`. The server hashes the key, looks it up
    with `api_key_use()`, and reads or trades with the service role, only for
    the key's citizen. Shared code is in `src/lib/api/`.
-3. **The TypeScript SDK**, which wraps the API. It lives in its own
-   repository; [sdk/README.md](../sdk/README.md) is the full brief for
-   building it.
+3. **The SDKs**, in TypeScript, Python and C++, which wrap the API. They
+   live in their own repository,
+   [Reivaxmar/DPRA-Stock](https://github.com/Reivaxmar/DPRA-Stock).
 
 Bots can use any language: the SDK is a convenience, and the API is plain
 HTTP with JSON.
@@ -41,7 +41,7 @@ Orders follow the same rules as the trade form on the site:
 `market_buy_for()` and `market_sell_for()` do the trading, and the site's
 `market_buy()` and `market_sell()` now call them. To work out what an order
 will cost before sending it, use the formulas in `src/lib/market/quote.ts`
-(the SDK should have the same functions).
+(the SDKs have the same functions).
 
 ### Errors
 
@@ -75,22 +75,27 @@ problem:
   reads, or
 - delete keys: `delete from api_keys where user_id = '...'` in the SQL editor.
 
-## The SDK
+## The SDKs
 
-The SDK lives in its own repository, so it can be published to npm with its
-own versions, and people can contribute to it without the site's code.
-[sdk/README.md](../sdk/README.md) explains what it must do, how the API
-behaves, and how to test it.
+[Reivaxmar/DPRA-Stock](https://github.com/Reivaxmar/DPRA-Stock) has:
 
-When it exists, set `SDK_URL` in
-`src/app/[locale]/games/market/bots/page.tsx` to its address: the page then
-shows the SDK example and a link to it.
+- **The SDKs**: TypeScript (`dpra-market` for npm), Python (`dpra-market`
+  for PyPI) and C++ (with libcurl). None is published yet: citizens build
+  them from the repository, as the bots page explains.
+- **A tutorial, a reference for each language, and example bots**: a market
+  report, a random trader, mean reversion, a news trader and Discord bots.
+- **A sandbox** (`sandbox/server.mjs`): a fake `/api/v1` that runs locally,
+  so citizens can try bots without a key or real coins.
 
-The API and the SDK must not drift apart. When an endpoint changes here:
+`/games/market/bots` links to it (`SDK_URL` in
+`src/app/[locale]/games/market/bots/page.tsx`).
 
-- add fields freely: the SDK ignores what it does not know;
-- never rename or remove a field, or change what one means, under `/api/v1`:
-  make `/api/v2` instead, and keep `/api/v1` until the SDK has moved;
-- update `sdk/README.md` and this guide in the same commit; and
-- if `src/lib/market/quote.ts` or the trading functions change, update the
-  test values in `sdk/README.md`.
+[sdk/README.md](../sdk/README.md) explains how to keep the site and the
+SDKs in step when the API changes. In short:
+
+- add fields freely;
+- never rename or remove one under `/api/v1`;
+- tell the SDK repository about new endpoints and error codes, so it can
+  update its clients, its docs and the sandbox;
+- if the quote formulas change, update `tests/fixtures/sdk-quotes.json`
+  here and `testdata/quotes.json` there together.

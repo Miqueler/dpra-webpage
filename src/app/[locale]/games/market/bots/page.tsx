@@ -18,11 +18,9 @@ const ENDPOINTS = [
   ["GET", "/api/v1/leaderboard?limit=10", "leaderboard"],
 ] as const;
 
-/**
- * The SDK's repository, once it exists (see sdk/README.md). While null, the
- * page shows only the HTTP examples.
- */
-const SDK_URL: string | null = null;
+/** The SDKs' repository: TypeScript, Python and C++ (guide/11-market-bots.md). */
+const SDK_URL = "https://github.com/Reivaxmar/DPRA-Stock";
+const SANDBOX_URL = `${SDK_URL}/blob/main/docs/sandbox.md`;
 
 export default async function MarketBotsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -47,17 +45,23 @@ export default async function MarketBotsPage({ params }: { params: Promise<{ loc
 curl -X POST -H "Authorization: Bearer dpra_…" -H "Content-Type: application/json" \\
   -d '{"symbol":"TLSC","side":"buy","shares":5}' ${origin}/api/v1/orders`;
 
-  const sdk = `import { DpraMarket, runBot, affordableShares } from "dpra-market";
+  const sdk = `git clone ${SDK_URL}.git && cd DPRA-Stock/typescript
+npm install && npm run build
 
-const market = new DpraMarket({ apiKey: process.env.DPRA_API_KEY, baseUrl: "${origin}" });
+export DPRA_URL=${origin}
+export DPRA_API_KEY=dpra_…`;
+
+  const bot = `import { DpraMarket, affordableShares, runBot } from "dpra-market";
+
+const market = DpraMarket.fromEnv(); // DPRA_API_KEY and DPRA_URL
 
 await runBot({
   client: market,
   async tick(m) {
     const { companies } = await m.market();
     const { coins } = await m.portfolio();
-    const tlsc = companies.find((c) => c.symbol === "TLSC");
-    if (tlsc && tlsc.price < tlsc.day_ago * 0.95) {
+    const tlsc = companies.find((c) => c.symbol === "TLSC")!;
+    if (tlsc.day_ago && tlsc.price < tlsc.day_ago * 0.95) {
       await m.buy("TLSC", affordableShares(tlsc, coins / 10));
     }
   },
@@ -95,20 +99,26 @@ await runBot({
         <h2 id="start-title" className="font-display mb-3 text-xl uppercase tracking-wide text-party-cream">
           {t("start.title")}
         </h2>
-        {SDK_URL && (
-          <>
-            <p className="mb-2 text-sm text-party-cream/70">{t("start.sdk")}</p>
-            <pre className="mb-2 overflow-x-auto border border-party-cream/15 bg-party-black p-3 text-xs text-party-cream/90">
-              <code>{sdk}</code>
-            </pre>
-            <p className="mb-6 text-xs text-party-cream/50">
-              {t("start.sdkWhere")}{" "}
-              <a href={SDK_URL} className="text-party-red underline underline-offset-4" target="_blank" rel="noreferrer">
-                {t("start.sdkLink")}
-              </a>
-            </p>
-          </>
-        )}
+        <p className="mb-2 text-sm text-party-cream/70">
+          {t("start.sdk")}{" "}
+          <a href={SDK_URL} className="text-party-red underline underline-offset-4" target="_blank" rel="noreferrer">
+            {t("start.sdkLink")}
+          </a>
+        </p>
+        <p className="mb-2 text-sm text-party-cream/70">{t("start.install")}</p>
+        <pre className="mb-4 overflow-x-auto border border-party-cream/15 bg-party-black p-3 text-xs text-party-cream/90">
+          <code>{sdk}</code>
+        </pre>
+        <p className="mb-2 text-sm text-party-cream/70">{t("start.bot")}</p>
+        <pre className="mb-4 overflow-x-auto border border-party-cream/15 bg-party-black p-3 text-xs text-party-cream/90">
+          <code>{bot}</code>
+        </pre>
+        <p className="mb-6 text-sm text-party-cream/70">
+          {t("start.sandbox")}{" "}
+          <a href={SANDBOX_URL} className="text-party-red underline underline-offset-4" target="_blank" rel="noreferrer">
+            {t("start.sandboxLink")}
+          </a>
+        </p>
         <p className="mb-2 text-sm text-party-cream/70">{t("start.http")}</p>
         <pre className="overflow-x-auto border border-party-cream/15 bg-party-black p-3 text-xs text-party-cream/90">
           <code>{curl}</code>

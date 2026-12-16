@@ -495,10 +495,13 @@
     },
     "start": {
       "title": "Getting started",
-      "sdk": "With the TypeScript SDK (Node 18 or newer, Deno or Bun):",
-      "sdkWhere": "The SDK, its documentation and an example bot are in",
-      "sdkLink": "its repository.",
-      "http": "Or from any language, over HTTP, with the key in the Authorization header:"
+      "sdk": "The SDKs, in TypeScript, Python and C++, do the requests, retries and sums for you. Their documentation, a tutorial and example bots are in",
+      "sdkLink": "the DPRA-Stock repository.",
+      "http": "Or from any language, over HTTP, with the key in the Authorization header:",
+      "install": "They are not on npm or PyPI yet: build them from the repository. For TypeScript (Node 18 or newer):",
+      "bot": "A bot that buys TLSC when it is 5% below yesterday's price, checking every minute:",
+      "sandbox": "To try a bot without spending coins, run the sandbox: a fake market on your own computer.",
+      "sandboxLink": "How to use the sandbox."
     },
     "endpoints": {
       "title": "Endpoints",
