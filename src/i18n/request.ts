@@ -15,6 +15,7 @@ import caNews from "../messages/ca/news.json";
 import caStickers from "../messages/ca/stickers.json";
 import caGames from "../messages/ca/games.json";
 import caMarket from "../messages/ca/market.json";
+import caProposals from "../messages/ca/proposals.json";
 
 import esCommon from "../messages/es/common.json";
 import esAuth from "../messages/es/auth.json";
@@ -29,6 +30,7 @@ import esNews from "../messages/es/news.json";
 import esStickers from "../messages/es/stickers.json";
 import esGames from "../messages/es/games.json";
 import esMarket from "../messages/es/market.json";
+import esProposals from "../messages/es/proposals.json";
 
 import enCommon from "../messages/en/common.json";
 import enAuth from "../messages/en/auth.json";
@@ -43,6 +45,7 @@ import enNews from "../messages/en/news.json";
 import enStickers from "../messages/en/stickers.json";
 import enGames from "../messages/en/games.json";
 import enMarket from "../messages/en/market.json";
+import enProposals from "../messages/en/proposals.json";
 
 const messagesByLocale = {
   ca: {
@@ -59,6 +62,7 @@ const messagesByLocale = {
     stickers: caStickers,
     games: caGames,
     market: caMarket,
+    proposals: caProposals,
   },
   es: {
     common: esCommon,
@@ -74,6 +78,7 @@ const messagesByLocale = {
     stickers: esStickers,
     games: esGames,
     market: esMarket,
+    proposals: esProposals,
   },
   en: {
     common: enCommon,
@@ -89,6 +94,7 @@ const messagesByLocale = {
     stickers: enStickers,
     games: enGames,
     market: enMarket,
+    proposals: enProposals,
   },
 } as const;
 

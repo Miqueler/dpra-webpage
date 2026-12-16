@@ -20,7 +20,8 @@ export type CoinReason =
   | "hat_listing"
   | "practice_reward"
   | "roll_prize"
-  | "roll_champion";
+  | "roll_champion"
+  | "proposal_reward";
 
 /** A citizen's next online ATZAR roll, set by an admin (migration 0035). */
 export type RiggedRoll = {
@@ -149,6 +150,26 @@ export type BadgeProposal = {
   created_at: string;
   reviewed_by: string | null;
   reviewed_at: string | null;
+};
+
+export type ProposalStatus = "pending" | "accepted" | "rejected" | "implemented";
+export type ProposalCategory = "game" | "feature" | "cosmetic" | "market" | "atzar" | "other";
+
+/** Anything a citizen proposes for the site, apart from ATZAR badges (migration 0037). */
+export type Proposal = {
+  id: string;
+  user_id: string;
+  category: ProposalCategory;
+  title: string;
+  description: string;
+  status: ProposalStatus;
+  created_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  /** Coins paid for it once implemented. */
+  reward: number | null;
+  rewarded_by: string | null;
+  rewarded_at: string | null;
 };
 
 export type BulletinEditor = {
@@ -499,6 +520,12 @@ export type Database = {
         Update: Partial<BadgeProposal>;
         Relationships: [];
       };
+      proposals: {
+        Row: Proposal;
+        Insert: Partial<Proposal> & Pick<Proposal, "user_id" | "category" | "title" | "description">;
+        Update: Partial<Proposal>;
+        Relationships: [];
+      };
       bulletin_editors: {
         Row: BulletinEditor;
         Insert: Partial<BulletinEditor> & { user_id: string };
@@ -698,6 +725,14 @@ export type Database = {
       can_post_bulletin: {
         Args: { target_user: string };
         Returns: boolean;
+      };
+      review_proposal: {
+        Args: { proposal_id: string; verdict: ProposalStatus };
+        Returns: undefined;
+      };
+      reward_proposal: {
+        Args: { proposal_id: string; coins: number };
+        Returns: undefined;
       };
       review_badge_proposal: {
         Args: { proposal_id: string; verdict: BadgeProposalStatus };

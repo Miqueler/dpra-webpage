@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Ministerio de la Verdad · Buzón de sugerencias",
+  "title": "Propuestas",
+  "intro": "Propón cualquier cosa para la web de la República: un juego, una función, un sombrero, un cambio en el mercado. El Comisariado revisa cada propuesta, y puede recompensarte con monedas cuando la tuya se implemente.",
+  "badgesElsewhere": "¿Una insignia nueva para ATZAR?",
+  "badgesLink": "Proponla con las propuestas de insignias.",
+  "categories": {
+    "game": "Un juego",
+    "feature": "Una función",
+    "cosmetic": "Sombreros y cosméticos",
+    "market": "La bolsa",
+    "atzar": "ATZAR",
+    "other": "Otra cosa"
+  },
+  "form": {
+    "heading": "Nueva propuesta",
+    "category": "Sobre",
+    "title": "Título",
+    "titlePlaceholder": "p. ej. Un torneo semanal de ajedrez",
+    "description": "Descripción",
+    "descriptionPlaceholder": "¿Qué debería hacer y por qué gustaría a los ciudadanos?",
+    "submit": "Enviar a revisión",
+    "sent": "Propuesta enviada. El Comisariado la revisará.",
+    "tooMany": "Ya tienes 5 propuestas esperando revisión. Espera a que se revisen algunas.",
+    "failed": "No se ha podido enviar la propuesta. Vuelve a intentarlo."
+  },
+  "mine": {
+    "title": "Tus propuestas",
+    "empty": "Aún no has propuesto nada.",
+    "withdraw": "Retirar",
+    "confirmWithdraw": "¿Retirar la propuesta «{title}»?",
+    "withdrawFailed": "No se ha podido retirar.",
+    "acceptedHint": "Aprobada: puede construirse en una próxima actualización.",
+    "implementedHint": "Implementada: ya está en la web.",
+    "rewarded": "Implementada y recompensada con {coins}¤. Gracias, camarada."
+  },
+  "status": {
+    "pending": "En revisión",
+    "accepted": "Aprobada",
+    "rejected": "Rechazada",
+    "implemented": "Implementada"
+  }
+}
