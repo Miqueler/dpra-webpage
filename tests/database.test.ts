@@ -3230,3 +3230,194 @@ describe("rigged rolls (0035)", () => {
     expect(await db.as(me.id, "select * from rigged_rolls")).toEqual([]);
   });
 });
+
+describe("market api keys (0036)", () => {
+  const sha256 = async (token: string) => {
+    const { createHash } = await import("node:crypto");
+    return createHash("sha256").update(token).digest("hex");
+  };
+  const use = (hash: string) =>
+    db.admin<{ key_id: string; user_id: string; can_trade: boolean; rate_limited: boolean }>(
+      "select * from api_key_use($1)",
+      [hash],
+    );
+
+  it("makes a key shown once, keeps only its hash, and finds its owner by it", async () => {
+    const me = await citizen();
+    const [made] = await db.as<{ id: string; token: string }>(me.id, "select * from create_api_key('  My bot ', true)");
+    expect(made.token).toMatch(/^dpra_[0-9a-f]{64}$/);
+
+    const [row] = await db.as<Record<string, unknown>>(me.id, "select * from api_keys");
+    expect(row).toMatchObject({ id: made.id, name: "My bot", prefix: made.token.slice(0, 11), can_trade: true });
+    expect(row.key_hash).toBe(await sha256(made.token));
+    expect(JSON.stringify(row)).not.toContain(made.token);
+
+    expect(await use(await sha256(made.token))).toEqual([
+      { key_id: made.id, user_id: me.id, can_trade: true, rate_limited: false },
+    ]);
+    expect(await use(await sha256("dpra_nope"))).toEqual([]);
+  });
+
+  it("allows 60 requests a minute for each key", async () => {
+    const me = await citizen();
+    const [made] = await db.as<{ token: string }>(me.id, "select * from create_api_key('Busy', false)");
+    const hash = await sha256(made.token);
+    for (let i = 0; i < 59; i += 1) await use(hash);
+    expect((await use(hash))[0].rate_limited).toBe(false);
+    expect((await use(hash))[0].rate_limited).toBe(true);
+    await db.admin("update api_keys set window_start = window_start - interval '1 minute'");
+    expect((await use(hash))[0].rate_limited).toBe(false);
+  });
+
+  it("keeps keys to their owner, five at most, and deletes them", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    for (let i = 0; i < 5; i += 1) await db.as(me.id, "select * from create_api_key($1)", [`Bot ${i}`]);
+    await expect(db.as(me.id, "select * from create_api_key('Sixth')")).rejects.toThrow(/too_many_keys/);
+    await expect(db.as(me.id, "select * from create_api_key('   ')")).rejects.toThrow(/invalid_name/);
+    await expect(db.as(null, "select * from create_api_key('Anon')")).rejects.toThrow();
+    await expect(db.as(me.id, "select * from api_key_use('x')")).rejects.toThrow();
+    expect(await db.as(other.id, "select * from api_keys")).toEqual([]);
+
+    const [first] = await db.as<{ id: string }>(me.id, "select id from api_keys order by created_at limit 1");
+    await db.as(other.id, "select delete_api_key($1)", [first.id]);
+    expect(await db.as(me.id, "select count(*)::int as n from api_keys")).toEqual([{ n: 5 }]);
+    await db.as(me.id, "select delete_api_key($1)", [first.id]);
+    expect(await db.as(me.id, "select count(*)::int as n from api_keys")).toEqual([{ n: 4 }]);
+  });
+
+  it("trades for a key's owner with the same rules, from the server only", async () => {
+    const me = await citizen();
+    await db.admin("update profiles set coins = 5000 where id = $1", [me.id]);
+    const [bought] = await db.admin<{ bought: number; paid: number }>("select * from market_buy_for($1, 'plty', 10)", [me.id]);
+    expect(bought.bought).toBe(10);
+    const [sold] = await db.admin<{ sold: number }>("select * from market_sell_for($1, 'PLTY', 4)", [me.id]);
+    expect(sold.sold).toBe(4);
+    expect(await db.admin("select shares from market_holdings where user_id = $1", [me.id])).toEqual([{ shares: 6 }]);
+    await expect(db.admin("select * from market_sell_for($1, 'PLTY', 7)", [me.id])).rejects.toThrow(/not_enough_shares/);
+    await expect(db.as(me.id, "select * from market_buy_for($1, 'PLTY', 1)", [me.id])).rejects.toThrow();
+    await expect(db.as(me.id, "select * from market_sell_for($1, 'PLTY', 1)", [me.id])).rejects.toThrow();
+
+    await db.admin("update feature_switches set enabled = false where feature = 'market'");
+    await expect(db.admin("select * from market_buy_for($1, 'PLTY', 1)", [me.id])).rejects.toThrow(/feature_disabled/);
+    await db.admin("update feature_switches set enabled = true where feature = 'market'");
+  });
+});
+
+describe("general proposals (0037)", () => {
+  async function propose(userId: string, category = "game", title = "Chess with dice") {
+    const [row] = await db.as<{ id: string; status: string }>(
+      userId,
+      "insert into proposals (user_id, category, title, description) values ($1, $2, $3, 'Roll to see which piece moves.') returning id, status",
+      [userId, category, title],
+    );
+    return row;
+  }
+
+  it("lets a citizen propose anything, which waits for review", async () => {
+    const me = await citizen();
+    expect((await propose(me.id)).status).toBe("pending");
+    expect(await db.as(me.id, "select category, title, status, reward from proposals")).toEqual([
+      { category: "game", title: "Chess with dice", status: "pending", reward: null },
+    ]);
+  });
+
+  it("refuses proposals in someone else's name, reviewed, rewarded, of an unknown kind, or too many", async () => {
+    const me = await citizen();
+    const other = await citizen();
+    const insert = (sql: string, params: unknown[]) => db.as(me.id, sql, params);
+    await expect(
+      insert("insert into proposals (user_id, category, title, description) values ($1, 'game', 'x', 'y')", [other.id]),
+    ).rejects.toThrow();
+    await expect(
+      insert("insert into proposals (user_id, category, title, description, status) values ($1, 'game', 'x', 'y', 'accepted')", [me.id]),
+    ).rejects.toThrow();
+    await expect(
+      insert(
+        "insert into proposals (user_id, category, title, description, reward, rewarded_at) values ($1, 'game', 'x', 'y', 100, now())",
+        [me.id],
+      ),
+    ).rejects.toThrow();
+    await expect(propose(me.id, "weather")).rejects.toThrow();
+    await expect(
+      insert("insert into proposals (user_id, category, title, description) values ($1, 'game', '  ', 'y')", [me.id]),
+    ).rejects.toThrow();
+    for (let i = 0; i < 5; i += 1) await propose(me.id, "other", `Idea ${i}`);
+    await expect(propose(me.id)).rejects.toThrow(/too_many_pending/);
+  });
+
+  it("keeps proposals to their citizen and the admins, and lets a citizen withdraw only a pending one", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    const other = await citizen();
+    const mine = await propose(me.id);
+    const reviewed = await propose(me.id, "feature", "Dark mode");
+    expect(await db.as(other.id, "select * from proposals")).toEqual([]);
+    expect(await db.as(admin.id, "select id from proposals where user_id = $1", [me.id])).toHaveLength(2);
+
+    await db.as(admin.id, "select review_proposal($1, 'accepted')", [reviewed.id]);
+    await db.as(other.id, "delete from proposals where id = $1", [mine.id]);
+    await db.as(me.id, "delete from proposals where id = $1", [reviewed.id]);
+    expect(await db.as<{ id: string }>(me.id, "select id from proposals order by created_at")).toHaveLength(2);
+    await db.as(me.id, "delete from proposals where id = $1", [mine.id]);
+    expect(await db.as<{ id: string }>(me.id, "select id from proposals")).toEqual([{ id: reviewed.id }]);
+    await expect(db.as(me.id, "update proposals set status = 'implemented'")).resolves.toBeDefined();
+    expect(await db.as(me.id, "select status from proposals")).toEqual([{ status: "accepted" }]);
+  });
+
+  it("lets admins approve, reject, reopen and mark implemented, and no one else", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    const { id } = await propose(me.id);
+    await expect(db.as(me.id, "select review_proposal($1, 'accepted')", [id])).rejects.toThrow(/Commissariat/);
+    for (const verdict of ["accepted", "rejected", "implemented"]) {
+      await db.as(admin.id, "select review_proposal($1, $2)", [id, verdict]);
+      expect(await db.admin("select status, reviewed_by from proposals where id = $1", [id])).toEqual([
+        { status: verdict, reviewed_by: admin.id },
+      ]);
+    }
+    await db.as(admin.id, "select review_proposal($1, 'pending')", [id]);
+    expect(await db.admin("select status, reviewed_by, reviewed_at from proposals where id = $1", [id])).toEqual([
+      { status: "pending", reviewed_by: null, reviewed_at: null },
+    ]);
+    await expect(db.as(admin.id, "select review_proposal($1, 'maybe')", [id])).rejects.toThrow(/invalid_verdict/);
+    await expect(db.as(admin.id, "select review_proposal($1, 'accepted')", [crypto.randomUUID()])).rejects.toThrow(
+      /unknown_proposal/,
+    );
+  });
+
+  it("rewards an implemented proposal with coins, once", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    const { id } = await propose(me.id);
+    const before = (await db.profile(me.id)).coins;
+
+    await db.as(admin.id, "select reward_proposal($1, 250)", [id]);
+    expect((await db.profile(me.id)).coins).toBe(before + 250);
+    expect(await db.ledger(me.id)).toContainEqual([250, "proposal_reward"]);
+    expect(await db.admin("select note, created_by from coin_transactions where reason = 'proposal_reward'")).toEqual([
+      { note: "Chess with dice", created_by: admin.id },
+    ]);
+    expect(await db.as(me.id, "select status, reward, rewarded_by from proposals")).toEqual([
+      { status: "implemented", reward: 250, rewarded_by: admin.id },
+    ]);
+
+    await expect(db.as(admin.id, "select reward_proposal($1, 250)", [id])).rejects.toThrow(/already_rewarded/);
+    for (const verdict of ["pending", "accepted", "rejected"]) {
+      await expect(db.as(admin.id, "select review_proposal($1, $2)", [id, verdict])).rejects.toThrow(/already_rewarded/);
+    }
+    expect((await db.profile(me.id)).coins).toBe(before + 250);
+  });
+
+  it("refuses a reward from a citizen, of a bad amount, or for an admin's own proposal", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    const { id } = await propose(me.id);
+    await expect(db.as(me.id, "select reward_proposal($1, 100)", [id])).rejects.toThrow(/Commissariat/);
+    for (const coins of [0, -5, 10001]) {
+      await expect(db.as(admin.id, "select reward_proposal($1, $2)", [id, coins])).rejects.toThrow(/invalid_reward/);
+    }
+    const own = await propose(admin.id);
+    await expect(db.as(admin.id, "select reward_proposal($1, 100)", [own.id])).rejects.toThrow(/own_proposal/);
+  });
+});

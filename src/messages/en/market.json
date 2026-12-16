@@ -458,5 +458,69 @@
     }
   },
   "refresh": "Refresh",
-  "refreshing": "Refreshing…"
+  "refreshing": "Refreshing…",
+  "bots": {
+    "link": "🤖 Write a bot to trade for you",
+    "back": "Back to the market",
+    "eyebrow": "Ministry of Plenty · Automated Trading Bureau",
+    "title": "Market bots",
+    "intro": "Programs can trade on the market for you. Make an API key below, give it to your program, and it can read prices, history and news, check your portfolio, and buy and sell with your coins, under the same rules as everyone else.",
+    "loggedOut": "Log in to make API keys.",
+    "login": "Log in",
+    "keys": {
+      "title": "Your API keys",
+      "hint": "A key that can only read is enough to watch the market. Turn trading on only for a program that should buy and sell with your coins.",
+      "none": "You have no API keys yet.",
+      "name": "Key name, such as “My bot”",
+      "create": "Make a key",
+      "canTrade": "This key can buy and sell",
+      "canTradeHint": "Anyone with the key can spend your coins on shares.",
+      "made": "Your new key “{name}”:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "onlyOnce": "Keep it now: it is shown only this once. If you lose it, delete it and make another.",
+      "trades": "trades",
+      "readOnly": "reads only",
+      "created": "made {date}",
+      "used": "last used {date}",
+      "neverUsed": "never used",
+      "delete": "Delete",
+      "confirmDelete": "Delete the key “{name}”? Programs using it will stop working.",
+      "full": "You have {max} keys, the most allowed. Delete one to make another.",
+      "errors": {
+        "too_many_keys": "You already have 5 keys. Delete one first.",
+        "invalid_name": "Give the key a name of up to 40 characters.",
+        "failed": "That did not work. Try again."
+      }
+    },
+    "start": {
+      "title": "Getting started",
+      "sdk": "The SDKs, in TypeScript, Python and C++, do the requests, retries and sums for you. Their documentation, a tutorial and example bots are in",
+      "sdkLink": "the DPRA-Stock repository.",
+      "http": "Or from any language, over HTTP, with the key in the Authorization header:",
+      "install": "They are not on npm or PyPI yet: build them from the repository. For TypeScript (Node 18 or newer):",
+      "bot": "A bot that buys TLSC when it is 5% below yesterday's price, checking every minute:",
+      "sandbox": "To try a bot without spending coins, run the sandbox: a fake market on your own computer.",
+      "sandboxLink": "How to use the sandbox."
+    },
+    "endpoints": {
+      "title": "Endpoints",
+      "me": "Whose key it is, their coins, and whether the key can trade.",
+      "market": "Every company and its price, and whether trading is open.",
+      "company": "One company.",
+      "history": "A company's prices over the last hours, up to a year.",
+      "news": "The latest news, newest first, with how much it moved the price.",
+      "portfolio": "Your coins and shares, and what selling them would bring in.",
+      "trades": "Your own trades, newest first.",
+      "orders": "Buy or sell at once, with a JSON body:",
+      "leaderboard": "The citizens who have made the most from the market."
+    },
+    "rules": {
+      "title": "Rules",
+      "limit": "Each key may make 60 requests a minute. The market moves once a minute, so asking more often tells a bot nothing new.",
+      "same": "Bots trade at the same prices, with the same 1% levy and limits, as citizens on the site.",
+      "secret": "A key is as good as your password for the market: never share it or put it in public code. Delete a key you no longer use.",
+      "errors": "Errors answer JSON with a code and a message:"
+    }
+  }
 }

@@ -1,6 +1,6 @@
 import type { WornHat } from "@/lib/cosmetics/hats";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LogoutButton } from "@/components/layout/LogoutButton";
@@ -111,6 +111,19 @@ export default async function ProfilePage({
           {t("inviteHint")}
         </p>
         <InviteForm alreadyInvited={profile!.invited_by !== null} />
+      </PosterCard>
+
+      <PosterCard className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="font-display text-sm uppercase tracking-widest text-party-red">{t("proposals.title")}</p>
+          <p className="text-sm text-party-cream/60">{t("proposals.body")}</p>
+        </div>
+        <Link
+          href="/proposals"
+          className="font-display whitespace-nowrap border border-party-red px-4 py-2 text-xs uppercase tracking-widest text-party-cream hover:bg-party-red"
+        >
+          {t("proposals.cta")}
+        </Link>
       </PosterCard>
 
       <LogoutButton />

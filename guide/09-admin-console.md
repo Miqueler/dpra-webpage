@@ -12,7 +12,7 @@ bulk gifts and feature switches need
 | Citizens | `/admin/citizens` | The register, searchable and sortable; each citizen's file is a page of its own |
 | Gifts | `/admin/gifts` | Coins and crates for many citizens at once |
 | Switches | `/admin/switches` | Opening and closing parts of the site |
-| Proposals | `/admin/proposals` | Badge proposals to review; the tab counts the waiting ones |
+| Proposals | `/admin/proposals` | Citizens' proposals and badge proposals to review, and rewards for implemented ones; the tab counts the waiting ones |
 | Activity | `/admin/activity` | The latest coin movements, filtered by reason, and the latest ATZAR rolls |
 
 ## Overview: the statistics
@@ -88,3 +88,30 @@ Every feature starts open. The switches are the rows of the
 
 The online ATZAR machine and email login keep their own switches, now on
 the same tab.
+
+## Proposals
+
+Citizens propose anything for the site on `/proposals`, linked from the footer
+and their profile: a game, a feature, a hat, a change to the market or to
+ATZAR, or something else. ATZAR badges keep their own form, on `/atzar/badges`.
+A citizen may have 5 proposals waiting at once, and can withdraw one until it
+is reviewed. Only the citizen and the admins see a proposal.
+
+The **Proposals** tab lists citizens' proposals first, then badge proposals,
+the waiting ones first in each. For a citizen's proposal an admin can:
+
+- **Approve** or **Reject** it, or put it **Back to review**, as with badges;
+- mark it **Implemented** once it is on the site;
+- **Reward** its citizen with 1 to 10,000 coins. This marks it implemented
+  too, and can be done only once: after that its status stays implemented,
+  though it can still be deleted. An admin cannot reward their own proposal.
+
+Rewards are paid through the ledger with the reason "Proposal implemented"
+(`proposal_reward`), with the proposal's title as the note, so they show in
+**Activity** and in the economy figures. The citizen sees the reward on
+`/proposals`. Nothing is built automatically: an approved proposal is a
+starting point for a change to the code.
+
+Migration `0037_proposals.sql` adds the `proposals` table and the functions
+`review_proposal()` and `reward_proposal()`.
+

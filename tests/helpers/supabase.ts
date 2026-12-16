@@ -12,6 +12,8 @@ const CHAIN_METHODS = [
   "upsert",
   "delete",
   "eq",
+  "in",
+  "lt",
   "order",
   "limit",
   "single",

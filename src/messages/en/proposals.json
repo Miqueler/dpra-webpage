@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Ministry of Truth · Suggestion Box",
+  "title": "Proposals",
+  "intro": "Propose anything for the Republic's site: a game, a feature, a hat, a change to the market. The Commissariat reviews every proposal, and may reward you with coins once yours is implemented.",
+  "badgesElsewhere": "A new ATZAR badge?",
+  "badgesLink": "Propose it with the badge proposals.",
+  "categories": {
+    "game": "A game",
+    "feature": "A feature",
+    "cosmetic": "Hats and cosmetics",
+    "market": "The stock market",
+    "atzar": "ATZAR",
+    "other": "Something else"
+  },
+  "form": {
+    "heading": "New proposal",
+    "category": "About",
+    "title": "Title",
+    "titlePlaceholder": "e.g. A weekly chess tournament",
+    "description": "Description",
+    "descriptionPlaceholder": "What should it do, and why would citizens like it?",
+    "submit": "Submit for review",
+    "sent": "Proposal sent. The Commissariat will review it.",
+    "tooMany": "You already have 5 proposals waiting for review. Wait until some are reviewed.",
+    "failed": "The proposal could not be sent. Try again."
+  },
+  "mine": {
+    "title": "Your proposals",
+    "empty": "You have not proposed anything yet.",
+    "withdraw": "Withdraw",
+    "confirmWithdraw": "Withdraw the proposal \"{title}\"?",
+    "withdrawFailed": "Could not withdraw it.",
+    "acceptedHint": "Approved: it may be built in a coming update.",
+    "implementedHint": "Implemented: it is on the site.",
+    "rewarded": "Implemented, and rewarded with {coins}¤. Thank you, comrade."
+  },
+  "status": {
+    "pending": "Under review",
+    "accepted": "Approved",
+    "rejected": "Rejected",
+    "implemented": "Implemented"
+  }
+}

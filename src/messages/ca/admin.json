@@ -147,7 +147,8 @@
     "hat_listing": "Barret anunciat a preu negatiu",
     "practice_reward": "Enigma de pràctica resolt",
     "roll_prize": "Premi de tirada d'ATZAR",
-    "roll_champion": "Millor tirada d'un dia o una setmana"
+    "roll_champion": "Millor tirada d'un dia o una setmana",
+    "proposal_reward": "Proposta implementada"
   },
   "stickers": {
     "title": "Assoliments",
@@ -383,6 +384,42 @@
       "invalid_number": "El número ha d'anar de 0 a 999999.",
       "invalid_message": "Escriu un missatge de fins a 280 caràcters.",
       "unknown_citizen": "Aquest ciutadà ja no existeix."
+    }
+  },
+  "proposals": {
+    "title": "Propostes",
+    "hint": "Tot el que els ciutadans proposen per al web, a part de les insígnies de l'ATZAR (a sota). Marca-la com a implementada quan estigui feta, i si vols recompensa el seu ciutadà amb monedes: un sol cop, i mai per una proposta teva.",
+    "empty": "Encara no hi ha propostes.",
+    "accept": "Aprova",
+    "implemented": "Implementada",
+    "reject": "Rebutja",
+    "reopen": "Torna a revisió",
+    "delete": "Esborra",
+    "confirmDelete": "Vols esborrar la proposta «{title}»?",
+    "rewardLabel": "Recompensa amb",
+    "reward": "Recompensa",
+    "rewardHint": "D'1 a {max} monedes. La marca com a implementada.",
+    "confirmReward": "Vols pagar {coins}¤ per «{title}» i marcar-la com a implementada? Només es pot fer un cop.",
+    "rewarded": "Recompensada amb {coins}¤ per {by}, {date}",
+    "errors": {
+      "already_rewarded": "Ja s'ha recompensat.",
+      "own_proposal": "No pots recompensar la teva pròpia proposta.",
+      "invalid_reward": "La recompensa ha de ser d'1 a 10000 monedes.",
+      "unknown_proposal": "Aquesta proposta ja no existeix."
+    },
+    "categories": {
+      "game": "Un joc",
+      "feature": "Una funció",
+      "cosmetic": "Barrets i cosmètics",
+      "market": "La borsa",
+      "atzar": "ATZAR",
+      "other": "Una altra cosa"
+    },
+    "status": {
+      "pending": "En revisió",
+      "accepted": "Aprovada",
+      "rejected": "Rebutjada",
+      "implemented": "Implementada"
     }
   }
 }

@@ -124,7 +124,12 @@ Easiest path (no CLI install needed):
    duplicate hat refunds back to what they were), then
    `supabase/migrations/0035_rigged_rolls.sql` (admins can set a citizen's
    next online ATZAR roll and a message, from the citizen's page in `/admin`;
-   that roll counts for nothing).
+   that roll counts for nothing), then
+   `supabase/migrations/0036_market_api.sql` (API keys, so bots can use the
+   stock market: see [the market bots guide](./11-market-bots.md)), then
+   `supabase/migrations/0037_proposals.sql` (citizens' proposals for the site,
+   and coin rewards for implemented ones: see
+   [the admin console guide](./09-admin-console.md#proposals)).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

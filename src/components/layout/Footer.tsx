@@ -14,6 +14,12 @@ export async function Footer() {
         </p>
         <p className="max-w-xl text-xs text-party-cream/50">{t("rights")}</p>
         <Link
+          href="/proposals"
+          className="text-xs uppercase tracking-widest text-party-cream/60 underline underline-offset-4 hover:text-party-cream"
+        >
+          {t("proposals")}
+        </Link>
+        <Link
           href="/privacy"
           className="text-xs uppercase tracking-widest text-party-cream/60 underline underline-offset-4 hover:text-party-cream"
         >

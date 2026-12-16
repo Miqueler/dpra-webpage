@@ -147,7 +147,8 @@
     "hat_listing": "Sombrero anunciado a precio negativo",
     "practice_reward": "Acertijo de práctica resuelto",
     "roll_prize": "Premio de tirada de ATZAR",
-    "roll_champion": "Mejor tirada de un día o una semana"
+    "roll_champion": "Mejor tirada de un día o una semana",
+    "proposal_reward": "Propuesta implementada"
   },
   "stickers": {
     "title": "Logros",
@@ -383,6 +384,42 @@
       "invalid_number": "El número debe ir de 0 a 999999.",
       "invalid_message": "Escribe un mensaje de hasta 280 caracteres.",
       "unknown_citizen": "Ese ciudadano ya no existe."
+    }
+  },
+  "proposals": {
+    "title": "Propuestas",
+    "hint": "Todo lo que los ciudadanos proponen para la web, aparte de las insignias de ATZAR (abajo). Márcala como implementada cuando esté hecha, y si quieres recompensa a su ciudadano con monedas: una sola vez, y nunca por una propuesta tuya.",
+    "empty": "Aún no hay propuestas.",
+    "accept": "Aprobar",
+    "implemented": "Implementada",
+    "reject": "Rechazar",
+    "reopen": "Volver a revisión",
+    "delete": "Borrar",
+    "confirmDelete": "¿Borrar la propuesta «{title}»?",
+    "rewardLabel": "Recompensar con",
+    "reward": "Recompensar",
+    "rewardHint": "De 1 a {max} monedas. La marca como implementada.",
+    "confirmReward": "¿Pagar {coins}¤ por «{title}» y marcarla como implementada? Solo se puede hacer una vez.",
+    "rewarded": "Recompensada con {coins}¤ por {by}, {date}",
+    "errors": {
+      "already_rewarded": "Ya se ha recompensado.",
+      "own_proposal": "No puedes recompensar tu propia propuesta.",
+      "invalid_reward": "La recompensa debe ser de 1 a 10000 monedas.",
+      "unknown_proposal": "Esa propuesta ya no existe."
+    },
+    "categories": {
+      "game": "Un juego",
+      "feature": "Una función",
+      "cosmetic": "Sombreros y cosméticos",
+      "market": "La bolsa",
+      "atzar": "ATZAR",
+      "other": "Otra cosa"
+    },
+    "status": {
+      "pending": "En revisión",
+      "accepted": "Aprobada",
+      "rejected": "Rechazada",
+      "implemented": "Implementada"
     }
   }
 }

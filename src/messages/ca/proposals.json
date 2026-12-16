@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Ministeri de la Veritat · Bústia de suggeriments",
+  "title": "Propostes",
+  "intro": "Proposa qualsevol cosa per al web de la República: un joc, una funció, un barret, un canvi al mercat. El Comissariat revisa cada proposta, i et pot recompensar amb monedes quan la teva s'implementi.",
+  "badgesElsewhere": "Una insígnia nova per a l'ATZAR?",
+  "badgesLink": "Proposa-la amb les propostes d'insígnies.",
+  "categories": {
+    "game": "Un joc",
+    "feature": "Una funció",
+    "cosmetic": "Barrets i cosmètics",
+    "market": "La borsa",
+    "atzar": "ATZAR",
+    "other": "Una altra cosa"
+  },
+  "form": {
+    "heading": "Nova proposta",
+    "category": "Sobre",
+    "title": "Títol",
+    "titlePlaceholder": "p. ex. Un torneig setmanal d'escacs",
+    "description": "Descripció",
+    "descriptionPlaceholder": "Què hauria de fer i per què agradaria als ciutadans?",
+    "submit": "Envia a revisió",
+    "sent": "Proposta enviada. El Comissariat la revisarà.",
+    "tooMany": "Ja tens 5 propostes esperant revisió. Espera que se'n revisin algunes.",
+    "failed": "No s'ha pogut enviar la proposta. Torna-ho a provar."
+  },
+  "mine": {
+    "title": "Les teves propostes",
+    "empty": "Encara no has proposat res.",
+    "withdraw": "Retira",
+    "confirmWithdraw": "Vols retirar la proposta «{title}»?",
+    "withdrawFailed": "No s'ha pogut retirar.",
+    "acceptedHint": "Aprovada: es pot construir en una propera actualització.",
+    "implementedHint": "Implementada: ja és al web.",
+    "rewarded": "Implementada i recompensada amb {coins}¤. Gràcies, camarada."
+  },
+  "status": {
+    "pending": "En revisió",
+    "accepted": "Aprovada",
+    "rejected": "Rebutjada",
+    "implemented": "Implementada"
+  }
+}

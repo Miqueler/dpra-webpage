@@ -60,6 +60,11 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
           <li>{t("rules.levy")}</li>
         </ul>
       </details>
+      <p className="-mt-4 mb-8 text-sm">
+        <Link href="/games/market/bots" className="text-party-red underline underline-offset-4">
+          {t("bots.link")}
+        </Link>
+      </p>
 
       {!open && (
         <p className="mb-6 max-w-3xl border border-party-red/60 px-4 py-3 text-sm text-party-red">{t("closed")}</p>
