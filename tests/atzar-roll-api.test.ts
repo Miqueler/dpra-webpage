@@ -5,13 +5,12 @@ import { POST as roll } from "@/app/api/atzar/roll/route";
 import { MAX_ROLL } from "@/lib/atzar/badges";
 import { evaluateRoll, tierAchievement } from "@/lib/atzar/machine";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/supabase/server";
 import { fakeQuery, fakeSupabase, routeTables, type FakeSupabase } from "./helpers/supabase";
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn(), getAuthUser: vi.fn() }));
 
-let session: FakeSupabase;
 let admin: FakeSupabase;
 
 function post(body: unknown = { locale: "en" }) {
@@ -23,9 +22,8 @@ function post(body: unknown = { locale: "en" }) {
 }
 
 beforeEach(() => {
-  session = fakeSupabase();
   admin = fakeSupabase();
-  session.auth.getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null } as never);
+  vi.mocked(getAuthUser).mockResolvedValue({ data: { user: { id: "u1" } }, error: null } as never);
   admin.rpc.mockImplementation((async (name: string, args: { sticker_ids?: string[]; roll_tier?: string }) =>
     name === "award_stickers"
       ? { data: args.sticker_ids, error: null }
@@ -33,13 +31,12 @@ beforeEach(() => {
         ? { data: ROLL_PRIZES[args.roll_tier as keyof typeof ROLL_PRIZES], error: null }
         : { data: "free", error: null }) as never);
   routeTables(admin, { atzar_settings: fakeQuery({ data: { online_enabled: true } }) });
-  vi.mocked(createClient).mockResolvedValue(session as never);
   vi.mocked(createAdminClient).mockReturnValue(admin as never);
 });
 
 describe("POST /api/atzar/roll", () => {
   it("refuses a visitor without rolling anything", async () => {
-    session.auth.getUser.mockResolvedValue({ data: { user: null }, error: null });
+    vi.mocked(getAuthUser).mockResolvedValue({ data: { user: null }, error: null } as never);
     const response = await roll(post());
     expect(response.status).toBe(401);
     expect(admin.rpc).not.toHaveBeenCalled();

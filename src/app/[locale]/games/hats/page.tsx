@@ -1,15 +1,12 @@
-import Image from "next/image";
-import { clsx } from "clsx";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { HATS, RARITIES, RARITY_ORDER, hatById, hatImage } from "@/lib/cosmetics/hats";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
+import { HATS, RARITY_ORDER, hatById } from "@/lib/cosmetics/hats";
 import { closedFeatures } from "@/lib/features";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
-import { Avatar } from "@/components/cosmetics/Avatar";
 import { HatCrafter, type SpareHat } from "@/components/cosmetics/HatCrafter";
 import { SellHatForm } from "@/components/cosmetics/SellHatForm";
-import { HatListingButton } from "@/components/cosmetics/HatListingButton";
+import { HatMarketList, type MarketListingRow } from "@/components/cosmetics/HatMarketList";
 import { wornHats } from "@/lib/cosmetics/worn";
 
 /** Listings shown on the market. */
@@ -20,10 +17,9 @@ export default async function HatExchangePage({ params }: { params: Promise<{ lo
   setRequestLocale(locale);
 
   const t = await getTranslations("games.exchange");
-  const tHats = await getTranslations("games.hats");
   const tBack = await getTranslations("games.stickers.album");
   const supabase = await createClient();
-  const [{ data: auth }, closed] = await Promise.all([supabase.auth.getUser(), closedFeatures(supabase)]);
+  const [{ data: auth }, closed] = await Promise.all([getAuthUser(), closedFeatures(supabase)]);
 
   const back = (
     <Link
@@ -52,9 +48,10 @@ export default async function HatExchangePage({ params }: { params: Promise<{ lo
   }
 
   const me = auth.user.id;
-  const [{ data: profile }, { data: mine }, { data: listingRows }] = await Promise.all([
+  const [{ data: profile }, { data: mine }, { data: finishRows }, { data: listingRows }] = await Promise.all([
     supabase.from("profiles").select("coins, is_admin").eq("id", me).single(),
     supabase.from("citizen_hats").select("hat, copies").eq("user_id", me),
+    supabase.from("citizen_hat_finishes").select("hat, finish").eq("user_id", me),
     supabase.from("hat_listings").select("*").order("created_at", { ascending: false }).limit(MARKET_LIMIT),
   ]);
   const coins = profile?.coins ?? 0;
@@ -81,8 +78,19 @@ export default async function HatExchangePage({ params }: { params: Promise<{ lo
   const seller = new Map((sellers ?? []).map((s) => [s.id, s]));
   const isClosed = closed.has("hat_exchange");
 
-  const priceLabel = (price: number) =>
-    price > 0 ? t("listing.price", { coins: price }) : price === 0 ? t("listing.free") : t("listing.paid", { coins: -price });
+  const marketListings: MarketListingRow[] = listings.map((listing) => {
+    const by = seller.get(listing.seller);
+    return {
+      id: listing.id,
+      hat: listing.hat,
+      price: listing.price,
+      sellerId: listing.seller,
+      sellerUsername: by?.username ?? "—",
+      sellerAvatarUrl: by?.avatar_url ?? null,
+      sellerHat: hats.get(listing.seller) ?? null,
+      isOwn: listing.seller === me,
+    };
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-8">
@@ -110,7 +118,7 @@ export default async function HatExchangePage({ params }: { params: Promise<{ lo
         {isClosed ? (
           <p className="text-sm text-party-cream/50">{t("closedShort")}</p>
         ) : (
-          <SellHatForm owned={owned.map(({ hat, copies }) => ({ hat, copies }))} />
+          <SellHatForm owned={owned.map(({ hat, copies }) => ({ hat, copies }))} finishes={finishRows ?? []} />
         )}
       </PosterCard>
 
@@ -121,75 +129,7 @@ export default async function HatExchangePage({ params }: { params: Promise<{ lo
             {t("market.count", { count: listings.length })}
           </p>
         </div>
-        {listings.length === 0 ? (
-          <PosterCard>
-            <p className="text-sm text-party-cream/60">{t("market.empty")}</p>
-          </PosterCard>
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {listings.map((listing) => {
-              const hat = hatById(listing.hat)!;
-              const name = tHats(`names.${hat.id}`);
-              const by = seller.get(listing.seller);
-              const own = listing.seller === me;
-              return (
-                <li
-                  key={listing.id}
-                  className={clsx("flex items-center gap-4 border bg-party-black-soft p-3", RARITIES[hat.rarity].border)}
-                >
-                  <Image src={hatImage(hat.id)} alt="" width={56} height={56} unoptimized className="h-14 w-14 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-party-cream">{name}</p>
-                    <p className={clsx("text-[10px] uppercase tracking-[0.3em]", RARITIES[hat.rarity].text)}>
-                      {tHats(`rarities.${hat.rarity}`)}
-                    </p>
-                    <p
-                      className={clsx(
-                        "font-display mt-1 text-sm",
-                        listing.price < 0 ? "text-emerald-300" : "text-atzar-gold",
-                      )}
-                    >
-                      {priceLabel(listing.price)}
-                    </p>
-                    <p className="mt-1 flex items-center gap-2 truncate text-xs text-party-cream/50">
-                      <Avatar
-                        src={by?.avatar_url ?? null}
-                        username={by?.username ?? "?"}
-                        hat={hats.get(listing.seller) ?? null}
-                        size={20}
-                      />
-                      {own ? t("listing.yours") : (by?.username ?? "—")}
-                    </p>
-                  </div>
-                  {own || isAdmin ? (
-                    <div className="flex flex-col items-end gap-2">
-                      {!own && !isClosed && (
-                        <HatListingButton
-                          listing={listing.id}
-                          name={name}
-                          price={listing.price}
-                          action="buy"
-                          affordable={coins >= listing.price}
-                        />
-                      )}
-                      <HatListingButton listing={listing.id} name={name} price={listing.price} action="withdraw" />
-                    </div>
-                  ) : (
-                    !isClosed && (
-                      <HatListingButton
-                        listing={listing.id}
-                        name={name}
-                        price={listing.price}
-                        action="buy"
-                        affordable={coins >= listing.price}
-                      />
-                    )
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <HatMarketList listings={marketListings} coins={coins} isAdmin={isAdmin} isClosed={isClosed} />
       </section>
     </div>
   );

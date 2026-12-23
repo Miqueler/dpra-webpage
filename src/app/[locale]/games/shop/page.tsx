@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { SHOP_STICKERS } from "@/lib/cosmetics/catalog";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { BuyStickerButton } from "@/components/cosmetics/BuyStickerButton";
@@ -13,7 +13,7 @@ export default async function StickerShopPage({ params }: { params: Promise<{ lo
 
   const t = await getTranslations("games.stickers");
   const supabase = await createClient();
-  const [{ data: auth }, open] = await Promise.all([supabase.auth.getUser(), featureOpen(supabase, "shop")]);
+  const [{ data: auth }, open] = await Promise.all([getAuthUser(), featureOpen(supabase, "shop")]);
 
   let coins: number | null = null;
   let owned = new Set<string>();

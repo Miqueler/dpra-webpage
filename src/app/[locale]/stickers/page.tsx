@@ -2,7 +2,7 @@ import Image from "next/image";
 import { clsx } from "clsx";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { AddConquest } from "@/components/stickers/AddConquest";
@@ -37,7 +37,7 @@ export default async function StickersPage({
 
   const t = await getTranslations("stickers");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
 
   if (!auth.user) {
     return (

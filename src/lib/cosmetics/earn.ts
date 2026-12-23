@@ -1,6 +1,6 @@
-import type { InterrogationMove, InterrogationView } from "@/lib/games/interrogation";
+import { suspicion, type InterrogationMove, type InterrogationView } from "@/lib/games/interrogation";
 import { MAX_LETTERS, type NewspeakView } from "@/lib/games/newspeak";
-import type { Operator, QuotaMove, QuotaView } from "@/lib/games/quota";
+import { EXTRA_OPERATORS, FUNCTIONS, OPERATORS, type Operator, type QuotaMove, type QuotaStep, type QuotaView } from "@/lib/games/quota";
 import type { GameSlug } from "@/lib/games/registry";
 import type { GameStatus } from "@/lib/games/types";
 
@@ -16,6 +16,12 @@ export const FAST_INTERROGATION = 12;
 
 /** Guesses or fewer to solve Newspeak quickly. */
 export const QUICK_NEWSPEAK = 2;
+
+/** Suspects still open, at least this many, to win the Interrogation on a longshot. */
+export const LONGSHOT_SUSPECTS = 20;
+
+/** An operator or function's identifier, from one step of a Five-Year Plan. */
+const stepId = (step: QuotaStep) => ("op" in step ? step.op : step.fn);
 
 /**
  * The stickers a game, as it stands after its moves, has earned. Stickers
@@ -50,6 +56,11 @@ export function stickersEarned(
     if (turns.length <= FAST_INTERROGATION) earned.push("interrogation-fast");
     const accusations = (moves as InterrogationMove[]).filter((m) => m.kind === "accuse").length;
     if (accusations === 1) earned.push("interrogation-one-shot");
+    // Suspects still open right before the winning accusation: a guess could
+    // have gone the other way just as easily.
+    const open = suspicion(turns.slice(0, -1)).filter((run) => run.count < 2);
+    const openCount = open.reduce((sum, run) => sum + (run.to - run.from + 1), 0);
+    if (openCount >= LONGSHOT_SUSPECTS) earned.push("interrogation-longshot");
   } else if (slug === "newspeak" && won) {
     earned.push("newspeak-won");
     if ((state.view as NewspeakView).guesses.length <= QUICK_NEWSPEAK) earned.push("newspeak-quick");
@@ -79,10 +90,30 @@ export function practiceAchievementsEarned(
   if (slug === "quota") {
     const steps = (state.view as QuotaView).steps;
     const basic = new Set<string>(Object.keys(OPERATOR_STICKERS));
-    if (steps.some((step) => !("op" in step) || !basic.has(step.op))) earned.push("practice-quota-extra");
+    const isExtra = (step: QuotaStep) => !("op" in step) || !basic.has(step.op);
+    if (steps.some(isExtra)) earned.push("practice-quota-extra");
+    if (steps.length > 0 && steps.every(isExtra)) earned.push("practice-quota-only-extra");
+
+    // Every extra operator and function exactly once, and exactly two of the
+    // four basic ones, each exactly once: eleven steps, nothing repeated.
+    const counts = new Map<string, number>();
+    for (const step of steps) {
+      const id = stepId(step);
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    const extraIds: string[] = [...EXTRA_OPERATORS, ...FUNCTIONS];
+    const everyExtraOnce = extraIds.every((id) => counts.get(id) === 1);
+    const basicUsed = OPERATORS.filter((id) => (counts.get(id) ?? 0) > 0);
+    const basicOnceEach = basicUsed.every((id) => counts.get(id) === 1);
+    if (everyExtraOnce && basicUsed.length === 2 && basicOnceEach && counts.size === extraIds.length + 2) {
+      earned.push("practice-quota-exact");
+    }
   } else if (slug === "newspeak") {
     const view = state.view as NewspeakView;
-    if ((view.answer?.length ?? 0) > MAX_LETTERS) earned.push("practice-newspeak-long");
+    if ((view.answer?.length ?? 0) > MAX_LETTERS) {
+      earned.push("practice-newspeak-long");
+      if (view.guesses.length <= QUICK_NEWSPEAK) earned.push("practice-newspeak-long-quick");
+    }
   }
   return earned;
 }

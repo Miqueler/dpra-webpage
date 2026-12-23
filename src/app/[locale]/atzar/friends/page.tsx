@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { AddFriendForm } from "@/components/atzar/AddFriendForm";
 import { AcceptFriendButton } from "@/components/atzar/AcceptFriendButton";
@@ -19,7 +19,7 @@ export default async function AtzarFriendsPage({
   setRequestLocale(locale);
 
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   if (!auth.user) {
     redirect({ href: "/login", locale });
   }

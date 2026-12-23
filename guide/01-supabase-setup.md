@@ -129,7 +129,9 @@ Easiest path (no CLI install needed):
    stock market: see [the market bots guide](./11-market-bots.md)), then
    `supabase/migrations/0037_proposals.sql` (citizens' proposals for the site,
    and coin rewards for implemented ones: see
-   [the admin console guide](./09-admin-console.md#proposals)).
+   [the admin console guide](./09-admin-console.md#proposals)), then
+   `supabase/migrations/0038_multi_rolls.sql` (buying several ATZAR rolls in
+   one purchase, and the 3x roll on the online machine).
    Run the files in number order.
 
 ### Alternative: Supabase CLI

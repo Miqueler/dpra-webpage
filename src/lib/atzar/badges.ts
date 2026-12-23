@@ -1318,6 +1318,22 @@ export const BADGES: Badge[] = [
     examples: { yes: [411439, 512213, 1221], no: [123456, 121, 987654] },
   },
   {
+    id: "DOUBLE_PALINDROME",
+    emoji: "👯",
+    name: "Double Palindrome",
+    description: tr(
+      "Split in half, each half reads the same forwards and backwards (abacdc).",
+      "Partido por la mitad, cada mitad se lee igual del derecho que del revés (abacdc).",
+      "Partit per la meitat, cada meitat es llegeix igual del dret que del revés (abacdc).",
+    ),
+    check: ({ s }) =>
+      s.length >= 4 &&
+      s.length % 2 === 0 &&
+      isPalindrome(s.slice(0, s.length / 2)) &&
+      isPalindrome(s.slice(s.length / 2)),
+    examples: { yes: [1122, 7700, 121343], no: [1234, 1221, 100] },
+  },
+  {
     id: "ECHO",
     emoji: "📣",
     name: "Echo",
@@ -1590,6 +1606,15 @@ export const BADGES: Badge[] = [
     note: tr("The seconds in a day.", "Los segundos que tiene un día.", "Els segons que té un dia."),
   }),
   exactly("FOOTBALL_17776", "🏈", "17776", [17776]),
+  contains("ALONSO", "🏎️", "Alonso", "33", {
+    family: "ALONSO",
+    note: tr(
+      "Fernando Alonso's number in Formula 1.",
+      "El número de Fernando Alonso en la Fórmula 1.",
+      "El número de Fernando Alonso a la Fórmula 1.",
+    ),
+  }),
+  exactly("ALONSO_EXACT", "🏎️", "Exact Alonso", [33], { family: "ALONSO" }),
   {
     id: "ULTIMEME",
     emoji: "😂",

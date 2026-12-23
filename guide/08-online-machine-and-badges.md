@@ -13,6 +13,13 @@ digits stop one by one,
 from the first to the last, and then the badges the number earns appear, the
 cheapest first.
 
+**Roll ×3** rolls three numbers at once. It spends three rolls (the free one
+counts), and either all three are recorded or none are. Each number is scored,
+paid and ranked like any other roll. If an admin has rigged the citizen's next
+roll, it is the first of the three and costs nothing, as usual. Citizens can
+buy 1, 3, 5 or 10 rolls in one purchase; like the free roll, they are only good
+for the day they are bought. Both need migration `0038_multi_rolls.sql`.
+
 ## Switching it on and off
 
 Run `supabase/migrations/0007_online_machine.sql` and then

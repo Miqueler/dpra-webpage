@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { STICKER_GROUPS, STICKERS } from "@/lib/cosmetics/catalog";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { StickerArt } from "@/components/cosmetics/StickerArt";
@@ -11,7 +11,7 @@ export default async function StickerAlbumPage({ params }: { params: Promise<{ l
 
   const t = await getTranslations("games.stickers");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
 
   let owned = new Set<string>();
   if (auth.user) {

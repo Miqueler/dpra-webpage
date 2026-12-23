@@ -5,12 +5,12 @@ import { gameDay } from "@/lib/games/day";
 import { newspeak } from "@/lib/games/newspeak";
 import { puzzleFor } from "@/lib/games/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { fakeQuery, fakeSupabase, routeTables, type FakeQuery, type FakeSupabase } from "./helpers/supabase";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn(), getAuthUser: vi.fn() }));
 
 let session: FakeSupabase;
 let admin: FakeSupabase;
@@ -25,7 +25,7 @@ function call(game: string, body: unknown) {
 }
 
 function signIn(id: string | null) {
-  session.auth.getUser.mockResolvedValue({ data: { user: id ? { id } : null }, error: null } as never);
+  vi.mocked(getAuthUser).mockResolvedValue({ data: { user: id ? { id } : null }, error: null } as never);
 }
 
 beforeEach(() => {

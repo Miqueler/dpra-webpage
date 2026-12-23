@@ -7,7 +7,7 @@ import { checkMove, replay, type GameState } from "@/lib/games/server";
 import { MoveError, type PuzzleSource } from "@/lib/games/types";
 import { practiceAchievementsEarned, stickersEarned } from "@/lib/cosmetics/earn";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { featureOpen } from "@/lib/features";
 
 type Body = {
@@ -128,7 +128,7 @@ async function awardPractice(
   locale: Locale,
   state: GameState,
 ): Promise<string[]> {
-  const { data: auth } = await (await createClient()).auth.getUser();
+  const { data: auth } = await getAuthUser();
   if (!auth.user) return [];
   const admin = createAdminClient();
   // The same id is a different puzzle in another language or with the options.
@@ -146,7 +146,7 @@ async function awardPractice(
 
 async function daily(slug: GameSlug, requested: Locale, body: Body) {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   if (!auth.user) return fail("unauthorized", 401);
 
   const day = gameDay();

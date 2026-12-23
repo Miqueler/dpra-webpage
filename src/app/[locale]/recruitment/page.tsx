@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/supabase/server";
 
 export default async function RecruitmentPage({
   params,
@@ -11,8 +11,7 @@ export default async function RecruitmentPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("recruitment");
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   const enlisted = Boolean(auth.user);
 
   const benefitItems = t.raw("benefits.items") as string[];

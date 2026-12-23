@@ -722,6 +722,13 @@ export type Database = {
         };
         Returns: "free" | "paid" | "disabled" | "no_rolls";
       };
+      record_online_plays: {
+        Args: {
+          target_user: string;
+          plays: { score: number; payload: Record<string, unknown> }[];
+        };
+        Returns: ("free" | "paid" | "disabled" | "no_rolls")[];
+      };
       can_post_bulletin: {
         Args: { target_user: string };
         Returns: boolean;
@@ -966,6 +973,10 @@ export type Database = {
       };
       buy_roll: {
         Args: Record<string, never>;
+        Returns: undefined;
+      };
+      buy_rolls: {
+        Args: { quantity: number };
         Returns: undefined;
       };
     };

@@ -375,6 +375,40 @@ describe("buy_roll", () => {
   });
 });
 
+describe("buy_rolls", () => {
+  const extraRolls = async (id: string) =>
+    (await db.admin<{ extra_rolls: number }>("select extra_rolls from daily_rolls where user_id = $1", [id]))[0]
+      ?.extra_rolls;
+
+  it("buys several rolls in one purchase, on top of earlier ones", async () => {
+    const { id } = await citizen();
+    await db.admin("update profiles set coins = 100 where id = $1", [id]);
+    await db.as(id, "select buy_roll()");
+    await db.as(id, "select buy_rolls(3)");
+
+    expect(await extraRolls(id)).toBe(4);
+    expect((await db.profile(id)).coins).toBe(20);
+    expect(await db.ledger(id)).toContainEqual([-60, "roll_purchase"]);
+  });
+
+  it("buys none when the citizen cannot pay for all", async () => {
+    const { id } = await citizen(); // 50 coins
+    await expect(db.as(id, "select buy_rolls(3)")).rejects.toThrow(/Insufficient coins/);
+    expect(await extraRolls(id)).toBeUndefined();
+    expect((await db.profile(id)).coins).toBe(50);
+  });
+
+  it.each(["0", "-5", "101", "null", "2147483647"])("refuses a quantity of %s", async (quantity) => {
+    const { id } = await citizen();
+    await expect(db.as(id, `select buy_rolls(${quantity})`)).rejects.toThrow(/between 1 and 100/);
+    expect((await db.profile(id)).coins).toBe(50);
+  });
+
+  it("sells nothing to a visitor", async () => {
+    await expect(db.as(null, "select buy_rolls(1)")).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe("redeem_invite", () => {
   it("pays 25 coins to both the new citizen and their sponsor", async () => {
     const sponsor = await citizen("sponsor");
@@ -903,6 +937,49 @@ describe("the online machine", () => {
       [me.id],
     );
     expect(roll).toEqual({ free_roll_used: true, extra_rolls: 0 });
+  });
+
+  describe("several rolls at once", () => {
+    async function playMany(userId: string, scores: number[]) {
+      const [{ outcome }] = await db.admin<{ outcome: string[] }>(
+        "select record_online_plays($1, $2::text::jsonb) as outcome",
+        [userId, JSON.stringify(scores.map((score) => ({ score, payload: { number: score } })))],
+      );
+      return outcome;
+    }
+
+    it("spends and records all of them, the free roll first", async () => {
+      await switchMachine(true);
+      const me = await citizen();
+      await db.as(me.id, "select buy_rolls(2)");
+
+      expect(await playMany(me.id, [10, 20, 30])).toEqual(["free", "paid", "paid"]);
+      const recorded = await plays(me.id);
+      expect(recorded).toHaveLength(3);
+      expect(recorded).toContainEqual({ score: 20, source: "online", payload: { number: 20 } });
+      expect(await playMany(me.id, [40])).toEqual(["no_rolls"]);
+    });
+
+    it("spends and records none when there are too few rolls", async () => {
+      await switchMachine(true);
+      const me = await citizen();
+      await db.as(me.id, "select buy_roll()");
+
+      expect(await playMany(me.id, [10, 20, 30])).toEqual(["no_rolls"]);
+      expect(await plays(me.id)).toEqual([]);
+      expect(
+        await db.admin("select free_roll_used, extra_rolls from daily_rolls where user_id = $1", [me.id]),
+      ).toEqual([{ free_roll_used: false, extra_rolls: 1 }]);
+    });
+
+    it("does nothing while switched off, and is not for citizens to call", async () => {
+      await switchMachine(false);
+      const me = await citizen();
+      expect(await playMany(me.id, [10])).toEqual(["disabled"]);
+      await expect(
+        db.as(me.id, "select record_online_plays($1, '[]')", [me.id]),
+      ).rejects.toThrow(/permission denied/);
+    });
   });
 
   it("shares the daily roll with the physical machine", async () => {
@@ -1463,6 +1540,18 @@ describe("sticker spots", () => {
       sticker_count: 3,
     });
     expect(await db.as(null, "select * from sticker_spots where id = $1", [id])).toEqual([]);
+  });
+
+  it("awards a sticker for putting a sticker up, once", async () => {
+    const me = await citizen("sticker");
+    await report(me.id, await upload(me.id));
+    expect(await db.admin("select sticker from citizen_stickers where user_id = $1", [me.id])).toEqual([
+      { sticker: "territory-sticker" },
+    ]);
+    await report(me.id, await upload(me.id));
+    expect(await db.admin("select sticker from citizen_stickers where user_id = $1", [me.id])).toEqual([
+      { sticker: "territory-sticker" },
+    ]);
   });
 
   it("counts one sticker when no number is given", async () => {
@@ -2693,6 +2782,40 @@ describe("the stock market", () => {
     expect(history.length).toBeGreaterThan(10);
     expect(history.length).toBeLessThanOrEqual(481);
   });
+
+  async function stickersOf(userId: string) {
+    const rows = await db.admin<{ sticker: string }>(
+      "select sticker from citizen_stickers where user_id = $1 order by sticker",
+      [userId],
+    );
+    return rows.map((r) => r.sticker);
+  }
+
+  it("awards profit milestones as they're crossed, trade by trade", async () => {
+    const me = await investor();
+    // A trade's own coins and shares are not otherwise checked here: only
+    // their running total, same as market_leaderboard's profit.
+    const trade = (coins: number) =>
+      db.admin("insert into market_trades (user_id, symbol, shares, coins, price) values ($1, 'LOTT', -1, $2, 10)", [
+        me.id,
+        coins,
+      ]);
+
+    await trade(-50); // profit so far: +50
+    expect(await stickersOf(me.id)).toEqual([]);
+    await trade(-60); // +110
+    expect(await stickersOf(me.id)).toEqual(["market-profit-100"]);
+    await trade(-1000); // +1110
+    expect(await stickersOf(me.id)).toEqual(["market-profit-100", "market-profit-1000"]);
+    await trade(-1000000); // well past a million
+    expect(await stickersOf(me.id)).toEqual(["market-profit-100", "market-profit-1000", "market-profit-1000000"]);
+  });
+
+  it("awards diversified for holding a share of every company", async () => {
+    const me = await investor(1_000_000);
+    for (const symbol of SYMBOLS) await db.as(me.id, "select * from market_buy($1, 1)", [symbol]);
+    expect(await stickersOf(me.id)).toContain("market-all-companies");
+  });
 });
 
 describe("practice wins", () => {
@@ -2735,6 +2858,14 @@ describe("the hat exchange", () => {
     return (await db.profile(userId)).coins;
   }
 
+  async function stickers(userId: string) {
+    const rows = await db.admin<{ sticker: string }>(
+      "select sticker from citizen_stickers where user_id = $1 order by sticker",
+      [userId],
+    );
+    return rows.map((r) => r.sticker);
+  }
+
   async function withExchangeClosed(run: () => Promise<void>) {
     const admin = await commissar();
     await db.as(admin.id, "select set_feature('hat_exchange', false)");
@@ -2768,6 +2899,8 @@ describe("the hat exchange", () => {
       expect(after.get("billed-cap")).toBe(1 + plus("billed-cap"));
       expect(after.get("winter-hat")).toBe(1 + plus("winter-hat"));
       expect([...after.values()].reduce((a, b) => a + b, 0)).toBe(3);
+
+      expect(await stickers(me.id)).toEqual(["hat-craft", `hat-${row.crafted_rarity}`].sort());
     });
 
     it("goes up a rarity some of the time, and not every time", async () => {
@@ -2837,6 +2970,9 @@ describe("the hat exchange", () => {
       expect(await db.ledger(seller.id)).toContainEqual([60, "hat_sale"]);
       expect(await db.admin("select * from hat_listings where id = $1", [listing])).toEqual([]);
       await expect(buy(buyer.id, listing)).rejects.toThrow(/unknown_listing/);
+
+      expect(await stickers(buyer.id)).toEqual(["hat-buy", "hat-rare"]);
+      expect(await stickers(seller.id)).toEqual(["hat-sell"]);
     });
 
     it("takes a negative price from the seller when listing, and pays it to the buyer", async () => {
@@ -2949,6 +3085,16 @@ describe("hat finishes", () => {
     }
   }
 
+  /** Makes every crate hold a legendary hat, for the length of `run`. */
+  async function alwaysLegendary(run: () => Promise<void>) {
+    await db.admin("update hat_rarities set weight = weight * 1000 where rarity = 'legendary'");
+    try {
+      await run();
+    } finally {
+      await db.admin("update hat_rarities set weight = weight / 1000 where rarity = 'legendary'");
+    }
+  }
+
   it("has the site's finishes and odds, about one crate in a hundred together", async () => {
     const { FINISHES, FINISH_ORDER } = await import("@/lib/cosmetics/hats");
     const rows = await db.as<{ id: string; weight: number; dupe_multiplier: number }>(
@@ -2998,6 +3144,23 @@ describe("hat finishes", () => {
       }
       expect(new Set(finishes.map((f) => `${f.hat}/${f.finish}`))).toEqual(seen);
     });
+  });
+
+  it("awards a special hat, and doubly so for a legendary one", async () => {
+    const me = await citizen();
+    await alwaysFinished(async () => {
+      await alwaysLegendary(async () => {
+        const [opened] = await openCrates(me.id, 1);
+        expect(opened.rarity).toBe("legendary");
+        expect(opened.finish).not.toBeNull();
+      });
+    });
+    const stickers = (
+      await db.admin<{ sticker: string }>("select sticker from citizen_stickers where user_id = $1 order by sticker", [
+        me.id,
+      ])
+    ).map((r) => r.sticker);
+    expect(stickers).toEqual(["hat-legendary", "hat-special", "hat-special-legendary"].sort());
   });
 
   it("opens gifted crates with finishes too", async () => {

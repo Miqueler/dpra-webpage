@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { PosterCard } from "@/components/ui/PosterCard";
 import { WatchingEye } from "@/components/ui/WatchingEye";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
@@ -19,7 +19,7 @@ export default async function LoginPage({
 
   const supabase = await createClient();
   const [{ data }, { data: authSettings }] = await Promise.all([
-    supabase.auth.getUser(),
+    getAuthUser(),
     supabase.from("auth_settings").select("email_login_enabled").maybeSingle(),
   ]);
   if (data.user) {

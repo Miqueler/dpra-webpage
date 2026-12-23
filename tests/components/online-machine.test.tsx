@@ -274,6 +274,56 @@ describe("OnlineMachine", () => {
   });
 });
 
+describe("the 3x roll", () => {
+  const threeButton = () => screen.getByRole("button", { name: "Roll ×3" });
+  const THREE = {
+    rolls: [
+      { ...ROLL, number: 11, score: 300 },
+      { ...ROLL, number: 222222, score: 2000, badges: [], roll_type: "paid", prize: 15 },
+      { ...ROLL, number: 3333, score: 700, roll_type: "paid" },
+    ],
+    achievements: [],
+  };
+
+  it("rolls three numbers at once and marks only the best one as the record", async () => {
+    const fetchMock = server(200, THREE);
+    renderWithIntl(<OnlineMachine freeRollAvailable extraRolls={2} personalBest={100} />);
+    await userEvent.click(threeButton());
+
+    expect(await screen.findByText(play("newRecord"))).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/atzar/roll",
+      expect.objectContaining({ body: JSON.stringify({ locale: "en", count: 3 }) }),
+    );
+    for (const number of ["11", "222222", "3333"]) expect(screen.getByText(number)).toBeVisible();
+    expect(screen.getAllByRole("button", { name: play("share.button") })).toHaveLength(3);
+    expect(screen.getByText(play("newRecord")).closest(".atzar-result")).toHaveTextContent("222222");
+    expect(screen.getByText("Personal best: 2,000")).toBeVisible();
+    expect(screen.getByText("The Ministry pays you 15¤")).toBeVisible();
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not let a rigged roll among the three set the record", async () => {
+    const [first, second, third] = THREE.rolls;
+    server(200, { ...THREE, rolls: [first, { ...second, roll_type: "rigged", message: "Hm." }, third] });
+    renderWithIntl(<OnlineMachine freeRollAvailable extraRolls={2} personalBest={100} />);
+    await userEvent.click(threeButton());
+    expect(await screen.findByText("Personal best: 700")).toBeVisible();
+    expect(screen.getByText("Hm.")).toBeVisible();
+  });
+
+  it.each([
+    [true, 1, false],
+    [true, 2, true],
+    [false, 2, false],
+    [false, 3, true],
+  ])("needs three rolls (free: %s, purchased: %i)", (free, extra, enabled) => {
+    renderWithIntl(<OnlineMachine freeRollAvailable={free} extraRolls={extra} personalBest={null} />);
+    expect((threeButton() as HTMLButtonElement).disabled).toBe(!enabled);
+  });
+});
+
 describe("OnlineMachineToggle", () => {
   const admin = (key: string) => text("en", `admin.onlineMachine.${key}`);
 

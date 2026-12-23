@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { NEWS_KINDS, isNewsKind } from "@/lib/news";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { NewsForm } from "@/components/news/NewsForm";
@@ -23,7 +23,7 @@ export default async function NewsPage({
   const kind = isNewsKind(asked) ? asked : null;
 
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   const me = auth.user?.id ?? null;
 
   let query = supabase.from("bulletins").select("*").order("created_at", { ascending: false }).limit(LIMIT);

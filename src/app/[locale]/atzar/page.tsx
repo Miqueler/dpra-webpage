@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { fetchPlayerStats } from "@/lib/atzar/stats";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -18,7 +18,7 @@ export default async function AtzarDashboardPage({
   setRequestLocale(locale);
 
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   const t = await getTranslations("atzar.dashboard");
   const tRanks = await getTranslations("common.ranks");
 
