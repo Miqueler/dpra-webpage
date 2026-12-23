@@ -517,6 +517,7 @@
     "login": "Inicia sessió",
     "closed": "La borsa de barrets està tancada per ordre del Comissariat. Els teus anuncis són segurs i encara els pots retirar.",
     "closedShort": "Tancat de moment.",
+    "allRarities": "Totes les rareses",
     "craft": {
       "title": "Taller",
       "intro": "Crema tres còpies repetides de barrets d'una mateixa raresa per obtenir-ne un de nou. Amb sort serà de la raresa següent; si no, un altre de la mateixa raresa. Mai no es crema la teva última còpia d'un barret.",
@@ -543,6 +544,10 @@
       "intro": "Anuncia una còpia d'un dels teus barrets. Surt de la teva col·lecció fins que algú el compri o el retiris. Pots tenir fins a 10 barrets a la venda.",
       "nothing": "No tens barrets per vendre. Obre primer una caixa de proveïments.",
       "hat": "Barret",
+      "search": "Cerca entre els teus barrets",
+      "noMatches": "Cap barret coincideix amb la cerca.",
+      "copies": "{count, plural, one {# còpia} other {# còpies}}",
+      "finishNote": "Els acabats com D'or o Brillant sempre es queden amb tu: vendre un barret només posa a la venda una còpia normal.",
       "price": "Preu (¤)",
       "submit": "Posa'l a la venda",
       "listing": "Anunciant…",
@@ -565,7 +570,9 @@
     "market": {
       "title": "A la venda",
       "count": "{count, plural, one {# barret} other {# barrets}}",
-      "empty": "No hi ha barrets a la venda. Sigues el primer a vendre'n un."
+      "empty": "No hi ha barrets a la venda. Sigues el primer a vendre'n un.",
+      "search": "Cerca al mercat",
+      "noMatches": "Cap article coincideix amb la cerca."
     },
     "listing": {
       "price": "{coins}¤",

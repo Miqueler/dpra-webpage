@@ -517,6 +517,7 @@
     "login": "Log in",
     "closed": "The hat exchange is closed by order of the Commissariat. Your listings are safe, and you can still withdraw them.",
     "closedShort": "Closed for now.",
+    "allRarities": "All rarities",
     "craft": {
       "title": "Crafting bench",
       "intro": "Burn three spare copies of hats of one rarity for a new hat. With luck it is of the next rarity up; otherwise it is another of the same rarity. Your last copy of a hat is never burned.",
@@ -543,6 +544,10 @@
       "intro": "List a copy of one of your hats. It leaves your collection until it is bought or you withdraw it. You can have up to 10 hats on the market.",
       "nothing": "You have no hats to sell. Open a supply crate first.",
       "hat": "Hat",
+      "search": "Search your hats",
+      "noMatches": "No hats match your search.",
+      "copies": "{count, plural, one {# copy} other {# copies}}",
+      "finishNote": "Finishes like golden or shiny always stay with you — selling a hat only ever lists a plain copy.",
       "price": "Price (¤)",
       "submit": "List it",
       "listing": "Listing…",
@@ -565,7 +570,9 @@
     "market": {
       "title": "On the market",
       "count": "{count, plural, one {# hat} other {# hats}}",
-      "empty": "No hats on the market. Be the first to sell one."
+      "empty": "No hats on the market. Be the first to sell one.",
+      "search": "Search the market",
+      "noMatches": "No listings match your search."
     },
     "listing": {
       "price": "{coins}¤",

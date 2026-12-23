@@ -517,6 +517,7 @@
     "login": "Inicia sesión",
     "closed": "La bolsa de sombreros está cerrada por orden del Comisariado. Tus anuncios están a salvo y puedes retirarlos igualmente.",
     "closedShort": "Cerrado por ahora.",
+    "allRarities": "Todas las rarezas",
     "craft": {
       "title": "Taller",
       "intro": "Quema tres copias repetidas de sombreros de una misma rareza para obtener uno nuevo. Con suerte será de la rareza siguiente; si no, otro de la misma rareza. Nunca se quema tu última copia de un sombrero.",
@@ -543,6 +544,10 @@
       "intro": "Anuncia una copia de uno de tus sombreros. Sale de tu colección hasta que alguien lo compre o lo retires. Puedes tener hasta 10 sombreros a la venta.",
       "nothing": "No tienes sombreros para vender. Abre antes una caja de suministros.",
       "hat": "Sombrero",
+      "search": "Busca entre tus sombreros",
+      "noMatches": "Ningún sombrero coincide con la búsqueda.",
+      "copies": "{count, plural, one {# copia} other {# copias}}",
+      "finishNote": "Los acabados como De oro o Brillante siempre se quedan contigo: vender un sombrero solo pone a la venta una copia normal.",
       "price": "Precio (¤)",
       "submit": "Ponerlo a la venta",
       "listing": "Anunciando…",
@@ -565,7 +570,9 @@
     "market": {
       "title": "A la venta",
       "count": "{count, plural, one {# sombrero} other {# sombreros}}",
-      "empty": "No hay sombreros a la venta. Sé el primero en vender uno."
+      "empty": "No hay sombreros a la venta. Sé el primero en vender uno.",
+      "search": "Busca en el mercado",
+      "noMatches": "Ningún artículo coincide con la búsqueda."
     },
     "listing": {
       "price": "{coins}¤",
