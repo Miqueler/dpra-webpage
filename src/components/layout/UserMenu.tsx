@@ -9,7 +9,7 @@ export async function UserMenu({ profile }: { profile: Profile | null }) {
     return (
       <Link
         href="/login"
-        className="font-display border border-party-red bg-party-red px-4 py-2 text-xs uppercase tracking-widest text-party-cream hover:bg-party-red-dark"
+        className="font-display whitespace-nowrap border border-party-red bg-party-red px-4 py-2 text-xs uppercase tracking-widest text-party-cream hover:bg-party-red-dark"
       >
         {t("login")}
       </Link>

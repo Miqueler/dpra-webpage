@@ -83,7 +83,7 @@ export default async function GamesPage({
       </p>
       <p className="-mt-6 mb-10 max-w-2xl text-sm text-atzar-gold">{t("hub.rewards")}</p>
 
-      <ul className="grid gap-6 sm:grid-cols-2">
+      <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         <li>
           <Link href="/atzar" className={`${card} border-atzar-gold/40 hover:border-atzar-gold`}>
             <AtzarMark className="h-8 w-8 text-atzar-gold-bright" />

@@ -6,10 +6,9 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { change } from "@/lib/market/quote";
 import { formatMarketTime, formatPrice, toQuote, type CompanyQuote } from "@/lib/market/format";
+import { NEWS_LIMIT } from "./constants";
 import { Change, MarketNewsList, Sparkline, type NewsItem } from "./MarketParts";
 import { useMarketRefresh } from "./useMarketRefresh";
-
-export const NEWS_LIMIT = 25;
 
 /** Every company and the latest news, read again every minute. */
 export function MarketBoard({

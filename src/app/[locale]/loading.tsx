@@ -12,7 +12,7 @@ export default async function Loading() {
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 py-20">
       <WatchingEye className="h-10 w-16" />
       <p className="font-display text-xs uppercase tracking-[0.3em] text-party-cream/50">
-        {t("loading")}
+        {t("common.loading")}
       </p>
     </div>
   );
