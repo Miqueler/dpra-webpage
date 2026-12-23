@@ -6,4 +6,8 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+.open-next
+.dev.vars
+.wrangler
+cloudflare-env.d.ts
 

@@ -1,0 +1,9 @@
+# Local env vars for the Cloudflare preview (`npm run preview`), which runs
+# through Wrangler instead of `next dev`. Copy to .dev.vars and fill in the
+# same values as .env.local (see .env.local.example) — `next dev` itself
+# still reads .env.local directly and ignores this file.
+
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+MACHINE_API_SECRET=f0bfef6c0acdd2fa3a1937861d60055ef794a0025a65e3a017e795a7be58d162

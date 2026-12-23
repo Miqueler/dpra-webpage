@@ -17,7 +17,7 @@ the first time; after that, use them as reference.
 10. [The stock market](./10-stock-market.md) — how prices and news move, how often it updates on the free plans, and how to add companies and events.
 11. [Market bots](./11-market-bots.md) — the API keys, the `/api/v1` endpoints, and the SDKs, in [their own repository](https://github.com/Reivaxmar/DPRA-Stock).
 12. [Reducing Vercel usage](./12-reducing-vercel-usage.md) — caching the bot API's read endpoints, and the draft Supabase Edge Function that moves it off Vercel entirely.
-13. [Moving off Vercel: the Cloudflare plan](./13-cloudflare-migration-plan.md) — what would need to change, in the code and in the deploy workflow, to move the whole site to Cloudflare Pages + Workers.
+13. [Moving off Vercel: the Cloudflare plan](./13-cloudflare-migration-plan.md) — the repo already builds for Cloudflare Workers; what's left is the account-side setup (secrets, DNS) and the deploy workflow changes.
 
 Nothing in the app will work — login, profile, ATZAR, admin — until step 1–3
 are done. The app is fully built and typechecks/builds/lints clean with no
