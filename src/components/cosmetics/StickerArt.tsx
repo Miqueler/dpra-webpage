@@ -2,9 +2,18 @@ import { clsx } from "clsx";
 import type { StickerArt as Art, StickerShape } from "@/lib/cosmetics/catalog";
 
 /** The die-cut outline every sticker has, in a 100 × 100 box. */
-function Shape({ shape, fill }: { shape: StickerShape; fill: string }) {
+function Shape({ shape, fill, accent }: { shape: StickerShape; fill: string; accent: string }) {
   const props = { fill, stroke: "#fbf7ee", strokeWidth: 5, strokeLinejoin: "round" as const };
   switch (shape) {
+    case "hat":
+      // A top hat: a brim, a crown, and a band in the rarity's own colour.
+      return (
+        <g>
+          <ellipse cx={50} cy={77} rx={43} ry={12} {...props} />
+          <rect x={28} y={9} width={44} height={60} rx={8} {...props} />
+          <rect x={28} y={48} width={44} height={9} fill={accent} />
+        </g>
+      );
     case "circle":
       return <circle cx={50} cy={50} r={44} {...props} />;
     case "square":
@@ -49,6 +58,8 @@ const ROOM: Record<StickerShape, { width: number; height: number }> = {
   banner: { width: 82, height: 46 },
   shield: { width: 64, height: 58 },
   star: { width: 58, height: 54 },
+  // The crown, above its band.
+  hat: { width: 34, height: 30 },
 };
 
 function lineSizes(art: Art) {
@@ -82,7 +93,7 @@ export function StickerArt({
   const sizes = lineSizes(art);
   const gap = 0.12;
   const total = sizes.reduce((sum, size) => sum + size, 0) + gap * sizes[0] * (sizes.length - 1);
-  const centre = art.shape === "shield" ? 48 : 50;
+  const centre = art.shape === "shield" ? 48 : art.shape === "hat" ? 28 : 50;
   // Each line's baseline: lines stack from the top of the centred block, and
   // text sits on its baseline, so it is nudged up by its descent.
   const baselines = sizes.map((size, i) => {
@@ -102,7 +113,7 @@ export function StickerArt({
         className,
       )}
     >
-      <Shape shape={art.shape} fill={art.bg} />
+      <Shape shape={art.shape} fill={art.bg} accent={art.fg} />
       <g
         fill={art.fg}
         textAnchor="middle"

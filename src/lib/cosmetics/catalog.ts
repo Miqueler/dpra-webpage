@@ -10,7 +10,7 @@
  * Names and how-to-earn hints are in the games.stickers.items messages.
  */
 
-export type StickerShape = "circle" | "square" | "hex" | "star" | "banner" | "shield";
+export type StickerShape = "circle" | "square" | "hex" | "star" | "banner" | "shield" | "hat";
 
 /** How a sticker is drawn. In a line, `^{…}` is set as a superscript. */
 export type StickerArt = {
@@ -22,7 +22,17 @@ export type StickerArt = {
   fg: string;
 };
 
-export type StickerGroup = "quota" | "interrogation" | "newspeak" | "streak" | "atzar" | "gifts" | "shop";
+export type StickerGroup =
+  | "quota"
+  | "interrogation"
+  | "newspeak"
+  | "market"
+  | "hats"
+  | "territory"
+  | "streak"
+  | "atzar"
+  | "gifts"
+  | "shop";
 
 export type Sticker = {
   id: string;
@@ -56,11 +66,14 @@ export const STICKERS: Sticker[] = [
   { id: "practice-quota-10", group: "quota", art: { shape: "hex", lines: ["10", "DRILLS"], bg: GREEN, fg: GOLD_BRIGHT } },
   { id: "practice-quota-50", group: "quota", art: { shape: "star", lines: ["50"], bg: GOLD_BRIGHT, fg: GREEN } },
   { id: "practice-quota-extra", group: "quota", art: { shape: "circle", lines: ["√ ^ log", "n!"], bg: PURPLE, fg: GOLD_BRIGHT } },
+  { id: "practice-quota-exact", group: "quota", art: { shape: "shield", lines: ["≡", "9 + 2"], bg: PURPLE, fg: GOLD_BRIGHT } },
+  { id: "practice-quota-only-extra", group: "quota", art: { shape: "circle", lines: ["∉", "+ − × ÷"], bg: BLACK, fg: PURPLE } },
 
   // The Interrogation.
   { id: "interrogation-won", group: "interrogation", art: { shape: "shield", lines: ["x = ?", "FOUND"], bg: BLACK, fg: CREAM } },
   { id: "interrogation-fast", group: "interrogation", art: { shape: "square", lines: ["log₂ n"], bg: BLUE, fg: GOLD_BRIGHT } },
   { id: "interrogation-one-shot", group: "interrogation", art: { shape: "square", lines: ["∎", "Q.E.D."], bg: CREAM, fg: BLACK } },
+  { id: "interrogation-longshot", group: "interrogation", art: { shape: "star", lines: ["|S|", "≥ 20"], bg: RED, fg: CREAM } },
   // Practice: mock interrogations.
   { id: "practice-interrogation-won", group: "interrogation", art: { shape: "square", lines: ["MOCK", "TRIAL"], bg: GREY, fg: CREAM } },
   { id: "practice-interrogation-10", group: "interrogation", art: { shape: "hex", lines: ["10", "SUSPECTS"], bg: BLUE, fg: CREAM } },
@@ -75,6 +88,28 @@ export const STICKERS: Sticker[] = [
   { id: "practice-newspeak-10", group: "newspeak", art: { shape: "hex", lines: ["10", "WORDS"], bg: RED, fg: CREAM } },
   { id: "practice-newspeak-50", group: "newspeak", art: { shape: "star", lines: ["50"], bg: GOLD_BRIGHT, fg: RED } },
   { id: "practice-newspeak-long", group: "newspeak", art: { shape: "banner", lines: ["n > 8"], bg: BLACK, fg: GOLD_BRIGHT } },
+  { id: "practice-newspeak-long-quick", group: "newspeak", art: { shape: "banner", lines: ["n > 8", "g ≤ 2"], bg: RED, fg: GOLD_BRIGHT } },
+
+  // The People's Stock Exchange.
+  { id: "market-all-companies", group: "market", art: { shape: "shield", lines: ["∀", "16/16"], bg: GOLD, fg: BLACK } },
+  { id: "market-profit-100", group: "market", art: { shape: "circle", lines: ["10^{2}¤"], bg: GREEN, fg: CREAM } },
+  { id: "market-profit-1000", group: "market", art: { shape: "hex", lines: ["10^{3}¤"], bg: GOLD, fg: BLACK } },
+  { id: "market-profit-1000000", group: "market", art: { shape: "star", lines: ["10^{6}¤"], bg: GOLD_BRIGHT, fg: RED } },
+
+  // The Ministry of Supply: hats. A hat shape of its own, coloured by rarity.
+  { id: "hat-common", group: "hats", art: { shape: "hat", lines: [], bg: CREAM, fg: BLACK } },
+  { id: "hat-rare", group: "hats", art: { shape: "hat", lines: [], bg: BLUE, fg: GOLD_BRIGHT } },
+  { id: "hat-epic", group: "hats", art: { shape: "hat", lines: [], bg: PURPLE, fg: GOLD_BRIGHT } },
+  { id: "hat-legendary", group: "hats", art: { shape: "hat", lines: [], bg: GOLD_BRIGHT, fg: RED } },
+  { id: "hat-special", group: "hats", art: { shape: "hat", lines: ["✦"], bg: GOLD, fg: BLACK } },
+  { id: "hat-special-legendary", group: "hats", art: { shape: "hat", lines: ["✦"], bg: GOLD_BRIGHT, fg: BLACK } },
+  { id: "hat-collection", group: "hats", art: { shape: "hat", lines: ["23/23"], bg: BLACK, fg: GOLD_BRIGHT } },
+  { id: "hat-buy", group: "hats", art: { shape: "hat", lines: [], bg: GREEN, fg: CREAM } },
+  { id: "hat-sell", group: "hats", art: { shape: "hat", lines: [], bg: RED, fg: CREAM } },
+  { id: "hat-craft", group: "hats", art: { shape: "hat", lines: [], bg: GREY, fg: GOLD_BRIGHT } },
+
+  // Operation Sticker Takeover: liberating territory.
+  { id: "territory-sticker", group: "territory", art: { shape: "circle", lines: ["⚑"], bg: RED, fg: CREAM } },
 
   // Streaks: days in a row with some activity.
   { id: "streak-7", group: "streak", art: { shape: "star", lines: ["7"], bg: GOLD_BRIGHT, fg: BLACK } },
@@ -132,4 +167,15 @@ export function stickerById(id: string) {
 export const SHOP_STICKERS = STICKERS.filter((s) => s.price !== undefined);
 
 /** The order the album shows its pages in. */
-export const STICKER_GROUPS: StickerGroup[] = ["quota", "interrogation", "newspeak", "streak", "atzar", "gifts", "shop"];
+export const STICKER_GROUPS: StickerGroup[] = [
+  "quota",
+  "interrogation",
+  "newspeak",
+  "market",
+  "hats",
+  "territory",
+  "streak",
+  "atzar",
+  "gifts",
+  "shop",
+];

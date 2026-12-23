@@ -158,6 +158,9 @@
       "quota": "Plan Quinquenal",
       "interrogation": "El Interrogatorio",
       "newspeak": "Neolengua",
+      "market": "La bolsa",
+      "hats": "Sombreros",
+      "territory": "Operación Pegatinas",
       "streak": "Rachas",
       "atzar": "ATZAR",
       "gifts": "Regalos",
@@ -381,6 +384,14 @@
         "name": "Planificación avanzada",
         "hint": "Cumple el plan en práctica usando una de las operaciones extra."
       },
+      "practice-quota-exact": {
+        "name": "Limpio y exacto",
+        "hint": "Cumple el plan en práctica usando cada operación extra una vez, y exactamente dos de las básicas."
+      },
+      "practice-quota-only-extra": {
+        "name": "Sin aritmética",
+        "hint": "Cumple el plan en práctica usando solo las operaciones extra."
+      },
       "practice-interrogation-won": {
         "name": "Juicio simulado",
         "hint": "Desenmascara al sospechoso en una partida de práctica."
@@ -408,6 +419,74 @@
       "practice-newspeak-long": {
         "name": "Doblemás larga",
         "hint": "Adivina en práctica una palabra de más de 8 letras."
+      },
+      "practice-newspeak-long-quick": {
+        "name": "Doblemás rápida",
+        "hint": "Adivina una palabra de más de 8 letras en dos intentos o menos."
+      },
+      "interrogation-longshot": {
+        "name": "Golpe de suerte",
+        "hint": "Acusa correctamente con 20 o más sospechosos todavía posibles."
+      },
+      "market-all-companies": {
+        "name": "Diversificado",
+        "hint": "Ten acciones de las dieciséis empresas a la vez."
+      },
+      "market-profit-100": {
+        "name": "En positivo",
+        "hint": "Gana 100¤ o más, neto, en el mercado."
+      },
+      "market-profit-1000": {
+        "name": "Accionista",
+        "hint": "Gana 1.000¤ o más, neto, en el mercado."
+      },
+      "market-profit-1000000": {
+        "name": "Magnate",
+        "hint": "Gana 1.000.000¤ o más, neto, en el mercado."
+      },
+      "hat-common": {
+        "name": "Primer sombrero",
+        "hint": "Obtén un sombrero común."
+      },
+      "hat-rare": {
+        "name": "Algo más raro",
+        "hint": "Obtén un sombrero raro."
+      },
+      "hat-epic": {
+        "name": "Todo un sombrero",
+        "hint": "Obtén un sombrero épico."
+      },
+      "hat-legendary": {
+        "name": "Dicen que es legendario",
+        "hint": "Obtén un sombrero legendario."
+      },
+      "hat-special": {
+        "name": "Un paso por delante",
+        "hint": "Obtén un sombrero con un acabado: brillante, de oro u oficial."
+      },
+      "hat-special-legendary": {
+        "name": "Más que legendario",
+        "hint": "Obtén un sombrero legendario con un acabado."
+      },
+      "hat-collection": {
+        "name": "Todos los sombreros",
+        "hint": "Ten al menos uno de cada sombrero."
+      },
+      "hat-buy": {
+        "name": "Mirando escaparates",
+        "hint": "Compra un sombrero en el mercado."
+      },
+      "hat-sell": {
+        "name": "Vendido",
+        "hint": "Vende un sombrero en el mercado."
+      },
+      "hat-craft": {
+        "name": "Hecho a mano",
+        "hint": "Fabrica un sombrero en el taller."
+      },
+      "territory-sticker": {
+        "name": "Pegado",
+        "hint": "Pega una pegatina en el mapa."
       }
     }
   },

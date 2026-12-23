@@ -158,6 +158,9 @@
       "quota": "Pla Quinquennal",
       "interrogation": "L'Interrogatori",
       "newspeak": "Neollengua",
+      "market": "La borsa",
+      "hats": "Barrets",
+      "territory": "Operació Enganxines",
       "streak": "Ratxes",
       "atzar": "ATZAR",
       "gifts": "Regals",
@@ -381,6 +384,14 @@
         "name": "Planificació avançada",
         "hint": "Compleix el pla en pràctica fent servir una de les operacions extra."
       },
+      "practice-quota-exact": {
+        "name": "Net i polit",
+        "hint": "Compleix el pla en pràctica fent servir cada operació extra un cop, i exactament dues de les bàsiques."
+      },
+      "practice-quota-only-extra": {
+        "name": "Sense aritmètica",
+        "hint": "Compleix el pla en pràctica fent servir només les operacions extra."
+      },
       "practice-interrogation-won": {
         "name": "Judici simulat",
         "hint": "Desemmascara el sospitós en una partida de pràctica."
@@ -408,6 +419,74 @@
       "practice-newspeak-long": {
         "name": "Doblemés llarga",
         "hint": "Endevina en pràctica una paraula de més de 8 lletres."
+      },
+      "practice-newspeak-long-quick": {
+        "name": "Doblemés ràpida",
+        "hint": "Endevina una paraula de més de 8 lletres en dos intents o menys."
+      },
+      "interrogation-longshot": {
+        "name": "Cop de sort",
+        "hint": "Acusa correctament amb 20 o més sospitosos encara possibles."
+      },
+      "market-all-companies": {
+        "name": "Diversificat",
+        "hint": "Té accions de les setze empreses alhora."
+      },
+      "market-profit-100": {
+        "name": "En positiu",
+        "hint": "Guanya 100¤ o més, net, al mercat."
+      },
+      "market-profit-1000": {
+        "name": "Accionista",
+        "hint": "Guanya 1.000¤ o més, net, al mercat."
+      },
+      "market-profit-1000000": {
+        "name": "Magnat",
+        "hint": "Guanya 1.000.000¤ o més, net, al mercat."
+      },
+      "hat-common": {
+        "name": "Primer barret",
+        "hint": "Obtén un barret comú."
+      },
+      "hat-rare": {
+        "name": "Una mica més rar",
+        "hint": "Obtén un barret rar."
+      },
+      "hat-epic": {
+        "name": "Tot un barret",
+        "hint": "Obtén un barret èpic."
+      },
+      "hat-legendary": {
+        "name": "Diuen que és llegendari",
+        "hint": "Obtén un barret llegendari."
+      },
+      "hat-special": {
+        "name": "Un pas per davant",
+        "hint": "Obtén un barret amb un acabat: brillant, d'or o oficial."
+      },
+      "hat-special-legendary": {
+        "name": "Més que llegendari",
+        "hint": "Obtén un barret llegendari amb un acabat."
+      },
+      "hat-collection": {
+        "name": "Tots els barrets",
+        "hint": "Té almenys un de cada barret."
+      },
+      "hat-buy": {
+        "name": "Mirant aparadors",
+        "hint": "Compra un barret al mercat."
+      },
+      "hat-sell": {
+        "name": "Venut",
+        "hint": "Ven un barret al mercat."
+      },
+      "hat-craft": {
+        "name": "Fet a mà",
+        "hint": "Fabrica un barret al taller."
+      },
+      "territory-sticker": {
+        "name": "Enganxat",
+        "hint": "Enganxa un adhesiu al mapa."
       }
     }
   },
