@@ -6,6 +6,10 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  experimental: {
+    // Otherwise every `next dev`/`next build` writes an AGENTS.md reminder block.
+    agentUpgrade: false,
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
