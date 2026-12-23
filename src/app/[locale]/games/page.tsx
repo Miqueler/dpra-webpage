@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { computeStreak } from "@/lib/atzar/streak";
 import { gameDay, puzzleNumber } from "@/lib/games/day";
 import { GAME_SLUGS, type GameSlug } from "@/lib/games/registry";
@@ -32,7 +32,7 @@ export default async function GamesPage({
   const t = await getTranslations("games");
   const tMarket = await getTranslations("market");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   const day = gameDay();
   const closed = await closedFeatures(supabase);
 

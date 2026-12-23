@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { SectionHeading } from "@/components/ui/PosterCard";
 import { featureOpen } from "@/lib/features";
 import { toQuote } from "@/lib/market/format";
@@ -20,7 +20,7 @@ export default async function MarketPage({ params }: { params: Promise<{ locale:
   await supabase.rpc("market_advance");
 
   const [{ data: auth }, open, overview, news, references, leaders] = await Promise.all([
-    supabase.auth.getUser(),
+    getAuthUser(),
     featureOpen(supabase, "market"),
     supabase.rpc("market_overview"),
     supabase

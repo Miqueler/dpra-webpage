@@ -2,7 +2,7 @@ import Image from "next/image";
 import { clsx } from "clsx";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { FINISHES, FINISH_ORDER, HATS, LOOTBOX_PRICE, RARITIES, RARITY_ORDER, hatImage } from "@/lib/cosmetics/hats";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LootboxOpener } from "@/components/cosmetics/LootboxOpener";
@@ -17,7 +17,7 @@ export default async function LootboxPage({ params }: { params: Promise<{ locale
   const tHats = await getTranslations("games.hats");
   const tBack = await getTranslations("games.stickers.album");
   const supabase = await createClient();
-  const [{ data: auth }, closed] = await Promise.all([supabase.auth.getUser(), closedFeatures(supabase)]);
+  const [{ data: auth }, closed] = await Promise.all([getAuthUser(), closedFeatures(supabase)]);
 
   let coins: number | null = null;
   let copies = new Map<string, number>();

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { PosterCard } from "@/components/ui/PosterCard";
 import { NewsActions } from "@/components/news/NewsActions";
 import { NewsKindLabel } from "@/components/news/NewsKindLabel";
@@ -19,7 +19,7 @@ export default async function NewsPostPage({ params }: { params: Promise<{ local
   const supabase = await createClient();
   const [{ data: post }, { data: auth }] = await Promise.all([
     supabase.from("bulletins").select("*").eq("id", id).maybeSingle(),
-    supabase.auth.getUser(),
+    getAuthUser(),
   ]);
   if (!post) notFound();
 

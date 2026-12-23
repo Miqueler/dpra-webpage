@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 
 /**
  * The signed-in admin and a client acting as them. Anyone else is sent to the
@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 export async function requireAdmin(locale: string) {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   if (!auth.user) redirect({ href: "/", locale });
 
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", auth.user!.id).single();

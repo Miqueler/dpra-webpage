@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/supabase/server";
 import { PosterCard } from "@/components/ui/PosterCard";
 import { WatchingEye } from "@/components/ui/WatchingEye";
 import { UpdatePasswordForm } from "@/components/auth/UpdatePasswordForm";
@@ -15,8 +15,7 @@ export default async function UpdatePasswordPage({
 
   // Reached from a password-recovery email: /auth/confirm has already
   // exchanged the link for a session by the time we get here.
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  const { data } = await getAuthUser();
   if (!data.user) {
     redirect({ href: "/login", locale });
   }

@@ -375,6 +375,40 @@ describe("buy_roll", () => {
   });
 });
 
+describe("buy_rolls", () => {
+  const extraRolls = async (id: string) =>
+    (await db.admin<{ extra_rolls: number }>("select extra_rolls from daily_rolls where user_id = $1", [id]))[0]
+      ?.extra_rolls;
+
+  it("buys several rolls in one purchase, on top of earlier ones", async () => {
+    const { id } = await citizen();
+    await db.admin("update profiles set coins = 100 where id = $1", [id]);
+    await db.as(id, "select buy_roll()");
+    await db.as(id, "select buy_rolls(3)");
+
+    expect(await extraRolls(id)).toBe(4);
+    expect((await db.profile(id)).coins).toBe(20);
+    expect(await db.ledger(id)).toContainEqual([-60, "roll_purchase"]);
+  });
+
+  it("buys none when the citizen cannot pay for all", async () => {
+    const { id } = await citizen(); // 50 coins
+    await expect(db.as(id, "select buy_rolls(3)")).rejects.toThrow(/Insufficient coins/);
+    expect(await extraRolls(id)).toBeUndefined();
+    expect((await db.profile(id)).coins).toBe(50);
+  });
+
+  it.each(["0", "-5", "101", "null", "2147483647"])("refuses a quantity of %s", async (quantity) => {
+    const { id } = await citizen();
+    await expect(db.as(id, `select buy_rolls(${quantity})`)).rejects.toThrow(/between 1 and 100/);
+    expect((await db.profile(id)).coins).toBe(50);
+  });
+
+  it("sells nothing to a visitor", async () => {
+    await expect(db.as(null, "select buy_rolls(1)")).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe("redeem_invite", () => {
   it("pays 25 coins to both the new citizen and their sponsor", async () => {
     const sponsor = await citizen("sponsor");
@@ -903,6 +937,49 @@ describe("the online machine", () => {
       [me.id],
     );
     expect(roll).toEqual({ free_roll_used: true, extra_rolls: 0 });
+  });
+
+  describe("several rolls at once", () => {
+    async function playMany(userId: string, scores: number[]) {
+      const [{ outcome }] = await db.admin<{ outcome: string[] }>(
+        "select record_online_plays($1, $2::text::jsonb) as outcome",
+        [userId, JSON.stringify(scores.map((score) => ({ score, payload: { number: score } })))],
+      );
+      return outcome;
+    }
+
+    it("spends and records all of them, the free roll first", async () => {
+      await switchMachine(true);
+      const me = await citizen();
+      await db.as(me.id, "select buy_rolls(2)");
+
+      expect(await playMany(me.id, [10, 20, 30])).toEqual(["free", "paid", "paid"]);
+      const recorded = await plays(me.id);
+      expect(recorded).toHaveLength(3);
+      expect(recorded).toContainEqual({ score: 20, source: "online", payload: { number: 20 } });
+      expect(await playMany(me.id, [40])).toEqual(["no_rolls"]);
+    });
+
+    it("spends and records none when there are too few rolls", async () => {
+      await switchMachine(true);
+      const me = await citizen();
+      await db.as(me.id, "select buy_roll()");
+
+      expect(await playMany(me.id, [10, 20, 30])).toEqual(["no_rolls"]);
+      expect(await plays(me.id)).toEqual([]);
+      expect(
+        await db.admin("select free_roll_used, extra_rolls from daily_rolls where user_id = $1", [me.id]),
+      ).toEqual([{ free_roll_used: false, extra_rolls: 1 }]);
+    });
+
+    it("does nothing while switched off, and is not for citizens to call", async () => {
+      await switchMachine(false);
+      const me = await citizen();
+      expect(await playMany(me.id, [10])).toEqual(["disabled"]);
+      await expect(
+        db.as(me.id, "select record_online_plays($1, '[]')", [me.id]),
+      ).rejects.toThrow(/permission denied/);
+    });
   });
 
   it("shares the daily roll with the physical machine", async () => {

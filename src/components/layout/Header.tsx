@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { UserMenu } from "./UserMenu";
 import { DpraLogo } from "@/components/ui/DpraLogo";
@@ -10,7 +10,7 @@ import type { Profile } from "@/types/database";
 export async function Header() {
   const t = await getTranslations("common");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
 
   let profile: Profile | null = null;
   if (auth.user) {

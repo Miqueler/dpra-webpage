@@ -40,8 +40,9 @@
     "buy": {
       "title": "Compra una tirada",
       "description": "Bescanvia monedes per una tirada addicional a la màquina.",
-      "button": "Compra una tirada ({cost}¤)",
-      "success": "Tirada comprada. Ja la tens disponible a la màquina.",
+      "button": "Compra {count, plural, one {# tirada} other {# tirades}} ({cost}¤)",
+      "quantity": "Quantes tirades",
+      "success": "{count, plural, one {# tirada comprada.} other {# tirades comprades.}} Ja disponible a la màquina.",
       "genericError": "No s'ha pogut processar la compra. Torna-ho a intentar."
     },
     "history": {
@@ -84,6 +85,9 @@
     "title": "Màquina en línia",
     "roll": "Tira",
     "rollAgain": "Torna a tirar",
+    "rollMany": "Tira ×{count}",
+    "rollNumber": "Tirada {index}",
+    "needRolls": "Necessites {count} tirades per fer-les alhora.",
     "rolling": "Tirant…",
     "freeRoll": "La teva tirada gratuïta diària està disponible",
     "paidRolls": "{count, plural, one {# tirada comprada restant} other {# tirades comprades restants}}",

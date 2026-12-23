@@ -1,7 +1,7 @@
 import type { WornHat } from "@/lib/cosmetics/hats";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 import { DailyBonusButton } from "@/components/profile/DailyBonusButton";
@@ -25,7 +25,7 @@ export default async function ProfilePage({
   setRequestLocale(locale);
 
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   if (!auth.user) {
     redirect({ href: "/login", locale });
   }

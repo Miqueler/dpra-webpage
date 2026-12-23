@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { SectionHeading } from "@/components/ui/PosterCard";
 import { ApiKeys } from "@/components/market/ApiKeys";
 
@@ -27,7 +27,7 @@ export default async function MarketBotsPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
   const t = await getTranslations("market.bots");
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   const { data: keys } = auth.user
     ? await supabase
         .from("api_keys")

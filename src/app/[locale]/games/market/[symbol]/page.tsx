@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { SectionHeading } from "@/components/ui/PosterCard";
 import { featureOpen } from "@/lib/features";
 import { isSymbol } from "@/lib/market/companies";
@@ -21,7 +21,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ locale
   await supabase.rpc("market_advance");
 
   const [{ data: auth }, open, overview, history, news, references] = await Promise.all([
-    supabase.auth.getUser(),
+    getAuthUser(),
     featureOpen(supabase, "market"),
     supabase.rpc("market_overview"),
     supabase.rpc("market_history", { company: symbol, hours: 24 }),

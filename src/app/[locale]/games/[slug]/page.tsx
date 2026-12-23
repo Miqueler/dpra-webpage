@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { computeStreak } from "@/lib/atzar/streak";
 import { gameDay, puzzleNumber } from "@/lib/games/day";
 import { isGameSlug } from "@/lib/games/registry";
@@ -35,7 +35,7 @@ export default async function GamePage({
   const tg = await getTranslations("games");
   const tLanguages = await getTranslations("common.language");
   const supabase = await createClient();
-  const [{ data: auth }, open] = await Promise.all([supabase.auth.getUser(), featureOpen(supabase, slug)]);
+  const [{ data: auth }, open] = await Promise.all([getAuthUser(), featureOpen(supabase, slug)]);
 
   const day = gameDay();
   const number = puzzleNumber(day);

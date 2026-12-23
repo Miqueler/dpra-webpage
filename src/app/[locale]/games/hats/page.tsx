@@ -2,7 +2,7 @@ import Image from "next/image";
 import { clsx } from "clsx";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { HATS, RARITIES, RARITY_ORDER, hatById, hatImage } from "@/lib/cosmetics/hats";
 import { closedFeatures } from "@/lib/features";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
@@ -23,7 +23,7 @@ export default async function HatExchangePage({ params }: { params: Promise<{ lo
   const tHats = await getTranslations("games.hats");
   const tBack = await getTranslations("games.stickers.album");
   const supabase = await createClient();
-  const [{ data: auth }, closed] = await Promise.all([supabase.auth.getUser(), closedFeatures(supabase)]);
+  const [{ data: auth }, closed] = await Promise.all([getAuthUser(), closedFeatures(supabase)]);
 
   const back = (
     <Link

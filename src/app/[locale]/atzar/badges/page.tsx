@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { clsx } from "clsx";
 import { redirect } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { ProposeBadgeForm } from "@/components/atzar/ProposeBadgeForm";
 import { WithdrawProposalButton } from "@/components/atzar/WithdrawProposalButton";
@@ -17,7 +17,7 @@ export default async function AtzarBadgeProposalsPage({
   setRequestLocale(locale);
 
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth } = await getAuthUser();
   if (!auth.user) {
     redirect({ href: "/login", locale });
   }

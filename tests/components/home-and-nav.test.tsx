@@ -6,7 +6,7 @@ import RecruitmentPage from "@/app/[locale]/recruitment/page";
 import { Header } from "@/components/layout/Header";
 import { NextIntlClientProvider } from "next-intl";
 import { excerpt } from "@/lib/news";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getAuthUser } from "@/lib/supabase/server";
 import type { Bulletin, Profile, StickerSpot } from "@/types/database";
 import { messages, text } from "../helpers/messages";
 import { fakeQuery, fakeSupabase, routeTables, type FakeSupabase } from "../helpers/supabase";
@@ -31,7 +31,7 @@ vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn(), getAuthUser: vi.fn() }));
 // Client components the header renders; not under test here.
 vi.mock("@/components/layout/LanguageSwitcher", () => ({ LanguageSwitcher: () => null }));
 vi.mock("@/components/privacy/PrivacyConsent", () => ({ PrivacyConsent: () => null }));
@@ -90,6 +90,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co");
   supabase = fakeSupabase();
   vi.mocked(createClient).mockResolvedValue(supabase as never);
+  vi.mocked(getAuthUser).mockImplementation(() => supabase.auth.getUser() as never);
 });
 
 const update: Bulletin = {

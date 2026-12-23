@@ -40,8 +40,9 @@
     "buy": {
       "title": "Buy a roll",
       "description": "Exchange coins for an additional roll on the machine.",
-      "button": "Buy a roll ({cost}¤)",
-      "success": "Roll purchased. It is now waiting for you at the machine.",
+      "button": "Buy {count, plural, one {# roll} other {# rolls}} ({cost}¤)",
+      "quantity": "How many rolls",
+      "success": "{count, plural, one {# roll purchased.} other {# rolls purchased.}} Waiting for you at the machine.",
       "genericError": "The purchase could not be processed. Please try again."
     },
     "history": {
@@ -84,6 +85,9 @@
     "title": "Online machine",
     "roll": "Roll",
     "rollAgain": "Roll again",
+    "rollMany": "Roll ×{count}",
+    "rollNumber": "Roll {index}",
+    "needRolls": "You need {count} rolls to roll them at once.",
     "rolling": "Rolling…",
     "freeRoll": "Your free daily roll is available",
     "paidRolls": "{count, plural, one {# purchased roll left} other {# purchased rolls left}}",

@@ -114,9 +114,27 @@ describe("BuyRollButton", () => {
     renderWithIntl(<BuyRollButton coins={20} />);
     await userEvent.click(screen.getByRole("button"));
 
-    expect(await screen.findByText(text("en", "atzar.dashboard.buy.success"))).toBeVisible();
-    expect(supabase.rpc).toHaveBeenCalledWith("buy_roll");
+    expect(await screen.findByText(/^1 roll purchased\./)).toBeVisible();
+    expect(supabase.rpc).toHaveBeenCalledWith("buy_rolls", { quantity: 1 });
     expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("buys several rolls in one purchase", async () => {
+    renderWithIntl(<BuyRollButton coins={100} />);
+    await userEvent.click(screen.getByRole("radio", { name: "5" }));
+    await userEvent.click(screen.getByRole("button", { name: "Buy 5 rolls (100¤)" }));
+
+    expect(await screen.findByText(/^5 rolls purchased\./)).toBeVisible();
+    expect(supabase.rpc).toHaveBeenCalledTimes(1);
+    expect(supabase.rpc).toHaveBeenCalledWith("buy_rolls", { quantity: 5 });
+  });
+
+  it("offers only what the citizen can pay for", async () => {
+    renderWithIntl(<BuyRollButton coins={99} />);
+    await userEvent.click(screen.getByRole("radio", { name: "5" }));
+    expect(screen.getByRole("button")).toBeDisabled();
+    await userEvent.click(screen.getByRole("radio", { name: "3" }));
+    expect(screen.getByRole("button", { name: "Buy 3 rolls (60¤)" })).toBeEnabled();
   });
 
   it("shows the error and does not refresh when the purchase fails", async () => {
