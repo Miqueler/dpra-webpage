@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { gameDay } from "@/lib/games/day";
 import { GAMES, isGameSlug, type GameSlug } from "@/lib/games/registry";
-import { replay, type GameState } from "@/lib/games/server";
+import { checkMove, replay, type GameState } from "@/lib/games/server";
 import { MoveError, type PuzzleSource } from "@/lib/games/types";
 import { practiceAchievementsEarned, stickersEarned } from "@/lib/cosmetics/earn";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -61,7 +61,7 @@ async function playMove(
   try {
     if (current.status !== "playing") throw new MoveError("finished");
     const move = rules.parseMove(raw);
-    await rules.checkMove?.(move, locale);
+    await checkMove(slug, move, locale);
     const next = [...moves, move];
     return { ok: true as const, moves: next, state: replay(slug, source, locale, next) };
   } catch (error) {

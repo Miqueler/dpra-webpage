@@ -58,6 +58,19 @@ export function apiError(code: ApiError, message = MESSAGES[code], headers?: Hea
   return NextResponse.json({ error: code, message }, { status: API_ERRORS[code], headers });
 }
 
+/**
+ * Lets Vercel's CDN answer repeat calls to a shared, non-personalized GET
+ * (market, history, news, leaderboard) without invoking the function again.
+ * `public` applies even though the request carried an Authorization header,
+ * so once a key has populated the cache, the same URL answers without
+ * checking a key at all until it expires — fine here, since none of this
+ * data is more private than the website already makes it (guide/12).
+ */
+export function cached(response: NextResponse, seconds: number) {
+  response.headers.set("Cache-Control", `public, s-maxage=${seconds}, stale-while-revalidate=${seconds * 4}`);
+  return response;
+}
+
 export function hashKey(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }

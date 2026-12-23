@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { apiError, headline, intParam, language, withBot } from "@/lib/api/bot";
+import { apiError, cached, headline, intParam, language, withBot } from "@/lib/api/bot";
 
 /**
  * GET /api/v1/news?symbol=TLSC&limit=20&before=123&lang=en — the latest news,
  * newest first. symbol keeps one company's news (and none about the whole
  * market); before pages back, from the id of the last item seen. shock is the
- * immediate move of the price, in percent.
+ * immediate move of the price, in percent. Cached for 20s, same as /market.
  */
 export async function GET(request: NextRequest) {
   const limit = intParam(request, "limit", 20, 1, 100);
@@ -26,15 +26,18 @@ export async function GET(request: NextRequest) {
     if (before) query = query.lt("id", before);
     const { data, error } = await query;
     if (error) return apiError("failed");
-    return NextResponse.json({
-      news: (data ?? []).map((row) => ({
-        id: row.id,
-        kind: row.kind,
-        symbol: row.symbol,
-        headline: headline(row.kind, row.symbol, lang),
-        shock: Number(row.shock),
-        at: row.published_at,
-      })),
-    });
+    return cached(
+      NextResponse.json({
+        news: (data ?? []).map((row) => ({
+          id: row.id,
+          kind: row.kind,
+          symbol: row.symbol,
+          headline: headline(row.kind, row.symbol, lang),
+          shock: Number(row.shock),
+          at: row.published_at,
+        })),
+      }),
+      20,
+    );
   });
 }

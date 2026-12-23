@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { apiError, intParam, withBot } from "@/lib/api/bot";
+import { apiError, cached, intParam, withBot } from "@/lib/api/bot";
 
 /**
  * GET /api/v1/market/{symbol}/history?hours=24 — the company's prices over
  * the last 1 to 8784 hours (366 days), at most about 480 points, oldest first.
  * Prices are kept by the minute for two days, by the hour for thirty, and by
- * the day after that.
+ * the day after that. Cached for 30s: history barely changes within that window.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ symbol: string }> }) {
   const { symbol: raw } = await params;
@@ -19,10 +19,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     await bot.admin.rpc("market_advance");
     const { data, error } = await bot.admin.rpc("market_history", { company: symbol, hours });
     if (error) return apiError("failed");
-    return NextResponse.json({
-      symbol,
-      hours,
-      prices: (data ?? []).map((row) => ({ at: row.recorded_at, price: Number(row.price) })),
-    });
+    return cached(
+      NextResponse.json({
+        symbol,
+        hours,
+        prices: (data ?? []).map((row) => ({ at: row.recorded_at, price: Number(row.price) })),
+      }),
+      30,
+    );
   });
 }

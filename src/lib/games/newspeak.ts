@@ -62,49 +62,6 @@ export function markGuess(guess: string, answer: string): Mark[] {
   return marks;
 }
 
-const dictionaries = new Map<Locale, Promise<Set<string>>>();
-const longDictionaries = new Map<Locale, Promise<Set<string>>>();
-
-/**
- * The language's words of 9 letters or more, loaded once per server process
- * and only by a practice game of any length: the daily game never needs them.
- */
-export function longDictionary(locale: Locale) {
-  let loaded = longDictionaries.get(locale);
-  if (!loaded) {
-    const file =
-      locale === "ca"
-        ? import("./words/long/ca.json")
-        : locale === "es"
-          ? import("./words/long/es.json")
-          : import("./words/long/en.json");
-    loaded = file.then((m) => new Set((m.default as string).split("\n")));
-    longDictionaries.set(locale, loaded);
-  }
-  return loaded;
-}
-
-/** Whether a word is in the language's dictionaries, of whatever length. */
-export async function isWord(word: string, locale: Locale) {
-  return (await (word.length > MAX_LETTERS ? longDictionary(locale) : dictionary(locale))).has(word);
-}
-
-/** The language's dictionary of 4 to 8 letters, loaded once per server process. */
-export function dictionary(locale: Locale) {
-  let loaded = dictionaries.get(locale);
-  if (!loaded) {
-    const file =
-      locale === "ca"
-        ? import("./words/ca.json")
-        : locale === "es"
-          ? import("./words/es.json")
-          : import("./words/en.json");
-    loaded = file.then((m) => new Set((m.default as string).split("\n")));
-    dictionaries.set(locale, loaded);
-  }
-  return loaded;
-}
-
 export const newspeak: Game<NewspeakPuzzle, string, NewspeakView> = {
   slug: "newspeak",
   maxMoves: NEWSPEAK_GUESSES,
@@ -135,9 +92,12 @@ export const newspeak: Game<NewspeakPuzzle, string, NewspeakView> = {
     return word;
   },
 
-  async checkMove(word, locale) {
-    if (!(await isWord(word, locale))) throw new MoveError("not_a_word");
-  },
+  // No checkMove here: dictionary lookups need node:fs (see
+  // newspeak-dictionary.ts), which can't be bundled into a client build.
+  // This file is shared with client components (for markGuess and the
+  // constants above), so it has to stay free of anything server-only.
+  // checkMove for "newspeak" is wired up separately, server-side, in
+  // src/lib/games/server.ts.
 
   play({ answer, maxLetters }, moves) {
     if (maxLetters !== null && moves.some((word) => word.length > maxLetters)) {
