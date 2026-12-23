@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { routing } from "@/i18n/routing";
 import { gameDay, puzzleNumber } from "@/lib/games/day";
 import {
@@ -11,16 +11,10 @@ import {
   type InterrogationMove,
 } from "@/lib/games/interrogation";
 import { ALPHABETS, KEYBOARDS, normalizeWord } from "@/lib/games/letters";
-import {
-  ANY_LENGTH_LIMIT,
-  dictionary,
-  longDictionary,
-  markGuess,
-  MAX_LETTERS,
-  newspeak,
-  NEWSPEAK_GUESSES,
-} from "@/lib/games/newspeak";
+import { ANY_LENGTH_LIMIT, markGuess, MAX_LETTERS, newspeak, NEWSPEAK_GUESSES } from "@/lib/games/newspeak";
+import { dictionary, longDictionary } from "@/lib/games/newspeak-dictionary";
 import { NEWSPEAK_ANSWERS } from "@/lib/games/newspeak-answers";
+import { checkMove } from "@/lib/games/server";
 import { NEWSPEAK_LONG_ANSWERS } from "@/lib/games/newspeak-long-answers";
 import {
   apply,
@@ -34,6 +28,8 @@ import {
 } from "@/lib/games/quota";
 import { seededRandom } from "@/lib/games/random";
 import { MoveError, type PuzzleSource } from "@/lib/games/types";
+
+vi.mock("server-only", () => ({}));
 
 const seedFor = (key: string) => `test-secret:${key}`;
 const day = (d: string): PuzzleSource => ({ kind: "daily", day: d });
@@ -141,10 +137,10 @@ describe("Newspeak", () => {
     expect(newspeak.parseMove("abcdefghi")).toBe("abcdefghi");
     expect(moveError(() => newspeak.parseMove("a".repeat(ANY_LENGTH_LIMIT + 1)))).toBe("length");
     expect(moveError(() => newspeak.parseMove("ab1d"))).toBe("letters_only");
-    await expect(newspeak.checkMove!("zzzzq", "en")).rejects.toThrow("not_a_word");
-    await expect(newspeak.checkMove!("party", "en")).resolves.toBeUndefined();
-    await expect(newspeak.checkMove!("revolution", "en")).resolves.toBeUndefined();
-    await expect(newspeak.checkMove!("zzzzqzzzzq", "en")).rejects.toThrow("not_a_word");
+    await expect(checkMove("newspeak", "zzzzq", "en")).rejects.toThrow("not_a_word");
+    await expect(checkMove("newspeak", "party", "en")).resolves.toBeUndefined();
+    await expect(checkMove("newspeak", "revolution", "en")).resolves.toBeUndefined();
+    await expect(checkMove("newspeak", "zzzzqzzzzq", "en")).rejects.toThrow("not_a_word");
     // Practice of any length takes the famous long words, even the silly ones.
     for (const [word, locale] of [
       ["pneumonoultramicroscopicsilicovolcanoconiosis", "en"],
@@ -155,7 +151,7 @@ describe("Newspeak", () => {
       ["otorinolaringoleg", "ca"],
     ] as const) {
       expect(newspeak.parseMove(word)).toBe(word);
-      await expect(newspeak.checkMove!(word, locale)).resolves.toBeUndefined();
+      await expect(checkMove("newspeak", word, locale)).resolves.toBeUndefined();
     }
   }, 30_000); // The lists of long words take a few seconds to load.
 
