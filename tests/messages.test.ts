@@ -7,8 +7,13 @@ import { LOCALES, MESSAGES_DIR, flatten, messages } from "./helpers/messages";
 const REFERENCE = "en";
 const others = LOCALES.filter((locale) => locale !== REFERENCE);
 
+/**
+ * The arguments a message uses: `{name}` and `{name, plural, ...}`, but not
+ * a `plural`/`select` branch's own `{...}`, which can start with any word in
+ * one language and a different one in another.
+ */
 function placeholders(message: string) {
-  return [...message.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+  return [...message.matchAll(/\{(\w+)(?=[,}])/g)].map((m) => m[1]).sort();
 }
 
 describe("translations", () => {

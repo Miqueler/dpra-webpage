@@ -61,23 +61,13 @@ describe("hexagonal regions", () => {
 });
 
 describe("liberation", () => {
-  it("grows with each sticker until the region is liberated", () => {
+  it("liberates a region the moment a single sticker goes up in it", () => {
     expect(liberation(0)).toEqual({ progress: 0, liberated: false, level: 0 });
-    expect(liberation(1)).toMatchObject({ progress: 0.1, liberated: false, level: 1 });
-    expect(liberation(LIBERATION_STICKERS - 1).level).toBe(LIBERATION_LEVELS - 1);
     expect(liberation(LIBERATION_STICKERS)).toEqual({ progress: 1, liberated: true, level: LIBERATION_LEVELS });
-    expect(liberation(500).progress).toBe(1);
+    expect(liberation(500)).toEqual({ progress: 1, liberated: true, level: LIBERATION_LEVELS });
   });
 
-  it("describes each level by the stickers it stands for, with no gaps", () => {
-    let next = 1;
-    for (let level = 1; level < LIBERATION_LEVELS; level++) {
-      const [from, to] = levelRange(level);
-      expect(from).toBe(next);
-      expect(to).toBeGreaterThanOrEqual(from);
-      next = to + 1;
-    }
-    expect(next).toBe(LIBERATION_STICKERS);
+  it("has a single level, spanning every sticker count that liberates a region", () => {
     expect(levelRange(LIBERATION_LEVELS)).toEqual([LIBERATION_STICKERS, Infinity]);
   });
 
@@ -90,6 +80,6 @@ describe("liberation", () => {
     ]);
     expect(regions).toHaveLength(2);
     expect(regions[0]).toMatchObject({ stickers: 11, spots: 2, liberated: true, level: LIBERATION_LEVELS });
-    expect(regions[1]).toMatchObject({ stickers: 2, spots: 1, liberated: false, progress: 0.2 });
+    expect(regions[1]).toMatchObject({ stickers: 2, spots: 1, liberated: true, progress: 1 });
   });
 });

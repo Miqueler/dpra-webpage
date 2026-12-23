@@ -68,7 +68,7 @@
     "close": "Tanca"
   },
   "territory": {
-    "intro": "El mapa està dividit en regions. Cada enganxina posada en una regió n'allibera una part, i {needed} enganxines l'alliberen del tot. Com més intens és el vermell, més a prop és la regió de la República.",
+    "intro": "{needed, plural, one {El mapa està dividit en regions, cada una alliberada tan bon punt s'hi posa una sola enganxina.} other {El mapa està dividit en regions. Cada enganxina posada en una regió n'allibera una part, i # enganxines l'alliberen del tot.}} Com més intens és el vermell, més a prop és la regió de la República.",
     "liberated": "Regions alliberades",
     "underway": "En alliberament",
     "legend": "Alliberament",

@@ -12,10 +12,10 @@
 export const HEX_RADIUS = 190;
 
 /** Stickers that liberate a region completely. */
-export const LIBERATION_STICKERS = 10;
+export const LIBERATION_STICKERS = 1;
 
-/** Shades of liberation: 0 is untouched, 5 is liberated. */
-export const LIBERATION_LEVELS = 5;
+/** Shades of liberation: 0 is untouched, 1 is liberated. */
+export const LIBERATION_LEVELS = 1;
 
 const EARTH_RADIUS = 6378137;
 const SQRT3 = Math.sqrt(3);

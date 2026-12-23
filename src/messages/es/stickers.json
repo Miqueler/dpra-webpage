@@ -68,7 +68,7 @@
     "close": "Cerrar"
   },
   "territory": {
-    "intro": "El mapa está dividido en regiones. Cada pegatina puesta en una región libera una parte, y {needed} pegatinas la liberan del todo. Cuanto más intenso el rojo, más cerca está la región de la República.",
+    "intro": "{needed, plural, one {El mapa está dividido en regiones, cada una liberada en cuanto se pone en ella una sola pegatina.} other {El mapa está dividido en regiones. Cada pegatina puesta en una región libera una parte, y # pegatinas la liberan del todo.}} Cuanto más intenso el rojo, más cerca está la región de la República.",
     "liberated": "Regiones liberadas",
     "underway": "En liberación",
     "legend": "Liberación",
