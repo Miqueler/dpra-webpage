@@ -92,7 +92,8 @@ export function PriceChart({
       {points.length === 0 ? (
         <p className="py-16 text-center text-sm text-party-cream/50">{t("empty")}</p>
       ) : asTable ? (
-        <div className="max-h-72 overflow-y-auto">
+        // contain-layout: see the comment on the equivalent div in MarketBoard.tsx.
+        <div className="max-h-72 overflow-y-auto contain-layout">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-widest text-party-cream/50">

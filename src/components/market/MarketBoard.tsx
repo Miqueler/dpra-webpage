@@ -122,7 +122,14 @@ export function MarketBoard({
         <h2 id="news-title" className="font-display mb-3 text-xl uppercase tracking-wide text-party-cream">
           {t("news.title")}
         </h2>
-        <div className="max-h-[42rem] overflow-y-auto border border-party-cream/15 bg-party-black-soft px-4">
+        {/*
+          contain-layout, not just overflow-y-auto: without it, Chromium still
+          counts this list's full unclipped height against the *document's*
+          scrollHeight once there are enough news items, leaving a long blank
+          gap below the footer even though the list itself renders and
+          scrolls correctly in place.
+        */}
+        <div className="max-h-[42rem] overflow-y-auto contain-layout border border-party-cream/15 bg-party-black-soft px-4">
           <MarketNewsList items={news} references={references} emptyText={t("news.empty")} />
         </div>
       </section>
