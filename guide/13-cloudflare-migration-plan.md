@@ -1,12 +1,14 @@
 # 13. Moving off Vercel: the Cloudflare Pages + Workers plan
 
-The code side of this is done: the repo builds for Cloudflare Workers
-today. What's left is account-side — a Cloudflare account, secrets, and
-DNS — covered in [Deploying it](#deploying-it) below.
+The code side of this is already done: the repo is set up to build and run
+on Cloudflare Workers. Nothing is actually deployed there yet, and no
+Cloudflare account exists for this project. [Getting it deployed](#getting-it-deployed-from-the-beginning)
+below is the checklist for that, start to finish; [Keeping it updated](#keeping-it-updated)
+covers what day-to-day work looks like once it's live.
 
 [12-reducing-vercel-usage.md](./12-reducing-vercel-usage.md) covers
-shrinking what the site costs on Vercel. This page covers leaving Vercel
-altogether.
+shrinking what the site costs on Vercel without leaving it. This page is
+about leaving Vercel altogether.
 
 ## Why Cloudflare, and what changes about cost
 
@@ -33,144 +35,120 @@ Cloudflare has also been consolidating "Pages" into the plain Workers
 platform (static assets + a Worker, rather than a separate product); the
 current official path for a Next.js app is `@opennextjs/cloudflare`
 deploying to **Workers** with static assets attached, not the older
-Pages-specific tooling. "Cloudflare Pages + Workers" below means that:
-Workers is the actual deploy target.
+Pages-specific tooling. "Cloudflare Pages + Workers" in this guide's title
+means that: Workers is the actual deploy target.
 
-## What changed in the code
+## Getting it deployed, from the beginning
 
-Checked against this repo as it stood before this — no middleware, no
-`export const runtime = "edge"` anywhere, no ISR/`revalidate` on any route,
-just the App Router, API routes and `next-intl` plugin in
-`next.config.ts`. That's what kept this simpler than it would be for an
-app using those features.
+Everything up through step 3 is already done in this repo. Steps 4 onward
+are what's left — nothing past this point has happened yet.
 
-1. **Next.js bumped from 16.3.8 to 16.5.3.** `@opennextjs/cloudflare`
-   declares a peer requirement of `>=16.5.2`; 16.3.8 fell just short of
-   it, so this was required, not optional. 16.5.3 is npm's `latest` tag
-   for Next.js as of this writing — a routine two-minor bump within the
-   same major, not a jump to an unstable release. Typecheck, lint and the
-   full Vitest suite (1274 tests) all still pass clean after the bump.
-2. **Added the adapter and Wrangler** (`@opennextjs/cloudflare`,
-   dev-dependency `wrangler`), pinned to exact versions to match how every
-   other dependency in `package.json` is pinned.
-3. **`wrangler.jsonc`** at the repo root — the Workers equivalent of
-   `vercel.json`: entry point (`.open-next/worker.js`), the
-   `nodejs_compat` compatibility flag (needed because the adapter targets
-   the Node.js runtime, not Workers' limited Edge runtime — this is why
-   `@supabase/supabase-js` and `node:crypto`-using code keep working
-   unchanged), a binding for the static assets OpenNext builds into
-   `.open-next/assets`, and an `images` binding for `next/image`.
-4. **`open-next.config.ts`** — OpenNext's build config. Left at the plain
-   default: no R2 incremental-cache override, because this app has no ISR
-   (`revalidate`) anywhere today, so there's nothing for one to cache, and
-   it would mean requiring an R2 bucket for no reason. The file has a
-   comment pointing at how to add one if a page ever does add ISR.
-5. **`next.config.ts`**: now calls `initOpenNextCloudflareForDev()` so
-   `next dev` has access to Cloudflare bindings locally. The existing
-   `images.remotePatterns`, `redirects()` and the `next-intl` plugin
-   didn't need to change — OpenNext builds on top of the normal
-   `next build` output, it doesn't replace Next's own config.
-6. **`.dev.vars.example`** added (mirroring the existing
-   `.env.local.example`), and `.open-next`, `.dev.vars`, `.wrangler` and
-   `cloudflare-env.d.ts` added to `.gitignore`. Copy it to `.dev.vars` and
-   fill in the same four values as `.env.local` before using
-   `npm run cf:preview`.
-7. **`package.json` scripts**: `cf:preview` (build + Wrangler preview),
-   `cf:deploy` (build + deploy) and `cf:typegen` (generates
-   `cloudflare-env.d.ts` for binding types). Day-to-day local development
-   is unchanged — still `npm run dev`; these only matter when actually
-   building the Cloudflare artifact.
-8. **`public/_headers`**: tells Cloudflare to cache `/_next/static/*` for
-   a year, immutable. Vercel does this automatically; on Cloudflare it's
-   one explicit file.
-9. **The `/api/v1/*` bot routes** didn't need any change for this — they
-   migrate to Cloudflare along with everything else if
-   [12-reducing-vercel-usage.md](./12-reducing-vercel-usage.md)'s Supabase
-   Edge Function move hasn't happened yet, or they're already gone from
-   the Next.js app (and unaffected either way) if it has.
-
-### Not yet verified with a real build
-
-`npm run build` could not be exercised end-to-end in the environment this
-was written in — `next.config.ts` needs `@swc/core`'s native binding to
-transpile, and that machine has an unrelated OS permission issue
-(`ERR_SWC_NATIVE_CACHE`, a DACL conflict on SWC's binding-cache directory)
-that blocks *any* `next build`, Cloudflare or not. Typecheck, lint and the
-test suite all pass, and every config file here matches the shape
-documented at [opennext.js.org/cloudflare](https://opennext.js.org/cloudflare/get-started)
-— but run `npm run cf:preview` yourself once, for real, before trusting
-this on a branch other people see. That's also the point at which an
-OpenNext gap (if there is one) would actually show up — things like the
-machine API routes, the Google OAuth redirect flow, and `next-intl`'s
-locale routing are more likely to surface one than a plain page render.
-
-## Deploying it
-
-Nothing is deployed yet — the code builds for Cloudflare but nothing has
-pushed it there. To actually put it up:
-
-1. **Create a Cloudflare account** (free) if there isn't one already, and
-   [install/authenticate Wrangler](https://developers.cloudflare.com/workers/wrangler/)
-   (`npx wrangler login`).
-2. **Set secrets** — the same four values from
-   [03-environment-variables.md](./03-environment-variables.md), once each:
+1. **The code was made to build for Cloudflare.** This needed, in order:
+   Next.js bumped from 16.3.8 to 16.5.3 (the Cloudflare adapter requires
+   `>=16.5.2`; this was non-optional, not a style choice — 16.5.3 is npm's
+   current stable release, a routine bump within the same major version),
+   then the adapter and Wrangler installed
+   (`@opennextjs/cloudflare`, dev-dependency `wrangler`).
+2. **Config files were added**: `wrangler.jsonc` (the Workers equivalent
+   of `vercel.json` — where it runs from, that it needs Node.js
+   compatibility rather than the more limited default Workers runtime,
+   and where the static files live), `open-next.config.ts` (the adapter's
+   own build settings — left at the plain default, since this app has no
+   ISR pages that would need the optional caching add-on), and a call to
+   `initOpenNextCloudflareForDev()` added to `next.config.ts` so local
+   dev has access to Cloudflare-specific features. None of the app's own
+   config — image domains, redirects, the `next-intl` setup — needed to
+   change; the adapter builds on top of the normal `next build` output
+   rather than replacing it.
+3. **New npm scripts were added**: `cf:preview` and `cf:deploy`.
+   Day-to-day local development is unaffected — still `npm run dev`;
+   these only come into play when actually building the Cloudflare
+   version of the site.
+4. **Verify the build actually works, for real.** This hasn't happened
+   yet — the environment this was built in had an unrelated local
+   permissions issue that blocked running *any* Next.js build, Cloudflare
+   or not (now fixed, see the note at the end of this file). Before going
+   any further:
+   - Copy `.dev.vars.example` to `.dev.vars` and fill in the same four
+     values as `.env.local` ([03-environment-variables.md](./03-environment-variables.md)).
+   - Run `npm run cf:preview`. This actually builds and runs the site the
+     way Cloudflare will, locally — not just `next dev`. This is the
+     point where any real incompatibility would show up, and the parts
+     most likely to break first are the ones that aren't a plain page
+     load: the machine API routes, the Google OAuth redirect flow, and
+     `next-intl`'s language routing.
+5. **Create a Cloudflare account** (free) if there isn't one already, and
+   log in from the command line: `npx wrangler login`.
+6. **Give Cloudflare the same secrets Vercel has.** The same four values
+   from [03-environment-variables.md](./03-environment-variables.md), set
+   once each:
    ```
    npx wrangler secret put NEXT_PUBLIC_SUPABASE_URL
    npx wrangler secret put NEXT_PUBLIC_SUPABASE_ANON_KEY
    npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
    npx wrangler secret put MACHINE_API_SECRET
    ```
-3. **Preview it for real** first: `npm run cf:preview` runs it locally
-   through Wrangler (not just `next dev`) — this is the first point an
-   OpenNext/Workers-specific gap would actually show up.
-4. **Deploy**: `npm run cf:deploy`. This publishes to a
-   `*.workers.dev` URL; a custom domain is a separate step in the
-   Cloudflare dashboard (Workers & Pages → the project → Domains).
+7. **Deploy it**: `npm run cf:deploy`. This publishes to a free
+   `*.workers.dev` URL — a real, working, public link, just not your
+   domain yet.
+8. **Try the deployed site for real**, on that `*.workers.dev` URL: log
+   in with Google, open the market pages, check a couple of pages in each
+   language. Don't move on until this actually works, not just "the
+   build succeeded."
+9. **Run it alongside Vercel for a while**, both pointed at the same
+   Supabase project, before touching your domain. There's no reason to
+   force a single irreversible cutover moment — nothing about having two
+   working deployments of the same site is a problem.
+10. **Move your domain over**, once you trust the Cloudflare one: in the
+    Cloudflare dashboard, Workers & Pages → the project → Domains, add
+    your custom domain (simplest if the domain's DNS is already on
+    Cloudflare). Then repeat the Supabase/Google OAuth redirect-URL
+    update from [07-deployment.md](./07-deployment.md) for the final URL
+    — same step as any domain change, Vercel or not.
+11. **Only remove the Vercel project once Cloudflare has been running in
+    production for a while with no surprises.**
 
-## What changes in the deploy / update workflow
+## Keeping it updated
 
-Today ([07-deployment.md](./07-deployment.md)): push to GitHub, Vercel's
-GitHub integration auto-builds and deploys, preview URLs appear on pull
-requests, env vars live in Vercel's Project Settings.
+This is what changes about your everyday workflow once Cloudflare is the
+live site — not a one-time migration step, but how updates happen from
+then on.
 
-After the move:
+- **Pushing a change**: today, pushing to GitHub triggers Vercel's own
+  integration, which builds and deploys automatically, with a preview URL
+  on every pull request. Cloudflare has the equivalent —
+  **"Workers Builds"** — connect it to the same GitHub repo in the
+  Cloudflare dashboard and it behaves the same way: push to the
+  production branch auto-deploys, pull requests get preview URLs. If
+  more control over the build step is ever needed than that gives, the
+  alternative is a GitHub Actions workflow that runs
+  `opennextjs-cloudflare build && wrangler deploy` — most projects won't
+  need this.
+- **Changing an environment variable or secret**: `npx wrangler secret
+  put <NAME>` (or the dashboard, under the Worker's Settings) instead of
+  Vercel's Project Settings page. Nothing reads the Vercel-side copies
+  once the domain has moved, so they can be left alone or removed later.
+- **Database changes**: unaffected either way. Migrations under
+  `supabase/migrations/` are still applied by hand against Supabase
+  (`supabase db push`, or the SQL Editor) — that was never automatic on
+  Vercel and doesn't become automatic on Cloudflare either.
+- **Local development, testing, linting**: unaffected. `npm run dev`,
+  `npm test`, `npm run typecheck`, `npm run lint` all work exactly as
+  they did before any of this — the Cloudflare-specific tooling
+  (`cf:preview`, `cf:deploy`) only enters the picture when actually
+  building the deployable artifact, not during normal day-to-day coding.
+- **The bot API** (`/api/v1/*`): if the move to a Supabase Edge Function
+  from [12-reducing-vercel-usage.md](./12-reducing-vercel-usage.md)
+  happens, it's already independent of whichever host serves the rest of
+  the site, so nothing about it changes here either way.
 
-- **CI/CD**: Cloudflare's own "Workers Builds" connects to the GitHub repo
-  the same way Vercel's integration does — push to the production branch
-  auto-deploys, pull requests get preview URLs. The alternative is a
-  GitHub Actions workflow that runs `opennextjs-cloudflare build && wrangler
-  deploy` on push; worth it only if more control over the build step is
-  needed than Workers Builds gives.
-- **Environment variables**: move from Vercel's Project Settings to
-  Cloudflare secrets (see [Deploying it](#deploying-it) above) — re-entered
-  once, nothing reads them from Vercel after that.
-- **Custom domain**: DNS moves from pointing at Vercel to pointing at
-  Cloudflare (likely simpler if the domain is already on Cloudflare DNS,
-  since it's then just adding a route rather than new nameservers).
-  Repeat the Supabase/Google OAuth redirect-URL update from
-  [07-deployment.md](./07-deployment.md) for whatever the final URL is.
-- **What doesn't change**: database migrations are still applied by hand
-  against Supabase (`supabase db push` or the SQL Editor) — that was never
-  tied to Vercel and isn't tied to Cloudflare either. Local development
-  (`npm run dev`, `npm test`, `npm run typecheck`) is unaffected day to
-  day; the new tooling only enters the picture at build/deploy/preview
-  time.
+### A note on the local build issue mentioned above
 
-## Suggested order of operations
-
-1. Run `npm run cf:preview` yourself first — this hasn't been exercised
-   with a real build yet (see above), so that's the actual starting line,
-   not "the code is done."
-2. Deploy to Cloudflare from a branch, not `main` — don't touch the live
-   Vercel deployment until the Cloudflare one is verified working end to
-   end (auth, the market pages, the ATZAR machine integration, i18n
-   routing).
-3. Keep both deployments live in parallel for a bit, pointed at the same
-   Supabase project, before moving DNS — there's no reason to force a
-   single irreversible cutover moment.
-4. Move DNS once the Cloudflare deployment has been exercised for real —
-   the things most likely to surface an OpenNext gap are the pieces that
-   aren't plain page renders: the machine API routes, the Google OAuth
-   redirect flow, and `next-intl`'s locale routing.
-5. Only remove the Vercel project once the Cloudflare one has run in
-   production for a while with no surprises.
+`npm run build`/`npm run dev` were failing on the machine this was set up
+on with an error unrelated to any of this (`ERR_SWC_NATIVE_CACHE` — a
+Windows permissions quirk, a second account on that machine had leftover
+access to a cache folder a build tool didn't trust). That's now fixed on
+that machine specifically; it isn't a code issue and doesn't affect
+anyone else working on this repo. It's mentioned here only because it's
+*why* step 4 above — actually running `cf:preview` — hadn't been done
+before this plan was written.
