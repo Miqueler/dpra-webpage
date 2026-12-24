@@ -68,7 +68,7 @@
     "close": "Close"
   },
   "territory": {
-    "intro": "The map is divided into regions. Every sticker put up in a region liberates part of it, and {needed} stickers liberate it completely. The deeper the red, the closer the region is to the Republic.",
+    "intro": "{needed, plural, one {The map is divided into regions, each liberated as soon as a single sticker goes up in it.} other {The map is divided into regions. Every sticker put up in a region liberates part of it, and # stickers liberate it completely.}} The deeper the red, the closer the region is to the Republic.",
     "liberated": "Regions liberated",
     "underway": "Being liberated",
     "legend": "Liberation",

@@ -55,7 +55,7 @@ export function fakeSupabase() {
     from: vi.fn((table: string): FakeQuery => {
       throw new Error(`Unexpected query on "${table}"`);
     }),
-    rpc: vi.fn(async (): Promise<QueryResult> => ok),
+    rpc: vi.fn(async (..._args: unknown[]): Promise<QueryResult> => ok),
     auth: {
       getUser: vi.fn(async () => ({ data: { user: null }, error: null })),
       signInWithPassword: vi.fn(async (): Promise<QueryResult> => ok),

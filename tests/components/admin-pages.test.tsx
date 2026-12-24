@@ -106,12 +106,13 @@ describe("BulkGiftForm", () => {
       audience: "everyone",
       coins: 25,
       crates: 0,
+      rolls: 0,
       active_days: 7,
       usernames: null,
       gift_note: "Congress",
       dry_run: true,
     });
-    expect(await screen.findByText(/12 citizens will get 25¤ and 0 crates each/)).toBeVisible();
+    expect(await screen.findByText(/12 citizens will get 25¤, 0 crates and 0 rolls each/)).toBeVisible();
     expect(router.refresh).not.toHaveBeenCalled();
 
     await userEvent.click(await screen.findByRole("button", { name: admin("bulk.confirm") }));

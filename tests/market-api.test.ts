@@ -73,6 +73,14 @@ describe("API keys", () => {
     expect((await market(get("/market"))).status).toBe(401);
   });
 
+  it("refuses every bot while the API switch is closed, without checking the key", async () => {
+    rpcs.feature_enabled = { data: false };
+    const response = await market(get("/market"));
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toBe("api_disabled");
+    expect(admin.rpc).not.toHaveBeenCalledWith("api_key_use", expect.anything());
+  });
+
   it("says when to come back after 60 requests in a minute", async () => {
     rpcs.api_key_use = { data: [{ ...KEY, rate_limited: true }] };
     const response = await market(get("/market"));

@@ -185,6 +185,9 @@
     "lootboxesSubmit": "Regala cajas",
     "lootboxesDone": "{count, plural, one {# caja regalada} other {# cajas regaladas}}.",
     "waiting": "Cajas regaladas por abrir: {count}.",
+    "rolls": "Tiradas de ATZAR",
+    "rollsSubmit": "Regala tiradas",
+    "rollsDone": "{count, plural, one {# tirada regalada} other {# tiradas regaladas}}.",
     "hat": "Sombrero",
     "hatSubmit": "Regala el sombrero",
     "hatDone": "Sombrero regalado.",
@@ -195,7 +198,39 @@
     "owned": "(lo tiene)",
     "errors": {
       "already_owned": "El ciudadano ya lo tiene.",
-      "invalid_amount": "Entre 1 y 100 cajas."
+      "invalid_amount": "Entre 1 y 100."
+    }
+  },
+  "eventCodes": {
+    "title": "Códigos de evento",
+    "hint": "Un código que cada ciudadano canjea una vez por una recompensa, antes de que caduque. Útil para un código dado en un evento o en directo.",
+    "code": "Código",
+    "codePlaceholder": "p. ej. INVIERNO2026",
+    "coins": "Monedas",
+    "crates": "Cajas",
+    "rolls": "Tiradas de ATZAR",
+    "expires": "Caduca",
+    "create": "Crear código",
+    "pending": "Procesando…",
+    "created": "Código {code} creado.",
+    "recent": "Códigos existentes",
+    "empty": "Todavía no hay códigos de evento.",
+    "table": {
+      "code": "Código",
+      "reward": "Recompensa",
+      "expires": "Caduca",
+      "created": "Creado",
+      "redemptions": "Canjeado"
+    },
+    "expired": "Caducado",
+    "errors": {
+      "invalid_code": "Escribe un código, de hasta 40 caracteres.",
+      "code_taken": "Ese código ya está en uso.",
+      "invalid_coins": "Entre 0 y 10.000 monedas.",
+      "invalid_crates": "Entre 0 y 10 cajas.",
+      "invalid_rolls": "Entre 0 y 100 tiradas.",
+      "empty_gift": "Da algunas monedas, cajas, tiradas, o una mezcla.",
+      "invalid_expiry": "Elige una fecha de caducidad futura."
     }
   },
   "nav": {
@@ -292,7 +327,7 @@
   },
   "bulk": {
     "title": "Regalos en bloque",
-    "hint": "Da monedas, cajas o ambas a muchos ciudadanos a la vez: a todos, a los activos o a una lista. Verás a cuántos ciudadanos llega antes de dar nada.",
+    "hint": "Da monedas, cajas, tiradas de ATZAR, o una mezcla, a muchos ciudadanos a la vez: a todos, a los activos o a una lista. Verás a cuántos ciudadanos llega antes de dar nada.",
     "audience": "A quién",
     "audiences": {
       "everyone": "Todos",
@@ -311,11 +346,12 @@
     "unknown": "No están en el registro: {names}.",
     "coins": "Monedas a cada uno",
     "crates": "Cajas a cada uno",
+    "rolls": "Tiradas a cada uno",
     "note": "Nota",
     "notePlaceholder": "p. ej. Congreso del Partido, 12 de diciembre",
     "review": "Revisar",
     "pending": "Procesando…",
-    "summary": "{count, plural, one {# ciudadano recibirá} other {# ciudadanos recibirán}} {coins}¤ y {crates, plural, one {# caja} other {# cajas}} cada uno.",
+    "summary": "{count, plural, one {# ciudadano recibirá} other {# ciudadanos recibirán}} {coins}¤, {crates, plural, one {# caja} other {# cajas}} y {rolls, plural, one {# tirada} other {# tiradas}} cada uno.",
     "confirm": "Dar",
     "cancel": "Cancelar",
     "done": "Dado a {count, plural, one {# ciudadano} other {# ciudadanos}}.",
@@ -323,9 +359,10 @@
     "recent": "Concesiones de evento recientes",
     "recentHint": "Monedas dadas como concesión por evento especial, a mano o en bloque.",
     "errors": {
-      "empty_gift": "Da algunas monedas, algunas cajas o ambas.",
+      "empty_gift": "Da algunas monedas, cajas, tiradas, o una mezcla.",
       "invalid_coins": "Entre 0 y 10.000 monedas a cada uno.",
       "invalid_crates": "Entre 0 y 10 cajas a cada uno.",
+      "invalid_rolls": "Entre 0 y 100 tiradas a cada uno.",
       "invalid_days": "Entre 1 y 365 días.",
       "invalid_audience": "Elige a quién se da."
     }
@@ -342,7 +379,8 @@
       "gifting": "Regalar cajas",
       "daily_bonus": "Ración diaria",
       "market": "Bolsa",
-      "hat_exchange": "Bolsa de sombreros"
+      "hat_exchange": "Bolsa de sombreros",
+      "api": "API de bots"
     },
     "hints": {
       "newspeak": "El reto diario y la práctica.",
@@ -353,7 +391,8 @@
       "gifting": "Ciudadanos que se compran cajas entre sí. Los regalos de la Comisaría no se ven afectados.",
       "daily_bonus": "La ración diaria de la página de perfil: 20¤, y 2¤ más por cada día de racha, hasta 50¤.",
       "market": "Comprar y vender acciones. El mercado sigue moviéndose mientras está cerrado; los ciudadanos conservan sus acciones.",
-      "hat_exchange": "Fabricar sombreros y la bolsa de sombreros. Los ciudadanos pueden retirar sus anuncios aunque esté cerrada."
+      "hat_exchange": "Fabricar sombreros y la bolsa de sombreros. Los ciudadanos pueden retirar sus anuncios aunque esté cerrada.",
+      "api": "Toda petición de bots a /api/v1/..., incluidas las de bolsa. La web no se ve afectada."
     },
     "open": "Abierto",
     "closed": "Cerrado",

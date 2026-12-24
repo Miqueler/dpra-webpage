@@ -185,6 +185,9 @@
     "lootboxesSubmit": "Gift lootboxes",
     "lootboxesDone": "{count, plural, one {# lootbox gifted} other {# lootboxes gifted}}.",
     "waiting": "Gifted crates waiting to be opened: {count}.",
+    "rolls": "ATZAR rolls",
+    "rollsSubmit": "Gift rolls",
+    "rollsDone": "{count, plural, one {# roll gifted} other {# rolls gifted}}.",
     "hat": "Hat",
     "hatSubmit": "Gift hat",
     "hatDone": "Hat gifted.",
@@ -195,7 +198,39 @@
     "owned": "(owned)",
     "errors": {
       "already_owned": "The citizen already has it.",
-      "invalid_amount": "Between 1 and 100 lootboxes."
+      "invalid_amount": "Between 1 and 100."
+    }
+  },
+  "eventCodes": {
+    "title": "Event codes",
+    "hint": "A code citizens redeem once each for a reward, before it expires. Good for a code given out at an event or in a stream.",
+    "code": "Code",
+    "codePlaceholder": "e.g. WINTER2026",
+    "coins": "Coins",
+    "crates": "Crates",
+    "rolls": "ATZAR rolls",
+    "expires": "Expires",
+    "create": "Create code",
+    "pending": "Processing…",
+    "created": "Code {code} created.",
+    "recent": "Existing codes",
+    "empty": "No event codes yet.",
+    "table": {
+      "code": "Code",
+      "reward": "Reward",
+      "expires": "Expires",
+      "created": "Created",
+      "redemptions": "Redeemed"
+    },
+    "expired": "Expired",
+    "errors": {
+      "invalid_code": "Enter a code, up to 40 characters.",
+      "code_taken": "That code is already in use.",
+      "invalid_coins": "Between 0 and 10,000 coins.",
+      "invalid_crates": "Between 0 and 10 crates.",
+      "invalid_rolls": "Between 0 and 100 rolls.",
+      "empty_gift": "Give some coins, crates, rolls, or a mix.",
+      "invalid_expiry": "Choose an expiry date in the future."
     }
   },
   "nav": {
@@ -292,7 +327,7 @@
   },
   "bulk": {
     "title": "Bulk gifts",
-    "hint": "Give coins, crates or both to many citizens at once: everyone, the active ones, or a list. You will see how many citizens it reaches before anything is given.",
+    "hint": "Give coins, crates, ATZAR rolls, or a mix, to many citizens at once: everyone, the active ones, or a list. You will see how many citizens it reaches before anything is given.",
     "audience": "Who",
     "audiences": {
       "everyone": "Everyone",
@@ -311,11 +346,12 @@
     "unknown": "Not in the register: {names}.",
     "coins": "Coins each",
     "crates": "Crates each",
+    "rolls": "Rolls each",
     "note": "Note",
     "notePlaceholder": "e.g. Party Congress, 12 December",
     "review": "Review",
     "pending": "Processing…",
-    "summary": "{count, plural, one {# citizen} other {# citizens}} will get {coins}¤ and {crates, plural, one {# crate} other {# crates}} each.",
+    "summary": "{count, plural, one {# citizen} other {# citizens}} will get {coins}¤, {crates, plural, one {# crate} other {# crates}} and {rolls, plural, one {# roll} other {# rolls}} each.",
     "confirm": "Give",
     "cancel": "Cancel",
     "done": "Given to {count, plural, one {# citizen} other {# citizens}}.",
@@ -323,9 +359,10 @@
     "recent": "Recent event grants",
     "recentHint": "Coins given as a special event grant, by hand or in bulk.",
     "errors": {
-      "empty_gift": "Give some coins, some crates or both.",
+      "empty_gift": "Give some coins, crates, rolls, or a mix.",
       "invalid_coins": "Between 0 and 10,000 coins each.",
       "invalid_crates": "Between 0 and 10 crates each.",
+      "invalid_rolls": "Between 0 and 100 rolls each.",
       "invalid_days": "Between 1 and 365 days.",
       "invalid_audience": "Choose who gets it."
     }
@@ -342,7 +379,8 @@
       "gifting": "Gifting crates",
       "daily_bonus": "Daily ration",
       "market": "Stock market",
-      "hat_exchange": "Hat exchange"
+      "hat_exchange": "Hat exchange",
+      "api": "Bot API"
     },
     "hints": {
       "newspeak": "The daily puzzle and practice.",
@@ -353,7 +391,8 @@
       "gifting": "Citizens buying crates for each other. The Commissariat's gifts are unaffected.",
       "daily_bonus": "The daily ration on the profile page: 20¤, and 2¤ more for each day of streak, up to 50¤.",
       "market": "Buying and selling shares. The market keeps moving while closed; citizens keep their shares.",
-      "hat_exchange": "Crafting hats and the hat market. Citizens can still withdraw their listings while it is closed."
+      "hat_exchange": "Crafting hats and the hat market. Citizens can still withdraw their listings while it is closed.",
+      "api": "Every bot request to /api/v1/..., trading included. The website is unaffected."
     },
     "open": "Open",
     "closed": "Closed",

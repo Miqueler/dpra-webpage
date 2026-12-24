@@ -331,26 +331,28 @@ describe("claim_daily_bonus", () => {
 });
 
 describe("buy_roll", () => {
-  const rollsToday = (id: string) =>
-    db.admin<{ extra_rolls: number; free_roll_used: boolean }>(
-      "select extra_rolls, free_roll_used from daily_rolls where user_id = $1 and roll_date = current_date",
-      [id],
-    );
+  const freeRollUsed = async (id: string) =>
+    (
+      await db.admin<{ free_roll_used: boolean }>(
+        "select free_roll_used from daily_rolls where user_id = $1 and roll_date = current_date",
+        [id],
+      )
+    )[0]?.free_roll_used;
 
   it("spends 20 coins per extra roll and stops when the citizen cannot pay", async () => {
     const { id } = await citizen();
 
     await db.as(id, "select buy_roll()");
     expect((await db.profile(id)).coins).toBe(30);
-    expect(await rollsToday(id)).toEqual([{ extra_rolls: 1, free_roll_used: false }]);
+    expect((await db.profile(id)).extra_rolls).toBe(1);
 
     await db.as(id, "select buy_roll()");
     expect((await db.profile(id)).coins).toBe(10);
-    expect(await rollsToday(id)).toEqual([{ extra_rolls: 2, free_roll_used: false }]);
+    expect((await db.profile(id)).extra_rolls).toBe(2);
 
     await expect(db.as(id, "select buy_roll()")).rejects.toThrow(/Insufficient coins/);
     expect((await db.profile(id)).coins).toBe(10);
-    expect(await rollsToday(id)).toEqual([{ extra_rolls: 2, free_roll_used: false }]);
+    expect((await db.profile(id)).extra_rolls).toBe(2);
     expect(await db.ledger(id)).toEqual([
       [-20, "roll_purchase"],
       [-20, "roll_purchase"],
@@ -363,7 +365,8 @@ describe("buy_roll", () => {
     await db.admin("insert into daily_rolls (user_id, free_roll_used) values ($1, true)", [id]);
 
     await db.as(id, "select buy_roll()");
-    expect(await rollsToday(id)).toEqual([{ extra_rolls: 1, free_roll_used: true }]);
+    expect((await db.profile(id)).extra_rolls).toBe(1);
+    expect(await freeRollUsed(id)).toBe(true);
   });
 
   it("can be bought with exactly 20 coins", async () => {
@@ -376,17 +379,13 @@ describe("buy_roll", () => {
 });
 
 describe("buy_rolls", () => {
-  const extraRolls = async (id: string) =>
-    (await db.admin<{ extra_rolls: number }>("select extra_rolls from daily_rolls where user_id = $1", [id]))[0]
-      ?.extra_rolls;
-
   it("buys several rolls in one purchase, on top of earlier ones", async () => {
     const { id } = await citizen();
     await db.admin("update profiles set coins = 100 where id = $1", [id]);
     await db.as(id, "select buy_roll()");
     await db.as(id, "select buy_rolls(3)");
 
-    expect(await extraRolls(id)).toBe(4);
+    expect((await db.profile(id)).extra_rolls).toBe(4);
     expect((await db.profile(id)).coins).toBe(20);
     expect(await db.ledger(id)).toContainEqual([-60, "roll_purchase"]);
   });
@@ -394,7 +393,7 @@ describe("buy_rolls", () => {
   it("buys none when the citizen cannot pay for all", async () => {
     const { id } = await citizen(); // 50 coins
     await expect(db.as(id, "select buy_rolls(3)")).rejects.toThrow(/Insufficient coins/);
-    expect(await extraRolls(id)).toBeUndefined();
+    expect((await db.profile(id)).extra_rolls).toBe(0);
     expect((await db.profile(id)).coins).toBe(50);
   });
 
@@ -932,11 +931,27 @@ describe("the online machine", () => {
       { score: 10, source: "online", payload: { number: 4096 } },
       { score: 20, source: "online", payload: { number: 4096 } },
     ]);
-    const [roll] = await db.admin(
-      "select free_roll_used, extra_rolls from daily_rolls where user_id = $1",
-      [me.id],
-    );
-    expect(roll).toEqual({ free_roll_used: true, extra_rolls: 0 });
+    const [roll] = await db.admin("select free_roll_used from daily_rolls where user_id = $1", [
+      me.id,
+    ]);
+    expect(roll).toEqual({ free_roll_used: true });
+    expect((await db.profile(me.id)).extra_rolls).toBe(0);
+  });
+
+  it("keeps a bought roll after the day changes, unlike the free one", async () => {
+    await switchMachine(true);
+    const me = await citizen();
+    await db.as(me.id, "select buy_roll()");
+
+    // Yesterday has come and gone; nothing has happened yet today.
+    await db.admin("update daily_rolls set roll_date = current_date - 1 where user_id = $1", [
+      me.id,
+    ]);
+
+    expect(await play(me.id, 10)).toBe("free");
+    expect(await play(me.id, 20)).toBe("paid");
+    expect(await play(me.id, 30)).toBe("no_rolls");
+    expect((await db.profile(me.id)).extra_rolls).toBe(0);
   });
 
   describe("several rolls at once", () => {
@@ -968,8 +983,9 @@ describe("the online machine", () => {
       expect(await playMany(me.id, [10, 20, 30])).toEqual(["no_rolls"]);
       expect(await plays(me.id)).toEqual([]);
       expect(
-        await db.admin("select free_roll_used, extra_rolls from daily_rolls where user_id = $1", [me.id]),
-      ).toEqual([{ free_roll_used: false, extra_rolls: 1 }]);
+        await db.admin("select free_roll_used from daily_rolls where user_id = $1", [me.id]),
+      ).toEqual([{ free_roll_used: false }]);
+      expect((await db.profile(me.id)).extra_rolls).toBe(1);
     });
 
     it("does nothing while switched off, and is not for citizens to call", async () => {
@@ -1143,10 +1159,17 @@ describe("who can see what", () => {
       "insert into coin_transactions (user_id, amount, reason) values ($1, 1000, 'admin_grant')",
     ],
     ["record a play for themself", "insert into rng_sessions (user_id, score) values ($1, 9999)"],
-    ["give themself rolls", "insert into daily_rolls (user_id, extra_rolls) values ($1, 99)"],
   ])("does not let a citizen %s", async (_what, sql) => {
     const { id } = await citizen();
     await expect(db.as(id, sql, [id])).rejects.toThrow(/row-level security/);
+  });
+
+  it("does not let a citizen grant themself rolls", async () => {
+    const { id } = await citizen();
+    await expect(
+      db.as(id, "update profiles set extra_rolls = 99 where id = $1 returning id", [id]),
+    ).rejects.toThrow(/Only the Party/);
+    expect((await db.profile(id)).extra_rolls).toBe(0);
   });
 
   it("does not let a citizen edit their rolls or delete ledger entries", async () => {
@@ -1154,7 +1177,7 @@ describe("who can see what", () => {
     await db.as(id, "select buy_roll()");
 
     expect(
-      await db.as(id, "update daily_rolls set extra_rolls = 99 where user_id = $1 returning id", [
+      await db.as(id, "update daily_rolls set free_roll_used = true where user_id = $1 returning id", [
         id,
       ]),
     ).toEqual([]);
@@ -2143,6 +2166,11 @@ describe("gifts", () => {
     expect(await stickers(admin.id)).toEqual([]);
     await expect(db.as(admin.id, "select admin_gift_lootboxes($1, 0)", [me.id])).rejects.toThrow(/invalid_amount/);
 
+    await db.as(admin.id, "select admin_gift_rolls($1, 5)", [me.id]);
+    expect((await db.profile(me.id)).extra_rolls).toBe(5);
+    await expect(db.as(admin.id, "select admin_gift_rolls($1, 0)", [me.id])).rejects.toThrow(/invalid_amount/);
+    await expect(db.as(admin.id, "select admin_gift_rolls($1, 101)", [me.id])).rejects.toThrow(/invalid_amount/);
+
     await db.as(admin.id, "select admin_give_hat($1, 'imperial-crown')", [me.id]);
     expect(await db.as(admin.id, "select hat from citizen_hats where user_id = $1", [me.id])).toEqual([
       { hat: "imperial-crown" },
@@ -2162,6 +2190,7 @@ describe("gifts", () => {
 
     const other = await citizen();
     await expect(db.as(other.id, "select admin_gift_lootboxes($1, 1)", [other.id])).rejects.toThrow(/Commissariat/);
+    await expect(db.as(other.id, "select admin_gift_rolls($1, 1)", [other.id])).rejects.toThrow(/Commissariat/);
     await expect(db.as(other.id, "select admin_give_hat($1, 'fedora')", [other.id])).rejects.toThrow(/Commissariat/);
     await expect(db.as(other.id, "select admin_give_sticker($1, 'pi')", [other.id])).rejects.toThrow(/Commissariat/);
   });
@@ -2434,7 +2463,7 @@ describe("feature switches", () => {
       "select feature, enabled from feature_switches order by feature",
     );
     expect(rows.map((r) => r.feature)).toEqual(
-      ["daily_bonus", "gifting", "hat_exchange", "interrogation", "lootboxes", "market", "newspeak", "quota", "shop"],
+      ["api", "daily_bonus", "gifting", "hat_exchange", "interrogation", "lootboxes", "market", "newspeak", "quota", "shop"],
     );
     expect(rows.every((r) => r.enabled)).toBe(true);
     expect(await db.as(null, "select feature_enabled('quota') as open")).toEqual([{ open: true }]);
@@ -2492,26 +2521,32 @@ describe("admin_bulk_gift", () => {
     const two = await citizen();
     const [{ admin_bulk_gift: count }] = await db.as<{ admin_bulk_gift: number }>(
       admin.id,
-      "select admin_bulk_gift('list', 50, 0, 7, $1, null, true)",
+      "select admin_bulk_gift('list', 50, 0, 0, 7, $1, null, true)",
       [[one.username, two.username.toUpperCase(), "nobody-at-all"]],
     );
     expect(count).toBe(2);
     expect((await db.profile(one.id)).coins).toBe(50);
   });
 
-  it("gives coins and crates to the citizens named, recorded as an event grant", async () => {
+  it("gives coins, crates and rolls to the citizens named, recorded as an event grant", async () => {
     const admin = await commissar();
     const one = await citizen();
     const two = await citizen();
     const left = await citizen();
-    await db.as(admin.id, "select admin_bulk_gift('list', 30, 2, 7, $1, 'Congress')", [[one.username, two.username]]);
+    await db.as(
+      admin.id,
+      "select admin_bulk_gift('list', 30, 2, 5, 7, $1, 'Congress')",
+      [[one.username, two.username]],
+    );
 
     for (const who of [one, two]) {
       expect((await db.profile(who.id)).coins).toBe(80);
+      expect((await db.profile(who.id)).extra_rolls).toBe(5);
       expect(await db.admin("select count(*)::int as n from lootbox_gifts where recipient = $1 and from_admin", [who.id]))
         .toEqual([{ n: 2 }]);
     }
     expect((await db.profile(left.id)).coins).toBe(50);
+    expect((await db.profile(left.id)).extra_rolls).toBe(0);
     expect(
       await db.admin("select amount, note, created_by from coin_transactions where user_id = $1 and reason = 'event_grant'", [one.id]),
     ).toEqual([{ amount: 30, note: "Congress", created_by: admin.id }]);
@@ -2530,7 +2565,7 @@ describe("admin_bulk_gift", () => {
     );
     const [{ admin_bulk_gift: count }] = await db.as<{ admin_bulk_gift: number }>(
       admin.id,
-      "select admin_bulk_gift('active', 0, 1, 7, null, null, true)",
+      "select admin_bulk_gift('active', 0, 1, 0, 7, null, null, true)",
     );
     expect(count).toBe(ids.length);
     expect(ids.map((r) => r.user_id)).toContain(active.id);
@@ -2543,9 +2578,122 @@ describe("admin_bulk_gift", () => {
     await expect(db.as(admin.id, "select admin_bulk_gift('everyone', 0, 0)")).rejects.toThrow(/empty_gift/);
     await expect(db.as(admin.id, "select admin_bulk_gift('everyone', 20000, 0)")).rejects.toThrow(/invalid_coins/);
     await expect(db.as(admin.id, "select admin_bulk_gift('everyone', 0, 11)")).rejects.toThrow(/invalid_crates/);
+    await expect(db.as(admin.id, "select admin_bulk_gift('everyone', 0, 0, 101)")).rejects.toThrow(/invalid_rolls/);
     await expect(db.as(admin.id, "select admin_bulk_gift('martians', 5, 0)")).rejects.toThrow(/invalid_audience/);
     await expect(db.as(me.id, "select admin_bulk_gift('everyone', 5, 0)")).rejects.toThrow(/Commissariat/);
     await expect(db.as(null, "select admin_bulk_gift('everyone', 5, 0)")).rejects.toThrow();
+  });
+});
+
+describe("event codes", () => {
+  const reward = (code: string) =>
+    db.admin<{ reward_coins: number; reward_crates: number; reward_rolls: number }>(
+      "select reward_coins, reward_crates, reward_rolls from event_codes where code = $1",
+      [code],
+    );
+
+  it("lets an admin create one, and nobody else", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+
+    await db.as(
+      admin.id,
+      "select admin_create_event_code('winter2026', 50, 1, 3, now() + interval '7 days')",
+    );
+    expect(await reward("WINTER2026")).toEqual([{ reward_coins: 50, reward_crates: 1, reward_rolls: 3 }]);
+
+    await expect(
+      db.as(me.id, "select admin_create_event_code('other', 10, 0, 0, now() + interval '1 day')"),
+    ).rejects.toThrow(/Commissariat/);
+  });
+
+  it("refuses a duplicate code, an empty gift, bad bounds and a past expiry", async () => {
+    const admin = await commissar();
+    await db.as(admin.id, "select admin_create_event_code('taken', 10, 0, 0, now() + interval '1 day')");
+
+    await expect(
+      db.as(admin.id, "select admin_create_event_code('taken', 10, 0, 0, now() + interval '1 day')"),
+    ).rejects.toThrow(/code_taken/);
+    await expect(
+      db.as(admin.id, "select admin_create_event_code('', 10, 0, 0, now() + interval '1 day')"),
+    ).rejects.toThrow(/invalid_code/);
+    await expect(
+      db.as(admin.id, "select admin_create_event_code('empty', 0, 0, 0, now() + interval '1 day')"),
+    ).rejects.toThrow(/empty_gift/);
+    await expect(
+      db.as(admin.id, "select admin_create_event_code('toomuch', 20000, 0, 0, now() + interval '1 day')"),
+    ).rejects.toThrow(/invalid_coins/);
+    await expect(
+      db.as(admin.id, "select admin_create_event_code('toomuch', 0, 11, 0, now() + interval '1 day')"),
+    ).rejects.toThrow(/invalid_crates/);
+    await expect(
+      db.as(admin.id, "select admin_create_event_code('toomuch', 0, 0, 101, now() + interval '1 day')"),
+    ).rejects.toThrow(/invalid_rolls/);
+    await expect(
+      db.as(admin.id, "select admin_create_event_code('stale', 10, 0, 0, now() - interval '1 day')"),
+    ).rejects.toThrow(/invalid_expiry/);
+  });
+
+  it("redeems coins, crates and rolls, once per citizen, before it expires", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await db.as(
+      admin.id,
+      "select admin_create_event_code('party2026', 30, 2, 5, now() + interval '7 days')",
+    );
+
+    const [won] = await db.as<{ reward_coins: number; reward_crates: number; reward_rolls: number }>(
+      me.id,
+      "select * from redeem_event_code('party2026')",
+    );
+    expect(won).toEqual({ reward_coins: 30, reward_crates: 2, reward_rolls: 5 });
+    expect((await db.profile(me.id)).coins).toBe(80);
+    expect((await db.profile(me.id)).extra_rolls).toBe(5);
+    expect(
+      await db.admin("select count(*)::int as n from lootbox_gifts where recipient = $1 and from_admin", [me.id]),
+    ).toEqual([{ n: 2 }]);
+
+    // Lower case and stray spaces still find the same, upper-cased code.
+    await expect(db.as(me.id, "select * from redeem_event_code(' party2026 ')")).rejects.toThrow(
+      /already_redeemed/,
+    );
+
+    const other = await citizen();
+    await db.as(other.id, "select * from redeem_event_code('party2026')");
+    expect((await db.profile(other.id)).coins).toBe(80);
+  });
+
+  it("refuses an unknown code, an expired one, and a visitor", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    await db.as(admin.id, "select admin_create_event_code('gone', 10, 0, 0, now() + interval '1 second')");
+
+    await expect(db.as(me.id, "select * from redeem_event_code('nope')")).rejects.toThrow(/unknown_code/);
+    await db.admin("update event_codes set expires_at = now() - interval '1 second' where code = 'GONE'");
+    await expect(db.as(me.id, "select * from redeem_event_code('gone')")).rejects.toThrow(/expired_code/);
+    await expect(db.as(null, "select * from redeem_event_code('gone')")).rejects.toThrow();
+  });
+
+  it("lets only admins read the codes or the redemptions of others", async () => {
+    const admin = await commissar();
+    const me = await citizen();
+    const other = await citizen();
+    await db.as(admin.id, "select admin_create_event_code('secret', 10, 0, 0, now() + interval '1 day')");
+    await db.as(me.id, "select * from redeem_event_code('secret')");
+
+    expect(await db.as(me.id, "select code from event_codes where code = 'SECRET'")).toEqual([]);
+    expect(await db.as(admin.id, "select code from event_codes where code = 'SECRET'")).toEqual([
+      { code: "SECRET" },
+    ]);
+    expect(
+      await db.as(me.id, "select user_id from event_code_redemptions where code = 'SECRET'"),
+    ).toEqual([{ user_id: me.id }]);
+    expect(
+      await db.as(other.id, "select user_id from event_code_redemptions where code = 'SECRET'"),
+    ).toEqual([]);
+    expect(
+      await db.as(admin.id, "select user_id from event_code_redemptions where code = 'SECRET'"),
+    ).toEqual([{ user_id: me.id }]);
   });
 });
 

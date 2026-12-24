@@ -6,6 +6,7 @@ import { Oswald, Inter } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { SeasonalEffects } from "@/components/seasonal/SeasonalEffects";
 import "../globals.css";
 
 const oswald = Oswald({
@@ -62,6 +63,7 @@ export default async function LocaleLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <SeasonalEffects />
         </NextIntlClientProvider>
       </body>
     </html>

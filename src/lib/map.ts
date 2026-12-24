@@ -20,7 +20,7 @@ export const MARKER_STYLE = {
  * Indexed by level (see LIBERATION_LEVELS in territory.ts).
  */
 export const REGION_FILL = "#a3201e";
-export const REGION_OPACITY = [0, 0.14, 0.26, 0.38, 0.5, 0.72] as const;
+export const REGION_OPACITY = [0, 0.72] as const;
 
 export function regionStyle(level: number, liberated: boolean) {
   return {

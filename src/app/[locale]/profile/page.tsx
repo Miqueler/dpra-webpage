@@ -6,6 +6,7 @@ import { PosterCard, SectionHeading } from "@/components/ui/PosterCard";
 import { LogoutButton } from "@/components/layout/LogoutButton";
 import { DailyBonusButton } from "@/components/profile/DailyBonusButton";
 import { InviteForm } from "@/components/profile/InviteForm";
+import { EventCodeForm } from "@/components/profile/EventCodeForm";
 import { StreakCard } from "@/components/profile/StreakCard";
 import { Avatar } from "@/components/cosmetics/Avatar";
 import { HatWardrobe } from "@/components/cosmetics/HatWardrobe";
@@ -111,6 +112,11 @@ export default async function ProfilePage({
           {t("inviteHint")}
         </p>
         <InviteForm alreadyInvited={profile!.invited_by !== null} />
+      </PosterCard>
+
+      <PosterCard className="mb-6">
+        <p className="mb-3 text-xs uppercase tracking-widest text-party-cream/50">{t("eventCode")}</p>
+        <EventCodeForm />
       </PosterCard>
 
       <PosterCard className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

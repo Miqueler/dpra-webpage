@@ -50,9 +50,10 @@ function linkedSession(overrides: Partial<Session> = {}): Session {
  */
 function database({
   session = linkedSession() as Session | null,
-  profile = { id: "u1", username: "abril", coins: 70 } as object | null,
-  roll = null as { free_roll_used: boolean; extra_rolls: number } | null,
+  profile = { id: "u1", username: "abril", coins: 70, extra_rolls: 0 } as object | null,
+  roll = null as { free_roll_used: boolean } | null,
   insertError = null as { message: string } | null,
+  spendPurchasedRoll = true,
 } = {}) {
   machineSessions = fakeQuery({ data: session });
   profiles = fakeQuery(
@@ -66,6 +67,11 @@ function database({
     daily_rolls: rolls,
     rng_sessions: sessions,
   });
+  supabase.rpc.mockImplementation(async (...args: unknown[]) =>
+    args[0] === "spend_purchased_roll"
+      ? { data: spendPurchasedRoll, error: null }
+      : { data: null, error: null },
+  );
 }
 
 beforeEach(() => {
@@ -148,7 +154,10 @@ describe("GET /api/machine/status", () => {
   });
 
   it("reports a used free roll and the purchased rolls left", async () => {
-    database({ roll: { free_roll_used: true, extra_rolls: 2 } });
+    database({
+      roll: { free_roll_used: true },
+      profile: { id: "u1", username: "abril", coins: 70, extra_rolls: 2 },
+    });
     const response = await status(get("?code=ABC123"));
     expect(await response.json()).toMatchObject({
       free_roll_available: false,
@@ -157,7 +166,10 @@ describe("GET /api/machine/status", () => {
   });
 
   it("still offers the free roll when only purchased rolls were recorded today", async () => {
-    database({ roll: { free_roll_used: false, extra_rolls: 1 } });
+    database({
+      roll: { free_roll_used: false },
+      profile: { id: "u1", username: "abril", coins: 70, extra_rolls: 1 },
+    });
     const response = await status(get("?code=ABC123"));
     expect(await response.json()).toMatchObject({
       free_roll_available: true,
@@ -260,7 +272,7 @@ describe("POST /api/machine/submit", () => {
   });
 
   it("refuses a second free roll on the same day", async () => {
-    database({ roll: { free_roll_used: true, extra_rolls: 0 } });
+    database({ roll: { free_roll_used: true } });
     const response = await submit(post({ code: "ABC123", score: 42 }));
     expect(response.status).toBe(409);
     expect(rolls.upsert).not.toHaveBeenCalled();
@@ -270,26 +282,22 @@ describe("POST /api/machine/submit", () => {
   });
 
   it("spends one purchased roll for a paid play", async () => {
-    database({ roll: { free_roll_used: true, extra_rolls: 3 } });
+    database({ roll: { free_roll_used: true }, spendPurchasedRoll: true });
     const response = await submit(
       post({ code: "ABC123", score: 42, roll_type: "paid" }),
     );
     expect(response.status).toBe(200);
-    expect(rolls.update).toHaveBeenCalledWith({ extra_rolls: 2 });
+    expect(supabase.rpc).toHaveBeenCalledWith("spend_purchased_roll", { target_user: "u1" });
     expect(rolls.upsert).not.toHaveBeenCalled();
     expect(sessions.insert).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    ["has no roll record today", null],
-    ["has no purchased rolls left", { free_roll_used: true, extra_rolls: 0 }],
-  ])("refuses a paid play when the citizen %s", async (_case, roll) => {
-    database({ roll });
+  it("refuses a paid play when the citizen has no purchased rolls left", async () => {
+    database({ roll: { free_roll_used: true }, spendPurchasedRoll: false });
     const response = await submit(
       post({ code: "ABC123", score: 42, roll_type: "paid" }),
     );
     expect(response.status).toBe(409);
-    expect(rolls.update).not.toHaveBeenCalled();
     expect(sessions.insert).not.toHaveBeenCalled();
   });
 

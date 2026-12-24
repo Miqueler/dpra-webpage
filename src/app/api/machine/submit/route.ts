@@ -45,14 +45,14 @@ export async function POST(request: NextRequest) {
   const userId = session.user_id;
 
   const today = new Date().toISOString().slice(0, 10);
-  const { data: roll } = await supabase
-    .from("daily_rolls")
-    .select("free_roll_used, extra_rolls")
-    .eq("user_id", userId)
-    .eq("roll_date", today)
-    .single();
 
   if (rollType === "free") {
+    const { data: roll } = await supabase
+      .from("daily_rolls")
+      .select("free_roll_used")
+      .eq("user_id", userId)
+      .eq("roll_date", today)
+      .single();
     if (roll?.free_roll_used) {
       return NextResponse.json({ error: "free roll already used today" }, { status: 409 });
     }
@@ -63,14 +63,10 @@ export async function POST(request: NextRequest) {
         { onConflict: "user_id,roll_date" }
       );
   } else {
-    if (!roll || roll.extra_rolls < 1) {
+    const { data: spent } = await supabase.rpc("spend_purchased_roll", { target_user: userId });
+    if (!spent) {
       return NextResponse.json({ error: "no purchased rolls remaining" }, { status: 409 });
     }
-    await supabase
-      .from("daily_rolls")
-      .update({ extra_rolls: roll.extra_rolls - 1 })
-      .eq("user_id", userId)
-      .eq("roll_date", today);
   }
 
   await supabase

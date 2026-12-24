@@ -27,10 +27,10 @@ export default async function AtzarPlayPage({
   const [{ data: settings }, { data: profile }, { data: todayRoll }, stats] =
     await Promise.all([
       supabase.from("atzar_settings").select("online_enabled").maybeSingle(),
-      supabase.from("profiles").select("coins").eq("id", userId).single(),
+      supabase.from("profiles").select("coins, extra_rolls").eq("id", userId).single(),
       supabase
         .from("daily_rolls")
-        .select("free_roll_used, extra_rolls")
+        .select("free_roll_used")
         .eq("user_id", userId)
         .eq("roll_date", today)
         .maybeSingle(),
@@ -51,7 +51,7 @@ export default async function AtzarPlayPage({
           <PosterCard className="mb-6 border-atzar-gold/25 bg-atzar-black/60">
             <OnlineMachine
               freeRollAvailable={!todayRoll?.free_roll_used}
-              extraRolls={todayRoll?.extra_rolls ?? 0}
+              extraRolls={profile?.extra_rolls ?? 0}
               personalBest={stats.personalBest}
             />
           </PosterCard>
