@@ -47,6 +47,7 @@ const profile: Profile = {
   avatar_url: null,
   rank: "comrade",
   coins: 135,
+  extra_rolls: 0,
   is_admin: false,
   machine_code: "ABC123",
   invited_by: null,
