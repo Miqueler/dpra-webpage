@@ -403,6 +403,17 @@ export type MarketLeaderboardRow = {
 
 export type BulkGiftAudience = "everyone" | "active" | "list";
 
+/** A reward waiting behind a code, until it expires (migration 0042). */
+export type EventCode = {
+  code: string;
+  reward_coins: number;
+  reward_crates: number;
+  reward_rolls: number;
+  expires_at: string;
+  created_by: string | null;
+  created_at: string;
+};
+
 /** What admin_statistics() answers. */
 export type AdminStatistics = {
   window_days: number;
@@ -623,6 +634,18 @@ export type Database = {
         Update: Partial<LootboxGift>;
         Relationships: [];
       };
+      event_codes: {
+        Row: EventCode;
+        Insert: Pick<EventCode, "code" | "expires_at"> & Partial<EventCode>;
+        Update: Partial<EventCode>;
+        Relationships: [];
+      };
+      event_code_redemptions: {
+        Row: { id: string; code: string; user_id: string; redeemed_at: string };
+        Insert: { code: string; user_id: string };
+        Update: never;
+        Relationships: [];
+      };
       hat_listings: {
         Row: HatListing;
         Insert: Pick<HatListing, "seller" | "hat" | "price"> & Partial<HatListing>;
@@ -837,6 +860,10 @@ export type Database = {
         Args: { target_user: string; how_many: number };
         Returns: undefined;
       };
+      admin_gift_rolls: {
+        Args: { target_user: string; how_many: number };
+        Returns: undefined;
+      };
       admin_give_hat: {
         Args: { target_user: string; hat_id: string };
         Returns: undefined;
@@ -902,12 +929,27 @@ export type Database = {
           audience: BulkGiftAudience;
           coins?: number;
           crates?: number;
+          rolls?: number;
           active_days?: number;
           usernames?: string[] | null;
           gift_note?: string | null;
           dry_run?: boolean;
         };
         Returns: number;
+      };
+      admin_create_event_code: {
+        Args: {
+          code: string;
+          reward_coins?: number;
+          reward_crates?: number;
+          reward_rolls?: number;
+          expires_at: string;
+        };
+        Returns: undefined;
+      };
+      redeem_event_code: {
+        Args: { code: string };
+        Returns: { reward_coins: number; reward_crates: number; reward_rolls: number }[];
       };
       admin_statistics: {
         Args: { window_days?: number };

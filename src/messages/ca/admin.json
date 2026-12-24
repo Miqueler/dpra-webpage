@@ -185,6 +185,9 @@
     "lootboxesSubmit": "Regala caixes",
     "lootboxesDone": "{count, plural, one {# caixa regalada} other {# caixes regalades}}.",
     "waiting": "Caixes regalades per obrir: {count}.",
+    "rolls": "Tirades d'ATZAR",
+    "rollsSubmit": "Regala tirades",
+    "rollsDone": "{count, plural, one {# tirada regalada} other {# tirades regalades}}.",
     "hat": "Barret",
     "hatSubmit": "Regala el barret",
     "hatDone": "Barret regalat.",
@@ -195,7 +198,39 @@
     "owned": "(el té)",
     "errors": {
       "already_owned": "El ciutadà ja el té.",
-      "invalid_amount": "Entre 1 i 100 caixes."
+      "invalid_amount": "Entre 1 i 100."
+    }
+  },
+  "eventCodes": {
+    "title": "Codis d'esdeveniment",
+    "hint": "Un codi que cada ciutadà bescanvia un cop per una recompensa, abans que caduqui. Útil per a un codi donat en un esdeveniment o en directe.",
+    "code": "Codi",
+    "codePlaceholder": "p. ex. HIVERN2026",
+    "coins": "Monedes",
+    "crates": "Caixes",
+    "rolls": "Tirades d'ATZAR",
+    "expires": "Caduca",
+    "create": "Crea el codi",
+    "pending": "Processant…",
+    "created": "Codi {code} creat.",
+    "recent": "Codis existents",
+    "empty": "Encara no hi ha codis d'esdeveniment.",
+    "table": {
+      "code": "Codi",
+      "reward": "Recompensa",
+      "expires": "Caduca",
+      "created": "Creat",
+      "redemptions": "Bescanviat"
+    },
+    "expired": "Caducat",
+    "errors": {
+      "invalid_code": "Escriu un codi, de fins a 40 caràcters.",
+      "code_taken": "Aquest codi ja s'està fent servir.",
+      "invalid_coins": "Entre 0 i 10.000 monedes.",
+      "invalid_crates": "Entre 0 i 10 caixes.",
+      "invalid_rolls": "Entre 0 i 100 tirades.",
+      "empty_gift": "Dona algunes monedes, caixes, tirades, o una barreja.",
+      "invalid_expiry": "Tria una data de caducitat futura."
     }
   },
   "nav": {
@@ -292,7 +327,7 @@
   },
   "bulk": {
     "title": "Regals en bloc",
-    "hint": "Dona monedes, caixes o totes dues coses a molts ciutadans alhora: a tothom, als actius o a una llista. Veuràs a quants ciutadans arriba abans de donar res.",
+    "hint": "Dona monedes, caixes, tirades d'ATZAR, o una barreja, a molts ciutadans alhora: a tothom, als actius o a una llista. Veuràs a quants ciutadans arriba abans de donar res.",
     "audience": "A qui",
     "audiences": {
       "everyone": "Tothom",
@@ -311,11 +346,12 @@
     "unknown": "No són al registre: {names}.",
     "coins": "Monedes a cadascú",
     "crates": "Caixes a cadascú",
+    "rolls": "Tirades a cadascú",
     "note": "Nota",
     "notePlaceholder": "p. ex. Congrés del Partit, 12 de desembre",
     "review": "Revisa",
     "pending": "Processant…",
-    "summary": "{count, plural, one {# ciutadà rebrà} other {# ciutadans rebran}} {coins}¤ i {crates, plural, one {# caixa} other {# caixes}} cadascun.",
+    "summary": "{count, plural, one {# ciutadà rebrà} other {# ciutadans rebran}} {coins}¤, {crates, plural, one {# caixa} other {# caixes}} i {rolls, plural, one {# tirada} other {# tirades}} cadascun.",
     "confirm": "Dona",
     "cancel": "Cancel·la",
     "done": "Donat a {count, plural, one {# ciutadà} other {# ciutadans}}.",
@@ -323,9 +359,10 @@
     "recent": "Concessions d'esdeveniment recents",
     "recentHint": "Monedes donades com a concessió per esdeveniment especial, a mà o en bloc.",
     "errors": {
-      "empty_gift": "Dona algunes monedes, algunes caixes o totes dues coses.",
+      "empty_gift": "Dona algunes monedes, caixes, tirades, o una barreja.",
       "invalid_coins": "Entre 0 i 10.000 monedes a cadascú.",
       "invalid_crates": "Entre 0 i 10 caixes a cadascú.",
+      "invalid_rolls": "Entre 0 i 100 tirades a cadascú.",
       "invalid_days": "Entre 1 i 365 dies.",
       "invalid_audience": "Tria a qui es dona."
     }

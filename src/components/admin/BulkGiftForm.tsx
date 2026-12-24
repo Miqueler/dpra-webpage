@@ -8,7 +8,14 @@ import { createClient } from "@/lib/supabase/client";
 import type { BulkGiftAudience } from "@/types/database";
 
 const AUDIENCES: BulkGiftAudience[] = ["everyone", "active", "list"];
-const ERRORS = ["empty_gift", "invalid_coins", "invalid_crates", "invalid_days", "invalid_audience"] as const;
+const ERRORS = [
+  "empty_gift",
+  "invalid_coins",
+  "invalid_crates",
+  "invalid_rolls",
+  "invalid_days",
+  "invalid_audience",
+] as const;
 
 const input =
   "border border-party-cream/30 bg-party-black px-2 py-1.5 text-sm text-party-cream placeholder:text-party-cream/40 focus:border-party-red focus:outline-none";
@@ -31,6 +38,7 @@ export function BulkGiftForm({ usernames }: { usernames: string[] }) {
   const [names, setNames] = useState("");
   const [coins, setCoins] = useState("");
   const [crates, setCrates] = useState("");
+  const [rolls, setRolls] = useState("");
   const [note, setNote] = useState("");
   // How many citizens the gift reached on the dry run, waiting for confirmation.
   const [preview, setPreview] = useState<number | null>(null);
@@ -46,6 +54,7 @@ export function BulkGiftForm({ usernames }: { usernames: string[] }) {
       audience,
       coins: Number(coins) || 0,
       crates: Number(crates) || 0,
+      rolls: Number(rolls) || 0,
       active_days: Number(days) || 0,
       usernames: audience === "list" ? listed : null,
       gift_note: note.trim() || null,
@@ -70,7 +79,7 @@ export function BulkGiftForm({ usernames }: { usernames: string[] }) {
   function review(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
-    if (!(Number(coins) > 0) && !(Number(crates) > 0)) {
+    if (!(Number(coins) > 0) && !(Number(crates) > 0) && !(Number(rolls) > 0)) {
       setMessage({ kind: "error", text: t("errors.empty_gift") });
       return;
     }
@@ -93,6 +102,7 @@ export function BulkGiftForm({ usernames }: { usernames: string[] }) {
       setMessage({ kind: "done", text: t("done", { count: data ?? 0 }) });
       setCoins("");
       setCrates("");
+      setRolls("");
       setNote("");
       router.refresh();
     });
@@ -188,6 +198,19 @@ export function BulkGiftForm({ usernames }: { usernames: string[] }) {
             className={clsx(input, "w-28")}
           />
         </label>
+        <label className={label}>
+          {t("rolls")}
+          <input
+            type="number"
+            min={0}
+            max={100}
+            inputMode="numeric"
+            value={rolls}
+            onChange={(e) => change(setRolls)(e.target.value)}
+            placeholder="0"
+            className={clsx(input, "w-28")}
+          />
+        </label>
         <label className={clsx(label, "min-w-0 flex-1 basis-48")}>
           {t("note")}
           <input
@@ -213,7 +236,12 @@ export function BulkGiftForm({ usernames }: { usernames: string[] }) {
       ) : (
         <div className="flex flex-col gap-3 border border-atzar-gold/50 p-4" role="alertdialog" aria-label={t("review")}>
           <p className="text-sm text-party-cream">
-            {t("summary", { count: preview, coins: Number(coins) || 0, crates: Number(crates) || 0 })}
+            {t("summary", {
+              count: preview,
+              coins: Number(coins) || 0,
+              crates: Number(crates) || 0,
+              rolls: Number(rolls) || 0,
+            })}
           </p>
           <div className="flex gap-2">
             <button

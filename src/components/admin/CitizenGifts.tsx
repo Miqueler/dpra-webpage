@@ -12,7 +12,7 @@ const FIELD =
 const BUTTON =
   "font-display whitespace-nowrap border border-atzar-gold px-3 py-1.5 text-xs uppercase tracking-widest text-atzar-gold hover:bg-atzar-gold hover:text-party-black disabled:opacity-50";
 
-type Kind = "lootboxes" | "hat" | "sticker";
+type Kind = "lootboxes" | "rolls" | "hat" | "sticker";
 
 /** Gifts an admin can give a citizen for free: lootboxes, hats and achievements. */
 export function CitizenGifts({
@@ -34,6 +34,7 @@ export function CitizenGifts({
   const tItems = useTranslations("games.stickers.items");
   const router = useRouter();
   const [count, setCount] = useState("1");
+  const [rollCount, setRollCount] = useState("1");
   const [hat, setHat] = useState("");
   const [sticker, setSticker] = useState("");
   const [result, setResult] = useState<{ kind: Kind; ok: boolean; message: string } | null>(null);
@@ -65,7 +66,7 @@ export function CitizenGifts({
   const supabase = () => createClient();
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <form
         className="flex flex-col gap-2"
         onSubmit={(e) => {
@@ -97,6 +98,38 @@ export function CitizenGifts({
         </div>
         <p className="text-xs text-party-cream/40">{t("waiting", { count: waiting })}</p>
         {feedback("lootboxes")}
+      </form>
+
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const howMany = Number(rollCount);
+          give(
+            "rolls",
+            () => supabase().rpc("admin_gift_rolls", { target_user: userId, how_many: howMany }),
+            t("rollsDone", { count: howMany }),
+          );
+        }}
+      >
+        <label className="text-xs text-party-cream/60" htmlFor={`gift-rolls-${userId}`}>
+          {t("rolls")}
+        </label>
+        <div className="flex gap-2">
+          <input
+            id={`gift-rolls-${userId}`}
+            type="number"
+            min={1}
+            max={100}
+            value={rollCount}
+            onChange={(e) => setRollCount(e.target.value)}
+            className={`${FIELD} w-20`}
+          />
+          <button type="submit" disabled={pending} className={BUTTON}>
+            {t("rollsSubmit")}
+          </button>
+        </div>
+        {feedback("rolls")}
       </form>
 
       <form
