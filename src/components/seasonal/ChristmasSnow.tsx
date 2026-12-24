@@ -4,10 +4,13 @@ import { useEffect, useRef } from "react";
 
 type Flake = { x: number; y: number; r: number; speed: number; phase: number; driftSpeed: number; drift: number };
 
-const BUCKET_WIDTH = 6;
+const BUCKET_WIDTH = 3;
 const MAX_PILE = 70;
 const MELT_RADIUS = 50;
 const MELT_RATE = 1.6;
+// How much taller a bucket may stand over its neighbor before snow avalanches off it.
+const ANGLE_OF_REPOSE = 2.2;
+const SETTLE_PASSES = 3;
 
 /** Falling snow that piles up at the bottom of the viewport; the pointer melts it. */
 export function ChristmasSnow() {
@@ -56,6 +59,19 @@ export function ChristmasSnow() {
       flakes = Array.from({ length: count }, () => spawnFlake(true));
     }
 
+    function settle() {
+      for (let pass = 0; pass < SETTLE_PASSES; pass++) {
+        for (let i = 0; i < pile.length - 1; i++) {
+          const diff = pile[i] - pile[i + 1];
+          const excess = Math.abs(diff) - ANGLE_OF_REPOSE;
+          if (excess <= 0) continue;
+          const move = (excess / 2) * Math.sign(diff);
+          pile[i] -= move;
+          pile[i + 1] += move;
+        }
+      }
+    }
+
     function meltNear(x: number, y: number) {
       const from = Math.max(0, Math.floor((x - MELT_RADIUS) / BUCKET_WIDTH));
       const to = Math.min(pile.length - 1, Math.ceil((x + MELT_RADIUS) / BUCKET_WIDTH));
@@ -94,14 +110,6 @@ export function ChristmasSnow() {
       ctx!.clearRect(0, 0, width, height);
       if (pointer.y > 0) meltNear(pointer.x, pointer.y);
 
-      ctx!.fillStyle = "rgba(241, 233, 216, 0.92)";
-      ctx!.beginPath();
-      ctx!.moveTo(0, height);
-      for (let i = 0; i < pile.length; i++) ctx!.lineTo(i * BUCKET_WIDTH, height - pile[i]);
-      ctx!.lineTo(width, height);
-      ctx!.closePath();
-      ctx!.fill();
-
       ctx!.fillStyle = "rgba(241, 233, 216, 0.85)";
       for (const flake of flakes) {
         flake.y += flake.speed * dt;
@@ -112,7 +120,7 @@ export function ChristmasSnow() {
 
         if (flake.y + flake.r >= groundY) {
           if (pile[bucket] < MAX_PILE) {
-            pile[bucket] = Math.min(MAX_PILE, pile[bucket] + flake.r * 0.5);
+            pile[bucket] = Math.min(MAX_PILE, pile[bucket] + flake.r * 1.4);
           }
           flake.y = -10;
           flake.x = Math.random() * width;
@@ -123,6 +131,24 @@ export function ChristmasSnow() {
         ctx!.arc(x, flake.y, flake.r, 0, Math.PI * 2);
         ctx!.fill();
       }
+
+      settle();
+
+      ctx!.fillStyle = "rgba(241, 233, 216, 0.92)";
+      ctx!.beginPath();
+      ctx!.moveTo(0, height);
+      ctx!.lineTo(0, height - pile[0]);
+      for (let i = 1; i < pile.length; i++) {
+        const prevX = (i - 1) * BUCKET_WIDTH;
+        const prevY = height - pile[i - 1];
+        const curX = i * BUCKET_WIDTH;
+        const curY = height - pile[i];
+        ctx!.quadraticCurveTo(prevX, prevY, (prevX + curX) / 2, (prevY + curY) / 2);
+      }
+      ctx!.lineTo(width, height - pile[pile.length - 1]);
+      ctx!.lineTo(width, height);
+      ctx!.closePath();
+      ctx!.fill();
 
       raf = requestAnimationFrame(tick);
     }
