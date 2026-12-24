@@ -12,6 +12,7 @@ export const FEATURES = [
   "daily_bonus",
   "market",
   "hat_exchange",
+  "api",
 ] as const satisfies readonly Feature[];
 
 /** The message a database function raises when its feature is closed. */

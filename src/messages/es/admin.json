@@ -342,7 +342,8 @@
       "gifting": "Regalar cajas",
       "daily_bonus": "Ración diaria",
       "market": "Bolsa",
-      "hat_exchange": "Bolsa de sombreros"
+      "hat_exchange": "Bolsa de sombreros",
+      "api": "API de bots"
     },
     "hints": {
       "newspeak": "El reto diario y la práctica.",
@@ -353,7 +354,8 @@
       "gifting": "Ciudadanos que se compran cajas entre sí. Los regalos de la Comisaría no se ven afectados.",
       "daily_bonus": "La ración diaria de la página de perfil: 20¤, y 2¤ más por cada día de racha, hasta 50¤.",
       "market": "Comprar y vender acciones. El mercado sigue moviéndose mientras está cerrado; los ciudadanos conservan sus acciones.",
-      "hat_exchange": "Fabricar sombreros y la bolsa de sombreros. Los ciudadanos pueden retirar sus anuncios aunque esté cerrada."
+      "hat_exchange": "Fabricar sombreros y la bolsa de sombreros. Los ciudadanos pueden retirar sus anuncios aunque esté cerrada.",
+      "api": "Toda petición de bots a /api/v1/..., incluidas las de bolsa. La web no se ve afectada."
     },
     "open": "Abierto",
     "closed": "Cerrado",

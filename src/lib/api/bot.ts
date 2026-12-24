@@ -34,6 +34,7 @@ export const API_ERRORS = {
   not_enough_shares: 409,
   too_large: 422,
   market_closed: 503,
+  api_disabled: 503,
   failed: 500,
 } as const;
 
@@ -51,6 +52,7 @@ const MESSAGES: Record<ApiError, string> = {
   not_enough_shares: "Not enough shares to sell.",
   too_large: "One purchase can move a price by at most a factor of e: buy fewer shares.",
   market_closed: "The market is closed for trading. Prices still move.",
+  api_disabled: "The API is closed right now. Try again later.",
   failed: "Something went wrong.",
 };
 
@@ -82,6 +84,9 @@ export async function authenticate(request: NextRequest): Promise<Bot | NextResp
   if (!token) return apiError("unauthorized");
 
   const admin = createAdminClient();
+  const { data: apiOpen } = await admin.rpc("feature_enabled", { feature_name: "api" });
+  if (apiOpen === false) return apiError("api_disabled");
+
   const { data, error } = await admin.rpc("api_key_use", { hash: hashKey(token) });
   if (error) return apiError("failed");
   const key = data?.[0];

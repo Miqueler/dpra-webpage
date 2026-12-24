@@ -54,10 +54,12 @@ alter table public.coin_transactions add constraint coin_transactions_reason_che
 );
 
 alter table public.feature_switches drop constraint if exists feature_switches_feature_check;
+-- 'api' is from 0041, listed here too so this file can still run again once
+-- that switch exists.
 alter table public.feature_switches add constraint feature_switches_feature_check check (
   feature in (
     'newspeak', 'interrogation', 'quota', 'shop', 'lootboxes', 'gifting', 'daily_bonus', 'market',
-    'hat_exchange'
+    'hat_exchange', 'api'
   )
 );
 insert into public.feature_switches (feature) values ('hat_exchange') on conflict (feature) do nothing;

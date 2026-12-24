@@ -342,7 +342,8 @@
       "gifting": "Regalar caixes",
       "daily_bonus": "Ració diària",
       "market": "Borsa",
-      "hat_exchange": "Borsa de barrets"
+      "hat_exchange": "Borsa de barrets",
+      "api": "API de bots"
     },
     "hints": {
       "newspeak": "El repte diari i la pràctica.",
@@ -353,7 +354,8 @@
       "gifting": "Ciutadans que es compren caixes entre ells. Els regals de la Comissaria no en queden afectats.",
       "daily_bonus": "La ració diària de la pàgina de perfil: 20¤, i 2¤ més per cada dia de ratxa, fins a 50¤.",
       "market": "Comprar i vendre accions. El mercat continua movent-se mentre és tancat; els ciutadans conserven les seves accions.",
-      "hat_exchange": "Fabricar barrets i la borsa de barrets. Els ciutadans poden retirar els anuncis encara que estigui tancada."
+      "hat_exchange": "Fabricar barrets i la borsa de barrets. Els ciutadans poden retirar els anuncis encara que estigui tancada.",
+      "api": "Qualsevol petició de bots a /api/v1/..., incloses les de borsa. El lloc web no es veu afectat."
     },
     "open": "Obert",
     "closed": "Tancat",
