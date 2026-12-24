@@ -106,7 +106,7 @@ export default async function AtzarDashboardPage({
   }
 
   const freeRollUsed = todayRoll?.free_roll_used ?? false;
-  const extraRolls = todayRoll?.extra_rolls ?? 0;
+  const extraRolls = profile.extra_rolls;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-8">

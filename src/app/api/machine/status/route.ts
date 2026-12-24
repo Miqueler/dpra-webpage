@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, username, coins")
+    .select("id, username, coins, extra_rolls")
     .eq("id", session.user_id)
     .single();
 
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   const today = new Date().toISOString().slice(0, 10);
   const { data: roll } = await supabase
     .from("daily_rolls")
-    .select("free_roll_used, extra_rolls")
+    .select("free_roll_used")
     .eq("user_id", profile.id)
     .eq("roll_date", today)
     .single();
@@ -54,6 +54,6 @@ export async function GET(request: NextRequest) {
     username: profile.username,
     coins: profile.coins,
     free_roll_available: !roll || !roll.free_roll_used,
-    extra_rolls: roll?.extra_rolls ?? 0,
+    extra_rolls: profile.extra_rolls,
   });
 }

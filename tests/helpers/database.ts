@@ -137,13 +137,14 @@ export async function createDatabase() {
       id: string;
       username: string;
       coins: number;
+      extra_rolls: number;
       rank: string;
       is_admin: boolean;
       machine_code: string;
       invited_by: string | null;
       last_daily_bonus_at: string | null;
     }>(
-      `select id, username, coins, rank, is_admin, machine_code, invited_by,
+      `select id, username, coins, extra_rolls, rank, is_admin, machine_code, invited_by,
               last_daily_bonus_at::text
        from public.profiles where id = $1`,
       [userId],

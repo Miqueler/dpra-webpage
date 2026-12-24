@@ -61,6 +61,8 @@ export type Profile = {
   avatar_url: string | null;
   rank: Rank;
   coins: number;
+  /** Purchased ATZAR rolls not yet spent. Unlike the daily free roll, these never expire. */
+  extra_rolls: number;
   is_admin: boolean;
   machine_code: string;
   invited_by: string | null;
@@ -85,7 +87,6 @@ export type DailyRoll = {
   user_id: string;
   roll_date: string;
   free_roll_used: boolean;
-  extra_rolls: number;
 };
 
 export type RngSession = {
@@ -310,7 +311,8 @@ export type Feature =
   | "gifting"
   | "daily_bonus"
   | "market"
-  | "hat_exchange";
+  | "hat_exchange"
+  | "api";
 
 export type FeatureSwitch = {
   feature: Feature;
@@ -978,6 +980,10 @@ export type Database = {
       buy_rolls: {
         Args: { quantity: number };
         Returns: undefined;
+      };
+      spend_purchased_roll: {
+        Args: { target_user: string };
+        Returns: boolean;
       };
     };
   };
